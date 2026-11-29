@@ -1,0 +1,78 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (typage + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+
+  frontend:
+    name: Frontend (typage + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+
+  deploy:
+    name: Déploiement (runner self-hosted)
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, ctrlc]
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    # Tout vient des secrets GitHub (Settings > Secrets and variables > Actions)
+    env:
+      APP_PORT: ${{ secrets.APP_PORT }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      DB_SYNC: ${{ secrets.DB_SYNC }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build et démarrage
+        run: |
+          # Date de mise en ligne affichée sur la page « À propos »
+          export BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+
+      - name: Smoke test (/api/health)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "http://localhost:${APP_PORT}/api/health"; then
+              echo ""; echo "✔ Application en ligne"; exit 0
+            fi
+            sleep 2
+          done
+          echo "✘ L'application ne répond pas"
+          docker compose -f docker-compose.prod.yml logs --tail=80
+          exit 1
+
+      - name: Nettoyage des anciennes images
+        if: success()
+        run: docker image prune -f
