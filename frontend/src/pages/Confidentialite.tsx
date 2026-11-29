@@ -1,0 +1,54 @@
+import { Link } from 'react-router-dom';
+import { legalInfo } from '../legal-info';
+
+export default function Confidentialite() {
+  return (
+    <article>
+      <h1>Politique de confidentialité</h1>
+
+      <section>
+        <h2>Responsable du traitement</h2>
+        <p>
+          {legalInfo.publisherName}, éditeur du site {legalInfo.siteName}. Contact :{' '}
+          {legalInfo.publisherEmail}. Voir aussi les <Link to="/mentions-legales">mentions légales</Link>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Données collectées</h2>
+        <p>
+          Ce site ne demande aucune information personnelle (pas de compte, pas de formulaire) et
+          n'utilise ni cookie, ni outil de mesure d'audience, ni service publicitaire.
+        </p>
+        <p>
+          Comme tout serveur web, l'hébergement enregistre des journaux techniques (adresse IP,
+          date et heure, page demandée) nécessaires au fonctionnement et à la sécurité du service.
+          Ces journaux ne sont pas utilisés à d'autres fins et sont conservés pour une durée
+          limitée.
+        </p>
+        <p>
+          La page <Link to="/a-propos">À propos</Link> affiche la liste des contributeurs du projet : leurs noms et photos de
+          profil sont chargés depuis l'API publique de GitHub (github.com), ce qui transmet votre
+          adresse IP à GitHub.
+        </p>
+      </section>
+
+      <section>
+        <h2>Hébergement</h2>
+        <p>
+          Les données sont hébergées par {legalInfo.hostName} ({legalInfo.hostAddress}).
+        </p>
+      </section>
+
+      <section>
+        <h2>Vos droits</h2>
+        <p>
+          Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement,
+          d'opposition et de limitation du traitement de vos données. Pour les exercer, écrivez à{' '}
+          {legalInfo.publisherEmail}. En cas de désaccord, vous pouvez introduire une réclamation
+          auprès de la CNIL (cnil.fr).
+        </p>
+      </section>
+    </article>
+  );
+}
