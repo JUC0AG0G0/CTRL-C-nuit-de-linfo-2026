@@ -1,0 +1,52 @@
+# PROD : images buildées, sans Swagger ni pgAdmin, base non exposée.
+# Les valeurs viennent des secrets GitHub (injectés par la CI) :
+#   APP_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (+ DB_SYNC facultatif, true par défaut)
+# En local : APP_PORT=24817 POSTGRES_USER=ctrlc POSTGRES_PASSWORD=test POSTGRES_DB=ctrlc \
+#            docker compose -f docker-compose.prod.yml up -d --build
+name: ctrlc
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?secret POSTGRES_USER manquant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?secret POSTGRES_PASSWORD manquant}
+      POSTGRES_DB: ${POSTGRES_DB:?secret POSTGRES_DB manquant}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?secret POSTGRES_USER manquant} -d ${POSTGRES_DB:?secret POSTGRES_DB manquant}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:?secret POSTGRES_USER manquant}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?secret POSTGRES_PASSWORD manquant}
+      DB_NAME: ${POSTGRES_DB:?secret POSTGRES_DB manquant}
+      DB_SYNC: ${DB_SYNC:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BUILD_DATE: ${BUILD_DATE:-}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:?secret APP_PORT manquant}:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
