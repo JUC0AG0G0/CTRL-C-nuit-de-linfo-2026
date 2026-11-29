@@ -1,0 +1,4 @@
+/* Tailwind sans son reset de base (preflight) : les balises gardent le style par défaut du navigateur */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
