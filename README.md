@@ -38,8 +38,6 @@ docker compose down -v          # arrêter et effacer la base
 - [ ] Donner un style aux pages « À propos », « Politique de confidentialité » et « Mentions légales »
 - [ ] Ajouter des liens vers ces trois pages (par exemple dans l'en-tête ou le pied de page du site)
 - [ ] Ajouter un lien « Retourner sur le site » sur chacune de ces trois pages
-- [ ] Créer les secrets GitHub (`APP_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`)
-- [ ] Ajouter le DNS et le Proxy Host dans Nginx Proxy Manager
 - [ ] Vérifier que le déploiement automatique passe au vert sur le VPS
 - [ ] Mettre à jour la politique de confidentialité si le site collecte des données (formulaire, comptes, statistiques)
 
