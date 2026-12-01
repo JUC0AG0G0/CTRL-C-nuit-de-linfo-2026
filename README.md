@@ -117,3 +117,4 @@ git push
 - Chaque push sur `main` est vérifié par la CI puis **déployé automatiquement** : ne poussez pas de code qui ne compile pas.
 - Conflit pendant `git pull --rebase` : corrige les fichiers, `git add`, puis `git rebase --continue`.
 - Messages : `type(zone): description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `ci`).
+
