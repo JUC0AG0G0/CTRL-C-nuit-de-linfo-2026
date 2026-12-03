@@ -1,13 +1,14 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
-import { IsNull, Not, Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 import { Oeuvre } from '../oeuvres/oeuvre.entity';
 import { fauxQueryBuilder } from '../test-utils';
 import { ParcoursController } from './parcours.controller';
 import { Parcours } from './parcours.entity';
 import { ParcoursService } from './parcours.service';
+import { genererSlug, suffixeAleatoire } from './slug';
 import { SuggestionParcoursQueryDto } from './suggestion-parcours.query.dto';
 
 const express = { slug: 'express', titre: 'Express', description: '', dureeMinutes: 15 };
@@ -24,6 +25,16 @@ function service(findOne = vi.fn(), oeuvresExposees: unknown[] = []) {
 describe('ParcoursService', () => {
   it('liste les parcours avec leur nombre d’étapes', async () => {
     await expect(service().lister()).resolves.toEqual([{ ...express, nbEtapes: 2 }]);
+  });
+
+  it('ne liste que les parcours du musée, pas ceux créés par une IA', async () => {
+    const qb = fauxQueryBuilder({ many: [] });
+    const s = new ParcoursService(
+      { createQueryBuilder: vi.fn(() => qb) } as unknown as Repository<Parcours>,
+      {} as Repository<Oeuvre>,
+    );
+    await s.lister();
+    expect(qb.andWhere).toHaveBeenCalledWith('p.source = :source', { source: 'musee' });
   });
 
   it('renvoie un parcours et ses étapes, ou 404', async () => {
@@ -136,5 +147,88 @@ describe('ParcoursController', () => {
     await expect(controller.parSlug('express')).resolves.toBe('parcours');
     await expect(controller.suggerer(query)).resolves.toBe('proposition');
     expect(svc.suggerer).toHaveBeenCalledWith(query);
+  });
+});
+
+describe('ParcoursService.preparer et creer', () => {
+  const salle = { slug: 'soigner', nom: 'Soigner' };
+  const oeuvres = [
+    { slug: 'arnm', titre: 'ARNm', annee: 2020, salle },
+    { slug: 'crispr', titre: 'CRISPR', annee: 2012, salle },
+  ];
+  const nouveau = {
+    titre: 'Ma visite santé',
+    etapes: [{ oeuvre: 'crispr', commentaire: 'D’abord' }, { oeuvre: 'arnm' }],
+  };
+
+  function depots() {
+    const parcours = {
+      create: vi.fn((entite: object) => ({ ...entite })),
+      save: vi.fn(async (entite: object) => ({ ...entite, id: 'p-1' })),
+    };
+    const depotOeuvres = { find: vi.fn().mockResolvedValue(oeuvres) };
+    const s = new ParcoursService(
+      parcours as unknown as Repository<Parcours>,
+      depotOeuvres as unknown as Repository<Oeuvre>,
+    );
+    return { s, parcours, depotOeuvres };
+  }
+
+  it('prépare la visite dans l’ordre donné, 4 minutes par étape, sans l’enregistrer', async () => {
+    const { s, parcours, depotOeuvres } = depots();
+
+    const prepare = await s.preparer(nouveau, 'mcp');
+
+    expect(depotOeuvres.find).toHaveBeenCalledWith({ where: { slug: In(['crispr', 'arnm']) }, relations: { salle: true } });
+    expect(prepare).toMatchObject({
+      titre: 'Ma visite santé',
+      description: '',
+      dureeMinutes: 8,
+      source: 'mcp',
+      etapes: [
+        { ordre: 1, commentaire: 'D’abord', oeuvre: { slug: 'crispr' } },
+        { ordre: 2, commentaire: '', oeuvre: { slug: 'arnm' } },
+      ],
+    });
+    expect(prepare.slug).toMatch(/^ma-visite-sante-[0-9a-f]{6}$/);
+    expect(parcours.save).not.toHaveBeenCalled();
+  });
+
+  it('liste les œuvres introuvables, sans doublon', async () => {
+    const { s } = depots();
+
+    await expect(
+      s.preparer({ titre: 'X', etapes: [{ oeuvre: 'licorne' }, { oeuvre: 'arnm' }, { oeuvre: 'licorne' }] }, 'mcp'),
+    ).rejects.toThrow(new BadRequestException('Œuvres introuvables : licorne'));
+  });
+
+  it('enregistre la visite et renvoie son détail', async () => {
+    const { s, parcours } = depots();
+
+    const cree = await s.creer({ ...nouveau, description: 'Pour Léo' }, 'mcp');
+
+    expect(parcours.save).toHaveBeenCalledTimes(1);
+    expect(cree).toMatchObject({
+      titre: 'Ma visite santé',
+      description: 'Pour Léo',
+      source: 'mcp',
+      nbEtapes: 2,
+      etapes: [{ ordre: 1, oeuvre: { slug: 'crispr', salle: { slug: 'soigner' } } }, { ordre: 2 }],
+    });
+  });
+});
+
+describe('genererSlug', () => {
+  it.each([
+    ["L'espace & la santé !", 'l-espace-la-sante-abc123'],
+    ['   ', 'visite-abc123'],
+    ['Étape '.repeat(20), `${'etape-'.repeat(10).slice(0, 59)}-abc123`],
+  ])('« %s » → %s', (titre, attendu) => {
+    expect(genererSlug(titre, 'abc123')).toBe(attendu);
+  });
+
+  it('ajoute un suffixe aléatoire de 6 caractères hexadécimaux', () => {
+    expect(suffixeAleatoire()).toMatch(/^[0-9a-f]{6}$/);
+    expect(genererSlug('Visite')).toMatch(/^visite-[0-9a-f]{6}$/);
   });
 });

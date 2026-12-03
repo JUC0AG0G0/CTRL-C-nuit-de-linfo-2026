@@ -26,3 +26,8 @@ export async function executer(
     return { isError: true, content: [{ type: 'text', text: erreur.message }] };
   }
 }
+
+/** Refus volontaire (jeton, limite…) : le message explique à l'IA quoi faire. */
+export function refuser(message: string): CallToolResult {
+  return { isError: true, content: [{ type: 'text', text: message }] };
+}
