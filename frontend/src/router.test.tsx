@@ -28,6 +28,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],
     ['/exploration', /exploration/i],
+    ['/salles/explorer-l-univers', /explorer l'univers/i],
   ])('%s affiche son titre', async (chemin, titre) => {
     afficher(chemin);
     expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();
