@@ -15,6 +15,11 @@ export const router = createBrowserRouter([
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
+      // Chargée à la demande : Three.js reste hors du bundle principal.
+      {
+        path: 'exploration',
+        lazy: () => import('./pages/Exploration').then((m) => ({ Component: m.default })),
+      },
     ],
   },
 ]);

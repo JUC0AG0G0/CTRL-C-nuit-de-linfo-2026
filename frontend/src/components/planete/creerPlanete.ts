@@ -1,0 +1,237 @@
+import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { type ContinentId, continentEn } from './continents';
+
+const RAYON = 1;
+const COULEUR_OCEAN = new THREE.Color(0x2f6fb3);
+const COULEUR_OCEAN_PROFOND = new THREE.Color(0x24548c);
+const COULEUR_SOMMET = new THREE.Color(0xf4f1e8);
+
+/** Convertit un point de la sphère en longitude / latitude (degrés). */
+export function versLonLat(v: THREE.Vector3): [number, number] {
+  const n = v.clone().normalize();
+  const lat = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(n.y, -1, 1)));
+  const lon = THREE.MathUtils.radToDeg(Math.atan2(-n.z, n.x));
+  return [lon, lat];
+}
+
+/** Bruit déterministe et peu coûteux, entre 0 et 1, pour le relief stylisé. */
+function bruit(v: THREE.Vector3): number {
+  const s = Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453;
+  const doux = (Math.sin(v.x * 5.1 + v.z * 3.7) + Math.sin(v.y * 4.3 - v.x * 2.9)) * 0.25 + 0.5;
+  return (s - Math.floor(s)) * 0.4 + doux * 0.6;
+}
+
+export interface Planete {
+  geometrie: THREE.BufferGeometry;
+  /** Continent de chaque face (null = océan), dans l'ordre des triangles. */
+  facesParContinent: (ContinentId | null)[];
+}
+
+/**
+ * Construit la géométrie low-poly : un icosaèdre subdivisé, terres surélevées
+ * avec un relief en facettes, couleur unie par face (flat shading).
+ */
+export function creerGeometriePlanete(detail = 24): Planete {
+  const base = mergeVertices(new THREE.IcosahedronGeometry(RAYON, detail));
+  const pos = base.getAttribute('position') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+
+  // 1. Relief par sommet (partagé entre faces : pas de trou dans le maillage).
+  const terre: boolean[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const [lon, lat] = versLonLat(v);
+    const estTerre = continentEn(lon, lat) !== null;
+    terre.push(estTerre);
+    const hauteur = estTerre ? 0.03 + bruit(v) * 0.05 : 0;
+    v.setLength(RAYON + hauteur);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+
+  // 2. Faces indépendantes pour colorer chaque triangle d'une seule teinte.
+  const geometrie = base.toNonIndexed();
+  base.dispose();
+  const p = geometrie.getAttribute('position') as THREE.BufferAttribute;
+  const couleurs = new Float32Array(p.count * 3);
+  const facesParContinent: (ContinentId | null)[] = [];
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const centre = new THREE.Vector3();
+  const couleur = new THREE.Color();
+
+  for (let f = 0; f < p.count; f += 3) {
+    a.fromBufferAttribute(p, f);
+    b.fromBufferAttribute(p, f + 1);
+    c.fromBufferAttribute(p, f + 2);
+    centre.copy(a).add(b).add(c).divideScalar(3);
+    const [lon, lat] = versLonLat(centre);
+    const continent = continentEn(lon, lat);
+    facesParContinent.push(continent?.id ?? null);
+
+    if (continent) {
+      const altitude = centre.length() - RAYON;
+      couleur.setHex(continent.couleur);
+      // Sommets enneigés sur les reliefs les plus hauts, légères nuances sinon.
+      if (altitude > 0.07) couleur.lerp(COULEUR_SOMMET, 0.6);
+      else couleur.offsetHSL(0, 0, (bruit(centre) - 0.5) * 0.08);
+    } else {
+      couleur.copy(COULEUR_OCEAN).lerp(COULEUR_OCEAN_PROFOND, bruit(centre));
+    }
+    for (let k = 0; k < 3; k++) couleur.toArray(couleurs, (f + k) * 3);
+  }
+
+  geometrie.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
+  geometrie.computeVertexNormals();
+  return { geometrie, facesParContinent };
+}
+
+/** Petits nuages en facettes qui flottent autour de la planète (décor original). */
+function creerNuages(): THREE.Group {
+  const groupe = new THREE.Group();
+  const materiau = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true });
+  const forme = new THREE.IcosahedronGeometry(0.05, 0);
+  const positions: [number, number][] = [
+    [-30, 45], [20, 10], [100, 30], [150, -20], [-100, -10], [-60, 20], [60, -40], [-150, 40],
+  ];
+  for (const [lon, lat] of positions) {
+    const nuage = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const bloc = new THREE.Mesh(forme, materiau);
+      bloc.position.set(i * 0.05 - 0.05, 0, (i % 2) * 0.02);
+      bloc.scale.setScalar(1 - Math.abs(i - 1) * 0.3);
+      nuage.add(bloc);
+    }
+    const phi = THREE.MathUtils.degToRad(lat);
+    const theta = THREE.MathUtils.degToRad(lon);
+    const r = RAYON + 0.2;
+    nuage.position.set(r * Math.cos(phi) * Math.cos(theta), r * Math.sin(phi), -r * Math.cos(phi) * Math.sin(theta));
+    nuage.lookAt(0, 0, 0);
+    groupe.add(nuage);
+  }
+  return groupe;
+}
+
+/** Champ d'étoiles lointain. */
+function creerEtoiles(): THREE.Points {
+  const nombre = 600;
+  const positions = new Float32Array(nombre * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < nombre; i++) {
+    // Répartition déterministe (spirale de Fibonacci) : même ciel à chaque visite.
+    const y = 1 - (2 * (i + 0.5)) / nombre;
+    const r = Math.sqrt(1 - y * y);
+    const t = i * 2.399963;
+    v.set(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(30 + (i % 7) * 3);
+    v.toArray(positions, i * 3);
+  }
+  const geometrie = new THREE.BufferGeometry();
+  geometrie.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  return new THREE.Points(geometrie, new THREE.PointsMaterial({ color: 0xfff6d5, size: 0.15 }));
+}
+
+export interface ScenePlanete {
+  /** Adapte le rendu à la taille du conteneur (en pixels CSS). */
+  redimensionner(largeur: number, hauteur: number): void;
+  dispose(): void;
+}
+
+/** Monte la scène dans le conteneur. Lève une erreur si WebGL est indisponible. */
+export function creerScenePlanete(conteneur: HTMLElement): ScenePlanete {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x0d1028);
+  const canvas = renderer.domElement;
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.display = 'block';
+  canvas.style.touchAction = 'none';
+  conteneur.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 0.6, 3.6);
+  camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.HemisphereLight(0xdff3ff, 0x2a1f40, 1.2));
+  const soleil = new THREE.DirectionalLight(0xfff1d0, 2.2);
+  soleil.position.set(4, 3, 5);
+  scene.add(soleil);
+
+  const { geometrie } = creerGeometriePlanete();
+  const planete = new THREE.Mesh(
+    geometrie,
+    new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }),
+  );
+  // Europe et Afrique face à la caméra au chargement.
+  planete.rotation.y = -Math.PI / 2 + 0.3;
+  const nuages = creerNuages();
+  planete.add(nuages);
+  scene.add(planete, creerEtoiles());
+
+  // Rotation au glisser (souris, tactile, stylet).
+  let glisse = false;
+  let dernierX = 0;
+  let dernierY = 0;
+  const auPointeurBas = (e: PointerEvent) => {
+    glisse = true;
+    dernierX = e.clientX;
+    dernierY = e.clientY;
+    canvas.setPointerCapture?.(e.pointerId);
+  };
+  const auPointeurBouge = (e: PointerEvent) => {
+    if (!glisse) return;
+    planete.rotation.y += (e.clientX - dernierX) * 0.008;
+    planete.rotation.x = THREE.MathUtils.clamp(planete.rotation.x + (e.clientY - dernierY) * 0.008, -1.2, 1.2);
+    dernierX = e.clientX;
+    dernierY = e.clientY;
+  };
+  const auPointeurHaut = () => {
+    glisse = false;
+  };
+  canvas.addEventListener('pointerdown', auPointeurBas);
+  canvas.addEventListener('pointermove', auPointeurBouge);
+  canvas.addEventListener('pointerup', auPointeurHaut);
+  canvas.addEventListener('pointercancel', auPointeurHaut);
+
+  const mouvementReduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const horloge = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = horloge.getDelta();
+    if (!glisse && !mouvementReduit) planete.rotation.y += dt * 0.12;
+    if (!mouvementReduit) nuages.rotation.y += dt * 0.05;
+    renderer.render(scene, camera);
+  });
+
+  return {
+    redimensionner(largeur, hauteur) {
+      if (largeur <= 0 || hauteur <= 0) return;
+      camera.aspect = largeur / hauteur;
+      camera.updateProjectionMatrix();
+      renderer.setSize(largeur, hauteur, false);
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      canvas.removeEventListener('pointerdown', auPointeurBas);
+      canvas.removeEventListener('pointermove', auPointeurBouge);
+      canvas.removeEventListener('pointerup', auPointeurHaut);
+      canvas.removeEventListener('pointercancel', auPointeurHaut);
+      const materiaux = new Set<THREE.Material>();
+      const geometries = new Set<THREE.BufferGeometry>();
+      scene.traverse((objet) => {
+        if (objet instanceof THREE.Mesh || objet instanceof THREE.Points) {
+          geometries.add(objet.geometry);
+          const m = objet.material as THREE.Material | THREE.Material[];
+          (Array.isArray(m) ? m : [m]).forEach((x) => materiaux.add(x));
+        }
+      });
+      geometries.forEach((g) => g.dispose());
+      materiaux.forEach((m) => m.dispose());
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}
