@@ -1,0 +1,66 @@
+/* Accueil : ciel étoilé, horizon de planète et gros bouton « Explorer ». */
+.accueil {
+  background: linear-gradient(180deg, #0d1028 0%, #1c2257 60%, #34357a 100%);
+}
+
+/* Étoiles (positions dans Home.tsx). */
+.accueil__etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff6d5;
+  opacity: 0.85;
+}
+
+/* Horizon de planète en bas de l'écran (décor). */
+.accueil__planete {
+  position: absolute;
+  left: 50%;
+  bottom: -120vmax;
+  width: 150vmax;
+  height: 150vmax;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 8%, #6fbf73 0%, #3f8f6a 30%, #2f6fb3 55%, #24548c 100%);
+  box-shadow: 0 0 6vmax rgb(120 170 255 / 0.45);
+}
+
+.accueil__bouton {
+  background: linear-gradient(180deg, #ffd36e 0%, #f5a742 100%);
+  box-shadow:
+    0 0.5rem 0 #b8661f,
+    0 1.5rem 3rem rgb(245 167 66 / 0.45);
+  cursor: pointer;
+  border: none;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.accueil__bouton:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.accueil__bouton:active {
+  transform: translateY(0.4rem);
+  box-shadow:
+    0 0.1rem 0 #b8661f,
+    0 0.75rem 1.5rem rgb(245 167 66 / 0.45);
+}
+
+.accueil__bouton:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 6px;
+}
+
+.accueil__bouton:disabled {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accueil__bouton {
+    transition: none;
+  }
+  .accueil__bouton:hover {
+    transform: none;
+  }
+}
