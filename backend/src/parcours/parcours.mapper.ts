@@ -16,7 +16,9 @@ export function versParcoursResume(
   };
 }
 
-export function versEtape(etape: EtapeParcours): EtapeDto {
+export function versEtape(
+  etape: Pick<EtapeParcours, 'ordre' | 'commentaire' | 'oeuvre'>,
+): EtapeDto {
   return {
     ordre: etape.ordre,
     commentaire: etape.commentaire,

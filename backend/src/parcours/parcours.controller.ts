@@ -1,8 +1,17 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiNotFoundResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ErreurDto } from '../common/erreur.dto';
-import { ParcoursDetailDto, ParcoursResumeDto } from './parcours.dto';
+import {
+  ParcoursDetailDto,
+  ParcoursProposeDto,
+  ParcoursResumeDto,
+} from './parcours.dto';
 import { ParcoursService } from './parcours.service';
+import { SuggestionParcoursQueryDto } from './suggestion-parcours.query.dto';
 
 @ApiTags('parcours')
 @Controller('parcours')
@@ -13,6 +22,26 @@ export class ParcoursController {
   @Get()
   lister(): Promise<ParcoursResumeDto[]> {
     return this.parcoursService.lister();
+  }
+
+  /**
+   * Propose une visite guidée sur mesure selon des thèmes et une durée.
+   * La visite n'est pas enregistrée.
+   */
+  // Déclarée avant ':slug', sinon « suggestion » serait lu comme un slug
+  @Get('suggestion')
+  @ApiBadRequestResponse({
+    description: 'Paramètres invalides',
+    type: ErreurDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Aucune salle ne correspond aux thèmes (le message liste les thèmes valides)',
+    type: ErreurDto,
+  })
+  suggerer(
+    @Query() query: SuggestionParcoursQueryDto,
+  ): Promise<ParcoursProposeDto> {
+    return this.parcoursService.suggerer(query);
   }
 
   /** Une visite guidée et ses étapes dans l'ordre. */
