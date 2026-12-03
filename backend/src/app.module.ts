@@ -6,6 +6,7 @@ import { HealthController } from './health.controller';
 import { OeuvresModule } from './oeuvres/oeuvres.module';
 import { ParcoursModule } from './parcours/parcours.module';
 import { SallesModule } from './salles/salles.module';
+import { SeedModule } from './seed/seed.module';
 import { VisitesModule } from './visites/visites.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { VisitesModule } from './visites/visites.module';
     ExpositionsModule,
     ParcoursModule,
     VisitesModule,
+    SeedModule,
   ],
   controllers: [HealthController],
 })

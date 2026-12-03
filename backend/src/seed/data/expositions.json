@@ -1,0 +1,10 @@
+[
+  {
+    "slug": "l-ia-au-service-de-la-science",
+    "titre": "L'IA au service de la science",
+    "description": "De la victoire d'AlphaGo à la prédiction des protéines : quand l'intelligence artificielle devient un instrument scientifique.",
+    "dateDebut": "2026-12-01",
+    "dateFin": "2027-03-31",
+    "oeuvres": ["alphago", "alphafold"]
+  }
+]
