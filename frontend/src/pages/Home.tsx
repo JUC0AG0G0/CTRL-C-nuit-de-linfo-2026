@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import TransitionNuages, { dureeNuages } from '../components/TransitionNuages';
 import './Home.css';
 
@@ -49,6 +49,9 @@ export default function Home() {
       >
         Explorer
       </button>
+      <Link to="/connexion" className="jouet-bouton absolute top-3 right-3 px-4 py-2 no-underline">
+        Mon profil
+      </Link>
       {depart && <TransitionNuages phase="entree" />}
     </div>
   );

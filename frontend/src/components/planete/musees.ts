@@ -20,7 +20,7 @@ export interface Musee {
   dates: readonly DateMusee[];
 }
 
-/** Un musée célèbre par continent. */
+/** Les cinq musées de la carte. */
 export const MUSEES: readonly Musee[] = [
   {
     id: 'louvre',

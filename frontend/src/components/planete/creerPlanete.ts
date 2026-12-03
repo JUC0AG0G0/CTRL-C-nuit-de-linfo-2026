@@ -1,10 +1,17 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type ContinentId, continentEn } from './continents';
+import { creerAtmosphere } from './atmosphere';
+import { creerCreaturesMarines } from './creaturesMarines';
+import { SURPRISES, surpriseEnMer, type Surprise, type SurpriseMarine } from './surprises';
+import { creerLune } from './lune';
+import { creerEspace } from './espace';
 import { type MaquettesMusees, creerMaquettesMusees } from './maquetteMusee';
 import { MUSEES } from './musees';
 import { type Orientation, approcher, bornerInclinaison, decaler, orientationVers } from './orientation';
 import { RAYON, altitudeTerre, bruit, versVecteur } from './relief';
+
+const ALTITUDE_NUAGES = 0.34;
 
 const COULEUR_OCEAN = new THREE.Color(0x2f6fb3);
 const COULEUR_OCEAN_PROFOND = new THREE.Color(0x24548c);
@@ -70,7 +77,7 @@ export function creerGeometriePlanete(detail = 24): Planete {
       const altitude = centre.length() - RAYON;
       couleur.setHex(continent.couleur);
       // Sommets enneigés sur les reliefs les plus hauts, légères nuances sinon.
-      if (altitude > 0.07) couleur.lerp(COULEUR_SOMMET, 0.6);
+      if (altitude > 0.0688) couleur.lerp(COULEUR_SOMMET, 0.6);
       else couleur.offsetHSL(0, 0, (bruit(centre) - 0.5) * 0.08);
     } else {
       couleur.copy(COULEUR_OCEAN).lerp(COULEUR_OCEAN_PROFOND, bruit(centre));
@@ -99,7 +106,7 @@ function creerNuages(): THREE.Group {
       bloc.scale.setScalar(1 - Math.abs(i - 1) * 0.3);
       nuage.add(bloc);
     }
-    nuage.position.copy(versVecteur(lon, lat)).multiplyScalar(RAYON + 0.2);
+    nuage.position.copy(versVecteur(lon, lat)).multiplyScalar(RAYON + ALTITUDE_NUAGES);
     nuage.lookAt(0, 0, 0);
     groupe.add(nuage);
   }
@@ -107,9 +114,11 @@ function creerNuages(): THREE.Group {
 }
 
 /** Champ d'étoiles lointain. */
-function creerEtoiles(): THREE.Points {
+function creerEtoiles(): THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> {
   const nombre = 600;
   const positions = new Float32Array(nombre * 3);
+  const couleurs = new Float32Array(nombre * 3);
+  const teintes = [0xffeac3, 0xb9caff, 0xffb6db].map((couleur) => new THREE.Color(couleur));
   const v = new THREE.Vector3();
   for (let i = 0; i < nombre; i++) {
     // Répartition déterministe (spirale de Fibonacci) : même ciel à chaque visite.
@@ -118,10 +127,16 @@ function creerEtoiles(): THREE.Points {
     const t = i * 2.399963;
     v.set(Math.cos(t) * r, y, Math.sin(t) * r).multiplyScalar(30 + (i % 7) * 3);
     v.toArray(positions, i * 3);
+    teintes[i % teintes.length].toArray(couleurs, i * 3);
   }
   const geometrie = new THREE.BufferGeometry();
   geometrie.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  return new THREE.Points(geometrie, new THREE.PointsMaterial({ color: 0xfff6d5, size: 0.15 }));
+  geometrie.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
+  const etoiles = new THREE.Points(geometrie, new THREE.PointsMaterial({
+    vertexColors: true, size: 0.20, transparent: true, opacity: 0.8, depthWrite: false,
+  }));
+  etoiles.name = 'etoiles';
+  return etoiles;
 }
 
 /** Commandes de navigation exposées à l'interface (barres latérales). */
@@ -132,6 +147,8 @@ export interface ControlePlanete {
   tourner(dLon: number, dLat: number): void;
   /** Active ou coupe la rotation automatique. */
   rotationAuto(active: boolean): void;
+  animationsActives(active: boolean): void;
+  revelerSurprise(id: Surprise | null): void;
 }
 
 export interface ScenePlanete extends ControlePlanete {
@@ -145,6 +162,8 @@ export interface OptionsScene {
   onRotationManuelle?: () => void;
   /** Appelé quand l'utilisateur clique (ou touche) un musée. */
   onMusee?: (id: string) => void;
+  onSurprise?: (id: SurpriseMarine) => void;
+  onContextePerdu?: () => void;
 }
 
 /** Au-delà de ce déplacement (px), un appui devient un glisser et non un clic. */
@@ -152,9 +171,8 @@ const SEUIL_CLIC = 6;
 
 /** Monte la scène dans le conteneur. Lève une erreur si WebGL est indisponible. */
 export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene = {}): ScenePlanete {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x161a4d);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setClearColor(0x161a4d, 0);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.display = 'block';
@@ -171,30 +189,44 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   soleil.position.set(4, 3, 5);
   scene.add(soleil);
 
-  const { geometrie } = creerGeometriePlanete();
+  const { geometrie, facesParContinent } = creerGeometriePlanete();
   const planete = new THREE.Mesh(
     geometrie,
     new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }),
   );
+  const nuages = creerNuages();
+  const musees: MaquettesMusees = creerMaquettesMusees(MUSEES, planete);
   // Europe et Afrique face à la caméra au chargement.
   planete.rotation.y = -Math.PI / 2 + 0.3;
-  const nuages = creerNuages();
-  const musees: MaquettesMusees = creerMaquettesMusees(MUSEES);
-  planete.add(nuages, musees.groupe);
-  scene.add(planete, creerEtoiles());
+  const creatures = creerCreaturesMarines();
+  planete.add(nuages, musees.groupe, creatures.groupe);
+  const espace = creerEspace();
+  espace.animer(0);
+  espace.cadrer(camera);
+  const lune = creerLune();
+  const atmos = creerAtmosphere();
+  const etoiles = creerEtoiles();
+  scene.add(planete, atmos, etoiles, espace.soleil, espace.orbites, lune.groupe);
 
   // Recherche du musée sous le pointeur ; la planète masque les musées de l'autre face.
   const raycaster = new THREE.Raycaster();
   const pointeur = new THREE.Vector2();
-  const ciblesClic: THREE.Object3D[] = [planete, ...musees.zones];
-  const museeSous = (e: PointerEvent): string | null => {
+  const pointLocal = new THREE.Vector3();
+  const cibleSous = (e: PointerEvent, clic = false): { musee?: string; surprise?: SurpriseMarine } => {
     const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
+    if (!rect.width || !rect.height) return {};
     pointeur.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     scene.updateMatrixWorld();
     raycaster.setFromCamera(pointeur, camera);
-    const touche = raycaster.intersectObjects(ciblesClic, false)[0];
-    return (touche?.object.userData.museeId as string | undefined) ?? null;
+    const touche = raycaster.intersectObjects(musees.zones, false)[0];
+    if (!touche && !(clic && options.onSurprise)) return {};
+    const surface = raycaster.intersectObject(planete, false)[0];
+    if (touche && (!surface || touche.distance <= surface.distance)) {
+      return { musee: touche.object.userData.museeId as string };
+    }
+    if (!clic || !surface || facesParContinent[surface.faceIndex ?? -1] !== null) return {};
+    const [lon, lat] = versLonLat(planete.worldToLocal(pointLocal.copy(surface.point)));
+    return { surprise: surpriseEnMer(lon, lat) };
   };
   let survole: string | null = null;
 
@@ -202,13 +234,15 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   /** Orientation visée par les barres latérales (null = libre). */
   let cible: Orientation | null = null;
   let auto = !mouvementReduit;
+  let animations = !mouvementReduit;
   const orientationActuelle = (): Orientation => ({ y: planete.rotation.y, x: planete.rotation.x });
   const viser = (o: Orientation) => {
     auto = false;
-    if (mouvementReduit) {
+    if (!animations) {
       // Pas d'animation : on se place directement.
       planete.rotation.set(o.x, o.y, 0);
       cible = null;
+      redessinerSiArret();
     } else {
       cible = o;
     }
@@ -231,8 +265,9 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   const auPointeurBouge = (e: PointerEvent) => {
     if (!glisse) {
       // Survol : main sur les musées, et la maquette grossit.
-      survole = museeSous(e);
+      survole = cibleSous(e).musee ?? null;
       canvas.style.cursor = survole ? 'pointer' : 'grab';
+      redessinerSiArret();
       return;
     }
     if (!deplace && Math.hypot(e.clientX - departX, e.clientY - departY) < SEUIL_CLIC) return;
@@ -246,14 +281,16 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     planete.rotation.x = bornerInclinaison(planete.rotation.x + (e.clientY - dernierY) * 0.008);
     dernierX = e.clientX;
     dernierY = e.clientY;
+    redessinerSiArret();
   };
   const auPointeurHaut = (e: PointerEvent) => {
     const clic = glisse && !deplace;
     glisse = false;
     canvas.style.cursor = 'grab';
     if (!clic) return;
-    const id = museeSous(e);
-    if (id) options.onMusee?.(id);
+    const { musee, surprise } = cibleSous(e, true);
+    if (musee) options.onMusee?.(musee);
+    if (surprise) options.onSurprise?.(surprise);
   };
   const auPointeurAnnule = () => {
     glisse = false;
@@ -266,10 +303,16 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
 
   const horloge = new THREE.Clock();
   let temps = 0;
-  renderer.setAnimationLoop(() => {
-    const dt = horloge.getDelta();
+  const dessiner = () => {
+    musees.animer(temps, survole, !animations);
+    renderer.render(scene, camera);
+  };
+  const redessinerSiArret = () => {
+    if (!animations && !document.hidden) dessiner();
+  };
+  const image = () => {
+    const dt = Math.min(horloge.getDelta(), 0.1);
     temps += dt;
-    musees.animer(temps, dt, survole, mouvementReduit);
     if (cible) {
       const pas = approcher(orientationActuelle(), cible, dt);
       planete.rotation.set(pas.orientation.x, pas.orientation.y, 0);
@@ -277,9 +320,31 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     } else if (!glisse && auto) {
       planete.rotation.y += dt * 0.12;
     }
-    if (!mouvementReduit) nuages.rotation.y += dt * 0.05;
-    renderer.render(scene, camera);
-  });
+    nuages.rotation.y += dt * 0.05;
+    nuages.children.forEach((nuage, i) => nuage.position.setLength(RAYON + ALTITUDE_NUAGES + 0.018 * Math.sin(temps * 1.2 + i)));
+    etoiles.rotation.y = temps * 0.012;
+    etoiles.material.opacity = 0.76 + 0.14 * Math.sin(temps * 0.9);
+    atmos.material.uniforms.intensite.value = 0.60 + 0.11 * Math.sin(temps * 0.85);
+    soleil.intensity = 2.2 + 0.16 * Math.sin(temps * 0.7);
+    espace.animer(temps);
+    // Attends que la caméra montre l’océan pour que la sortie soit visible.
+    const explorationCadree = !cible
+      || Math.cos(cible.y - planete.rotation.y) * Math.cos(cible.x - planete.rotation.x) > 0.78;
+    creatures.animer(temps, explorationCadree ? dt : 0);
+    dessiner();
+  };
+  const reglerBoucle = () => {
+    horloge.getDelta();
+    renderer.setAnimationLoop(animations && !document.hidden ? image : null);
+    redessinerSiArret();
+  };
+  const auContextePerdu = () => {
+    renderer.setAnimationLoop(null);
+    options.onContextePerdu?.();
+  };
+  canvas.addEventListener('webglcontextlost', auContextePerdu);
+  document.addEventListener('visibilitychange', reglerBoucle);
+  reglerBoucle();
 
   return {
     allerVers(lon, lat) {
@@ -292,20 +357,45 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
       auto = active && !mouvementReduit;
       if (auto) cible = null;
     },
+    animationsActives(active) {
+      animations = active && !mouvementReduit;
+      if (!animations && cible) {
+        planete.rotation.set(cible.x, cible.y, 0);
+        cible = null;
+      }
+      reglerBoucle();
+    },
+    revelerSurprise(id) {
+      const marine = id === 'astronaute' ? null : id;
+      creatures.afficher(marine, !animations);
+      lune.afficherAstronaute(id === 'astronaute');
+      if (marine) {
+        const [lon, lat] = SURPRISES[marine].position;
+        viser(orientationVers(lon, lat));
+      } else {
+        redessinerSiArret();
+      }
+    },
     redimensionner(largeur, hauteur) {
       if (largeur <= 0 || hauteur <= 0) return;
       camera.aspect = largeur / hauteur;
       // En portrait, on recule la caméra pour que la planète tienne en largeur.
-      const recul = camera.aspect < 1 ? 1 / Math.max(camera.aspect, 0.5) : 1;
+      const recul = camera.aspect < 1 ? 1 / camera.aspect : 1;
       camera.position.set(0, 0.6, 3.6).multiplyScalar(recul);
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
+      espace.cadrer(camera);
+      lune.cadrer(camera, largeur, hauteur);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2_000_000 / (largeur * hauteur))));
       renderer.setSize(largeur, hauteur, false);
       canvas.style.width = '100%';
       canvas.style.height = '100%';
+      redessinerSiArret();
     },
     dispose() {
       renderer.setAnimationLoop(null);
+      document.removeEventListener('visibilitychange', reglerBoucle);
+      canvas.removeEventListener('webglcontextlost', auContextePerdu);
       canvas.removeEventListener('pointerdown', auPointeurBas);
       canvas.removeEventListener('pointermove', auPointeurBouge);
       canvas.removeEventListener('pointerup', auPointeurHaut);

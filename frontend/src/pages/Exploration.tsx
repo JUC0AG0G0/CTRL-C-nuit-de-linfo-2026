@@ -1,21 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import TransitionNuages, { dureeNuages } from '../components/TransitionNuages';
-import { CONTINENTS, type ContinentId } from '../components/planete/continents';
+import TransitionNuages, { dureeNuages, mouvementReduit } from '../components/TransitionNuages';
+import { CONTINENTS, centreContinent, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
+import { positionCarte } from '../components/planete/implantation';
+import CarteSurprise from '../components/planete/CarteSurprise';
+import type { Surprise } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
+import { lirePseudo } from '../profil';
 import Planete from '../components/planete/Planete';
+
+const PAYSAGE_BAS = '(max-height: 420px) and (orientation: landscape)';
 
 const ANIMATION = 'duration-300 ease-out motion-reduce:transition-none';
 
 const enHex = (couleur: number) => `#${couleur.toString(16).padStart(6, '0')}`;
 
-/** Chaque continent avec son musée, dans l'ordre de la liste. */
-const DESTINATIONS = CONTINENTS.flatMap((continent) => {
-  const musee = museeDuContinent(continent.id);
-  return musee ? [{ continent, musee }] : [];
-});
+const DESTINATIONS = CONTINENTS.map((continent) => ({
+  continent,
+  musee: museeDuContinent(continent.id),
+}));
 
 export default function Exploration() {
   const location = useLocation();
@@ -23,12 +28,24 @@ export default function Exploration() {
   const [nuages, setNuages] = useState(arriveeEnNuages);
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
+  const [animations, setAnimations] = useState(true);
+  const [reduit] = useState(mouvementReduit);
+  const [pseudo] = useState(lirePseudo);
   const [choisi, setChoisi] = useState<ContinentId | null>(null);
-  const [listeOuverte, setListeOuverte] = useState(true);
+  const [listeOuverte, setListeOuverte] = useState(() => !window.matchMedia?.(PAYSAGE_BAS).matches);
   const [texteVisible, setTexteVisible] = useState(true);
+  const [surprise, setSurprise] = useState<Surprise | null>(null);
+  const origineSurprise = useRef<HTMLElement | null>(null);
   const [museeOuvert, setMuseeOuvert] = useState<Musee | null>(null);
   /** Bouton qui a ouvert la fiche : il reprend le focus à la fermeture. */
   const declencheur = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const paysage = window.matchMedia?.(PAYSAGE_BAS);
+    const ajusterListe = (e: MediaQueryListEvent) => setListeOuverte(!e.matches);
+    paysage?.addEventListener?.('change', ajusterListe);
+    return () => paysage?.removeEventListener?.('change', ajusterListe);
+  }, []);
 
   // Les nuages de la page d'accueil s'écartent, puis disparaissent.
   useEffect(() => {
@@ -47,10 +64,12 @@ export default function Exploration() {
 
   const ouvrirMusee = useCallback((musee: Musee, depuis: HTMLElement | null = null) => {
     declencheur.current = depuis;
+    setSurprise(null);
+    controle.current?.revelerSurprise(null);
     setChoisi(musee.continent);
     setTexteVisible(false);
     setMuseeOuvert(musee);
-    controle.current?.allerVers(musee.lon, musee.lat);
+    controle.current?.allerVers(...positionCarte(musee));
   }, []);
 
   const auClicMusee = useCallback(
@@ -66,27 +85,67 @@ export default function Exploration() {
     declencheur.current?.focus();
   }, []);
 
+  const ouvrirSurprise = useCallback((id: Surprise, depuis: HTMLElement | null = null) => {
+    origineSurprise.current = depuis;
+    setMuseeOuvert(null);
+    setSurprise(id);
+    setTexteVisible(false);
+    controle.current?.revelerSurprise(id);
+  }, []);
+
+  const fermerSurprise = useCallback(() => {
+    setSurprise(null);
+    controle.current?.revelerSurprise(null);
+    origineSurprise.current?.focus();
+  }, []);
+
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#161a4d]">
+    <div className="ciel-exploration fixed inset-0 overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
-        <Planete onControle={recevoirControle} onRotationManuelle={masquerTexte} onMusee={auClicMusee} />
+        <Planete onControle={recevoirControle} onRotationManuelle={masquerTexte} onMusee={auClicMusee} onSurprise={ouvrirSurprise} />
       </div>
 
       <header
         data-testid="texte-haut"
-        className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-16 text-center transition-opacity md:pt-6 ${ANIMATION} ${
+        className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-16 text-center transition-opacity md:pt-16 xl:pt-6 [@media(max-height:420px)_and_(orientation:landscape)]:sr-only ${ANIMATION} ${
           texteVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <h1 className="jouet-titre m-0 text-5xl md:text-7xl">Exploration</h1>
         <p className="jouet-pastille mx-auto mt-4 mb-0 bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
-          Fais tourner la planète et clique sur un musée qui brille ✨
+          {pseudo && `Bonjour, ${pseudo} ! `}Choisis un continent dans la liste ou clique sur un musée sur la planète.
         </p>
       </header>
 
-      <Link to="/" className="jouet-bouton absolute top-3 left-3 px-4 py-2 text-sm no-underline">
-        ← Accueil
-      </Link>
+      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+        <Link to="/" className="jouet-bouton px-3 py-2 text-sm no-underline">← Accueil</Link>
+        <div className="flex items-center gap-2">
+          {pret && !reduit && (
+            <button type="button" className="jouet-bouton px-3 py-2 text-sm"
+              aria-label={animations ? 'Mettre les animations en pause' : 'Reprendre les animations'}
+              onClick={() => {
+                controle.current?.animationsActives(!animations);
+                setAnimations(!animations);
+              }}>
+              {animations ? 'Pause' : 'Animer'}
+            </button>
+          )}
+          <Link to="/connexion" className="jouet-bouton px-3 py-2 text-sm no-underline">Mon profil</Link>
+        </div>
+      </div>
+
+      <button type="button" aria-label="Explorer la Lune"
+        className={`lune-surprise absolute top-[35%] left-[88%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:top-[65%] md:h-19 md:w-19 ${pret ? 'lune-surprise--3d' : ''}`}
+        onClick={(e) => ouvrirSurprise('astronaute', e.currentTarget)} />
+      <details className="absolute right-3 bottom-40 z-10 md:bottom-4 [@media(max-height:420px)_and_(orientation:landscape)]:bottom-16">
+        <summary className="jouet-bouton px-3 py-2 text-sm">Explorer les océans</summary>
+        <div className="jouet-panneau absolute right-0 bottom-full mb-2 grid w-48 gap-2 p-2 text-sm">
+          <button type="button" className="jouet-bouton px-2 py-2"
+            onClick={(e) => ouvrirSurprise('kraken', e.currentTarget)}>Océan Pacifique</button>
+          <button type="button" className="jouet-bouton px-2 py-2"
+            onClick={(e) => ouvrirSurprise('baleine', e.currentTarget)}>Océan Atlantique</button>
+        </div>
+      </details>
 
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav
@@ -113,14 +172,25 @@ export default function Exploration() {
 
         <div id="liste-continents" inert={!listeOuverte} className="jouet-panneau w-full p-3 md:w-64">
           <h2 className="m-0 mb-2 px-1 text-base font-bold">🌍 Continents</h2>
-          <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1.5 md:flex-col md:overflow-visible">
+          <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1.5 md:max-h-[calc(100dvh-10rem)] md:flex-col md:overflow-y-auto">
             {DESTINATIONS.map(({ continent, musee }) => (
               <li key={continent.id} className="shrink-0">
                 <button
                   type="button"
                   aria-pressed={choisi === continent.id}
-                  disabled={!pret}
-                  onClick={(e) => ouvrirMusee(musee, e.currentTarget)}
+                  disabled={!musee && !pret}
+                  onClick={(e) => {
+                    if (musee) {
+                      ouvrirMusee(musee, e.currentTarget);
+                    } else {
+                      setMuseeOuvert(null);
+                      setSurprise(null);
+                      controle.current?.revelerSurprise(null);
+                      setChoisi(continent.id);
+                      masquerTexte();
+                      controle.current?.allerVers(...centreContinent(continent));
+                    }
+                  }}
                   className="jouet-bouton flex w-full items-center gap-3 px-3 py-2 text-left"
                 >
                   <span
@@ -130,7 +200,7 @@ export default function Exploration() {
                   />
                   <span className="flex flex-col leading-tight">
                     <span className="font-bold">{continent.nom}</span>
-                    <span className="text-xs font-medium opacity-75">{musee.nom}</span>
+                    <span className="text-xs font-medium opacity-75">{musee?.nom ?? 'Voir sur le globe'}</span>
                   </span>
                 </button>
               </li>
@@ -139,6 +209,7 @@ export default function Exploration() {
         </div>
       </nav>
 
+      {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
       {museeOuvert && <FicheMusee musee={museeOuvert} onFermer={fermerMusee} />}
 
       {nuages && <TransitionNuages phase="sortie" />}

@@ -22,6 +22,38 @@
 }
 
 @layer components {
+  .lune-surprise {
+    border: 2px solid #dfe6ff;
+    border-radius: 50%;
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 30% 30%, #acb4d0 0 7%, transparent 9%),
+      radial-gradient(circle at 63% 45%, #929dbd 0 12%, transparent 14%),
+      radial-gradient(circle at 40% 72%, #a1aaca 0 9%, transparent 11%),
+      radial-gradient(circle at 33% 24%, #fff8e7, #c0c8e3 60%, #777fa5);
+    box-shadow: 0 0 18px rgb(193 215 255 / 0.45);
+  }
+
+  .lune-surprise--3d {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .lune-surprise:hover,
+  .lune-surprise:focus-visible {
+    outline: 3px solid var(--soleil);
+    outline-offset: 3px;
+  }
+
+  .ciel-exploration {
+    background:
+      radial-gradient(ellipse at 18% 68%, rgb(91 62 148 / 0.46), transparent 52%),
+      radial-gradient(ellipse at 77% 23%, rgb(36 113 157 / 0.46), transparent 58%),
+      linear-gradient(155deg, #0d102b, #1a204c);
+  }
+
+
   .jouet-panneau {
     background: var(--creme);
     color: var(--encre);

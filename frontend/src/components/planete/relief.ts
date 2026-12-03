@@ -12,7 +12,8 @@ export function bruit(v: THREE.Vector3): number {
 
 /** Hauteur des terres au-dessus du niveau de la mer, pour un point de la sphère unité. */
 export function altitudeTerre(n: THREE.Vector3): number {
-  return 0.03 + bruit(n) * 0.05;
+  const hauteur = 0.03 + bruit(n) * 0.05;
+  return hauteur - Math.max(0, hauteur - 0.0675) * 0.45;
 }
 
 /** Point de la sphère unité correspondant à (lon, lat) en degrés. */

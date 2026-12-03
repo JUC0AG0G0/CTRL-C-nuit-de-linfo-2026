@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENTS, continentEn } from './continents';
+import { continentEn } from './continents';
 import { MUSEES, museeDuContinent, museeParId } from './musees';
 
 describe('musées', () => {
-  it('place exactement un musée par continent', () => {
-    for (const c of CONTINENTS) {
-      expect(MUSEES.filter((m) => m.continent === c.id)).toHaveLength(1);
-      expect(museeDuContinent(c.id)?.continent).toBe(c.id);
-    }
+  it('place cinq musées sur des continents distincts', () => {
+    expect(MUSEES).toHaveLength(5);
+    expect(new Set(MUSEES.map((m) => m.continent)).size).toBe(MUSEES.length);
+    for (const musee of MUSEES) expect(museeDuContinent(musee.continent)).toBe(musee);
+    expect(museeDuContinent('oceanie')).toBeUndefined();
+    expect(museeDuContinent('antarctique')).toBeUndefined();
     expect(new Set(MUSEES.map((m) => m.id)).size).toBe(MUSEES.length);
   });
 
