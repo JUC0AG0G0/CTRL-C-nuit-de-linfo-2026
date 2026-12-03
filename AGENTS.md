@@ -78,6 +78,42 @@ Hors Docker (CI, agent dans un conteneur Linux) : dans `backend/` ou `frontend/`
 - **Accessibilité** : textes alternatifs, navigation clavier, contrastes suffisants.
 - **Pages légales** (`/mentions-legales`, `/confidentialite`, `/a-propos`) : si une fonctionnalité collecte des données, mets à jour la politique de confidentialité.
 
+## Interface : style « jouet » et planète 3D
+
+Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à prendre en main. Toute nouvelle page ou composant suit ce style.
+
+### Style jouet
+
+- **Police** : Fredoka (`@fontsource-variable/fredoka`, hébergée avec le site, chargée dans `main.tsx`). Jamais de police chargée depuis Google Fonts ou un autre CDN (RGPD).
+- **Classes partagées** dans `frontend/src/jouet.css` (à réutiliser plutôt que de recréer le style) :
+  - `jouet-panneau` : carte crème, bord épais couleur encre, coins très arrondis, ombre pleine en dessous.
+  - `jouet-bouton` : gros bouton blanc à bord épais qui monte au survol et s'enfonce au clic ; jaune quand `aria-pressed="true"`.
+  - `jouet-titre` : grand titre blanc cerné d'encre, façon autocollant.
+  - `jouet-pastille` : petite étiquette arrondie (continent, année…).
+  - `jouet-apparition` : arrivée avec un léger rebond.
+- **Couleurs** (variables CSS) : `--encre` `#23265e` (textes, bords, ombres), `--creme` `#fff8e7` (fonds de panneaux), `--soleil` `#ffd84d` (sélection). Ciel de la scène : `#161a4d`. Chaque continent et chaque musée a sa couleur (`continents.ts`, `musees.ts`).
+- **Ton des textes** : simple et chaleureux, tutoiement dans les consignes (« Fais tourner la planète… »).
+- **Couches CSS** : `jouet.css` est rangé dans `@layer base` / `@layer components`, pour que les classes Tailwind gardent la priorité. Un nouveau fichier CSS global doit faire de même ; sinon il écrase les utilitaires Tailwind.
+- **Sonar CSS** : pas de valeur à rallonge (par exemple une dizaine de `radial-gradient` empilés dans un `background`). L'analyseur CSS de Sonar abandonne et signale un bug bloquant (`css:S9424`), ce qui fait échouer le Quality Gate. Pour des décors répétés (étoiles…), utiliser de petits éléments positionnés en TSX.
+- **Mouvement réduit** : toute animation (transition, rebond, rotation, nuages) est raccourcie ou coupée avec `prefers-reduced-motion: reduce`.
+
+### Pages et composants
+
+- `/` (`pages/Home.tsx`) : ciel étoilé et gros bouton « Explorer », qui lance la transition de nuages (`components/TransitionNuages.tsx`) vers `/exploration`.
+- `/exploration` (`pages/Exploration.tsx`, chargée à la demande) : planète plein écran, titre qui s'efface dès qu'on fait tourner la planète, liste des continents rabattable (à gauche sur ordinateur, en bas sur mobile), fiche du musée (`components/planete/FicheMusee.tsx`).
+- `components/planete/` :
+  - `continents.ts` : contours et couleurs des continents ; `musees.ts` : un musée par continent (nom, ville, coordonnées, description, dates).
+  - `creerPlanete.ts` : scène Three.js (rendu, rotation au glisser, survol et clic des musées par raycast). `maquetteMusee.ts` : maquettes lumineuses. `relief.ts` et `orientation.ts` : calculs purs.
+  - `Planete.tsx` : monte la scène et affiche un message de repli si WebGL est indisponible.
+
+### Règles pour la 3D
+
+- **Séparer les calculs du rendu** : la logique (orientation, relief, données) va dans des fonctions pures testées sans WebGL ; le code qui crée le moteur de rendu reste fin.
+- **Tests sans WebGL** : jsdom n'a pas WebGL. Dans les tests, on remplace seulement `THREE.WebGLRenderer` par un faux (voir `creerScenePlanete.test.ts`), et `Planete` par un double dans les tests de pages (voir `Exploration.test.tsx`).
+- **Accessibilité** : le canvas est décoratif (`aria-hidden`). Tout ce qu'on peut faire sur la planète doit aussi être possible au clavier, hors du canvas : la liste des continents ouvre les fiches, la fiche prend le focus, Échap la ferme et le focus revient au bouton d'origine.
+- **Ajouter un musée** : une entrée dans `musees.ts`, avec des coordonnées situées sur son continent (un test le vérifie) et des dates dans l'ordre. Vérifier les dates dans une source fiable avant de les publier.
+- **Superposition sur la planète** : un panneau posé sur le canvas ne doit pas défiler lui-même (`overflow: auto`), sinon certains navigateurs n'affichent plus la planète dessous. Faire défiler un bloc intérieur (voir `FicheMusee.tsx`).
+
 ## Avant d'ouvrir une PR
 
 - [ ] typecheck, tests et build passent dans `backend/` et `frontend/`

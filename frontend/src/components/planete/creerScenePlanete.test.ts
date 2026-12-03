@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MUSEES } from './musees';
 import { orientationVers } from './orientation';
 
 // jsdom n'a pas WebGL : on remplace uniquement le moteur de rendu.
 const rendu = vi.hoisted(() => ({
   boucle: null as null | (() => void),
   scene: null as null | { children: unknown[] },
-  camera: null as null | { position: { length(): number } },
+  camera: null as null | THREE.PerspectiveCamera,
   setSize: null as null | ((l: number, h: number, s?: boolean) => void),
   dispose: null as null | (() => void),
 }));
@@ -27,7 +28,7 @@ vi.mock('three', async (importOriginal) => {
     setAnimationLoop(cb: (() => void) | null) {
       rendu.boucle = cb;
     }
-    render(scene: { children: unknown[] }, camera: { position: { length(): number } }) {
+    render(scene: { children: unknown[] }, camera: THREE.PerspectiveCamera) {
       rendu.scene = scene;
       rendu.camera = camera;
     }
@@ -48,6 +49,21 @@ function planete(): THREE.Mesh {
   );
   if (!mesh) throw new Error('planète absente');
   return mesh;
+}
+
+function maquette(id: string): THREE.Object3D {
+  const objet = (rendu.scene as unknown as THREE.Scene).getObjectByName(`musee-${id}`);
+  if (!objet) throw new Error(`maquette ${id} absente`);
+  return objet;
+}
+
+/** Position à l'écran (px, dans un canvas 800 × 600) du centre d'une maquette. */
+function surEcran(id: string): { x: number; y: number } {
+  const scene = rendu.scene as unknown as THREE.Scene;
+  scene.updateMatrixWorld();
+  const zone = maquette(id).children.find((o) => o.userData.museeId === id)!;
+  const v = zone.getWorldPosition(new THREE.Vector3()).project(rendu.camera!);
+  return { x: ((v.x + 1) / 2) * 800, y: ((1 - v.y) / 2) * 600 };
 }
 
 function mouvementReduit(actif: boolean) {
@@ -180,4 +196,101 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     expect(planete().rotation.x).toBeCloseTo(vise.x);
     scene.dispose();
   });
+
+  describe('musées', () => {
+    function preparer(reduit: boolean) {
+      mouvementReduit(reduit);
+      const onMusee = vi.fn();
+      const scene = creerScenePlanete(conteneur, { onMusee });
+      const canvas = conteneur.querySelector('canvas')!;
+      vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        width: 800,
+        height: 600,
+      } as DOMRect);
+      scene.redimensionner(800, 600);
+      const louvre = MUSEES.find((m) => m.id === 'louvre')!;
+      scene.allerVers(louvre.lon, louvre.lat);
+      images(reduit ? 1 : 120);
+      return { scene, canvas, onMusee };
+    }
+
+    it('pose une maquette par musée sur la planète', () => {
+      const { scene } = preparer(true);
+      for (const m of MUSEES) {
+        const objet = maquette(m.id);
+        expect(objet.parent?.parent).toBe(planete());
+        expect(objet.position.length()).toBeGreaterThan(1);
+      }
+      scene.dispose();
+    });
+
+    it('ouvre le musée cliqué', () => {
+      const { scene, canvas, onMusee } = preparer(true);
+      const { x, y } = surEcran('louvre');
+      pointeur(canvas, 'pointerdown', x, y);
+      pointeur(canvas, 'pointerup', x + 2, y + 2); // petit tremblement : reste un clic
+      expect(onMusee).toHaveBeenCalledWith('louvre');
+      scene.dispose();
+    });
+
+    it('ignore le vide, les glisser et les musées cachés derrière la planète', () => {
+      const { scene, canvas, onMusee } = preparer(true);
+      pointeur(canvas, 'pointerdown', 5, 5);
+      pointeur(canvas, 'pointerup', 5, 5);
+
+      const { x, y } = surEcran('louvre');
+      pointeur(canvas, 'pointerdown', x, y);
+      pointeur(canvas, 'pointermove', x + 80, y);
+      pointeur(canvas, 'pointerup', x + 80, y);
+
+      // Pacifique face à nous : le Louvre est derrière la planète.
+      scene.allerVers(-160, -20);
+      images(1);
+      const cache = surEcran('louvre');
+      pointeur(canvas, 'pointerdown', cache.x, cache.y);
+      pointeur(canvas, 'pointerup', cache.x, cache.y);
+      expect(onMusee).not.toHaveBeenCalled();
+      scene.dispose();
+    });
+
+    it('grossit le musée survolé et affiche une main', () => {
+      const { scene, canvas } = preparer(true);
+      const echelle = maquette('louvre').scale.x;
+      const { x, y } = surEcran('louvre');
+      pointeur(canvas, 'pointermove', x, y);
+      images(1);
+      expect(canvas.style.cursor).toBe('pointer');
+      expect(maquette('louvre').scale.x).toBeGreaterThan(echelle);
+
+      pointeur(canvas, 'pointermove', 5, 5);
+      images(1);
+      expect(canvas.style.cursor).toBe('grab');
+      expect(maquette('louvre').scale.x).toBeCloseTo(echelle);
+      scene.dispose();
+    });
+
+    it('fait pulser le halo, sauf si les animations sont réduites', () => {
+      const halo = () =>
+        (maquette('louvre').children.find((o) => (o as THREE.Mesh).geometry instanceof THREE.CircleGeometry) as THREE.Mesh<
+          THREE.CircleGeometry,
+          THREE.MeshBasicMaterial
+        >).material.opacity;
+
+      const anime = preparer(false);
+      const a = halo();
+      images(3);
+      expect(halo()).not.toBeCloseTo(a);
+      anime.scene.dispose();
+      conteneur.replaceChildren();
+
+      const fixe = preparer(true);
+      const b = halo();
+      images(3);
+      expect(halo()).toBe(b);
+      fixe.scene.dispose();
+    });
+  });
 });
+
