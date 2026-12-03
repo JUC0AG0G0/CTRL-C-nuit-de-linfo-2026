@@ -13,7 +13,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      reporter: ['text', 'lcov'],
+      // lcovonly : pas de rapport HTML dans le dépôt, que Sonar analyserait
+      reporter: ['text', 'lcovonly'],
     },
   },
 });

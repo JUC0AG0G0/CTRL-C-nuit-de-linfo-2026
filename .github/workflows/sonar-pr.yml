@@ -1,0 +1,57 @@
+# Analyse SonarCloud de chaque pull request (poka-yoke du défi Toyota TPS).
+# Le workflow Toyota (appeler-tps-challenge.yml) ne scanne que `main` : sans ce
+# fichier, une PR qui fait tomber le Quality Gate serait mergée sans alerte.
+# Le job échoue si le Quality Gate de la PR est rouge ; son nom est un check
+# obligatoire du ruleset de `main`.
+name: SonarCloud PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: sonar-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: SonarCloud (Quality Gate de la PR)
+    runs-on: ubuntu-latest
+    steps:
+      # Actions épinglées par SHA complet (règle Sonar githubactions:S7637)
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0 # historique complet : Sonar calcule le « nouveau code » de la PR
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Tests et couverture du backend
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:cov
+
+      - name: Tests et couverture du frontend
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:cov
+
+      - name: Analyse SonarCloud et attente du Quality Gate
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=juc0ag0g0
+            -Dsonar.projectKey=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026
+            -Dsonar.javascript.lcov.reportPaths=backend/coverage/lcov.info,frontend/coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
