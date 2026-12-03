@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
-import { CONTINENTS, centreContinent } from '../components/planete/continents';
+import { CONTINENTS } from '../components/planete/continents';
+import { MUSEES } from '../components/planete/musees';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
@@ -17,18 +18,28 @@ vi.mock('../components/planete/Planete', () => ({
   default: function FaussePlanete({
     onControle,
     onRotationManuelle,
+    onMusee,
   }: {
     onControle?: (c: ControlePlanete | null) => void;
     onRotationManuelle?: () => void;
+    onMusee?: (id: string) => void;
   }) {
     useEffect(() => {
       if (faux.disponible) onControle?.(faux.controle);
       return () => onControle?.(null);
     }, [onControle]);
     return (
-      <button type="button" data-testid="planete" onClick={onRotationManuelle}>
-        planète
-      </button>
+      <div data-testid="planete">
+        <button type="button" onClick={onRotationManuelle}>
+          tourner
+        </button>
+        <button type="button" onClick={() => onMusee?.('masp')}>
+          clic MASP
+        </button>
+        <button type="button" onClick={() => onMusee?.('inconnu')}>
+          clic vide
+        </button>
+      </div>
     );
   },
 }));
@@ -62,19 +73,46 @@ describe('<Exploration />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
     expect(screen.getByTestId('planete')).toBeTruthy();
     expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(CONTINENTS.length);
+    // Chaque continent annonce son musée.
+    expect(barreContinents().getByRole('button', { name: /Europe.*Louvre/ })).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: /^aller |rotation auto/i })).toBeNull();
     expect(screen.getByRole('link', { name: /accueil/i }).getAttribute('href')).toBe('/');
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
 
-  it('fait tourner la planète vers le continent choisi', () => {
+  it('depuis la liste, tourne vers le musée du continent et ouvre sa fiche', () => {
     afficher();
-    const europe = CONTINENTS.find((c) => c.id === 'europe')!;
-    const bouton = barreContinents().getByRole('button', { name: 'Europe' });
+    const louvre = MUSEES.find((m) => m.id === 'louvre')!;
+    const bouton = barreContinents().getByRole('button', { name: /^Europe/ });
     fireEvent.click(bouton);
-    expect(faux.controle.allerVers).toHaveBeenCalledWith(...centreContinent(europe));
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(louvre.lon, louvre.lat);
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
+    const fiche = screen.getByRole('dialog', { name: 'Musée du Louvre' });
+    expect(within(fiche).getByText('1793')).toBeTruthy();
+
+    // À la fermeture, le focus revient sur le bouton du continent.
+    fireEvent.click(within(fiche).getByRole('button', { name: 'Fermer la fiche' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(bouton);
+  });
+
+  it('ouvre la fiche du musée cliqué sur la planète', () => {
+    afficher();
+    fireEvent.click(screen.getByRole('button', { name: 'clic vide' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'clic MASP' }));
+    const masp = MUSEES.find((m) => m.id === 'masp')!;
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(masp.lon, masp.lat);
+    expect(screen.getByRole('dialog', { name: masp.nom })).toBeTruthy();
+    expect(barreContinents().getByRole('button', { name: /^Amérique du Sud/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(texteHaut().className).toContain('opacity-0');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('rabat la liste des continents puis la ressort', () => {
@@ -98,7 +136,7 @@ describe('<Exploration />', () => {
   it('efface le texte du haut quand on fait tourner la planète', () => {
     afficher();
     expect(texteHaut().className).toContain('opacity-100');
-    fireEvent.click(screen.getByTestId('planete'));
+    fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
     expect(texteHaut().className).toContain('opacity-0');
     // Le titre reste dans la page pour les lecteurs d'écran.
     expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
@@ -106,7 +144,7 @@ describe('<Exploration />', () => {
 
   it('efface aussi le texte quand on choisit un continent', () => {
     afficher();
-    fireEvent.click(barreContinents().getByRole('button', { name: 'Asie' }));
+    fireEvent.click(barreContinents().getByRole('button', { name: /^Asie/ }));
     expect(texteHaut().className).toContain('opacity-0');
   });
 
@@ -114,7 +152,9 @@ describe('<Exploration />', () => {
     faux.disponible = false;
     afficher();
     for (const c of CONTINENTS) {
-      expect((barreContinents().getByRole('button', { name: c.nom }) as HTMLButtonElement).disabled).toBe(true);
+      expect(
+        (barreContinents().getByRole('button', { name: new RegExp(`^${c.nom}`) }) as HTMLButtonElement).disabled,
+      ).toBe(true);
     }
   });
 
