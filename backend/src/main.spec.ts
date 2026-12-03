@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const app = {
   setGlobalPrefix: vi.fn(),
   useGlobalPipes: vi.fn(),
+  useGlobalFilters: vi.fn(),
+  enableShutdownHooks: vi.fn(),
   listen: vi.fn().mockResolvedValue(undefined),
 };
 
@@ -43,8 +45,12 @@ describe('bootstrap', () => {
     await demarrer();
 
     const { SwaggerModule } = await import('@nestjs/swagger');
+    // Import après demarrer() : même instance de module que celle chargée par main.ts
+    const { ErreursFilter } = await import('./common/erreurs.filter');
     expect(app.setGlobalPrefix).toHaveBeenCalledWith('api');
     expect(app.useGlobalPipes).toHaveBeenCalledTimes(1);
+    expect(app.useGlobalFilters).toHaveBeenCalledWith(expect.any(ErreursFilter));
+    expect(app.enableShutdownHooks).toHaveBeenCalledTimes(1);
     expect(SwaggerModule.setup).toHaveBeenCalledWith('api/docs', app, {});
     expect(app.listen).toHaveBeenCalledWith(3000, '0.0.0.0');
   });

@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { ErreursFilter } from './common/erreurs.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,7 +11,16 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // Valide automatiquement les DTO (class-validator)
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  // Format d'erreur unique pour toute l'API (HTTP uniquement, pas le MCP)
+  app.useGlobalFilters(new ErreursFilter());
 
   // Swagger : uniquement en dev -> http://localhost:3000/api/docs
   if (process.env.NODE_ENV !== 'production') {
@@ -22,6 +32,9 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document);
   }
+
+  // Arrêt propre à chaque redéploiement (SIGTERM envoyé par Docker)
+  app.enableShutdownHooks();
 
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
