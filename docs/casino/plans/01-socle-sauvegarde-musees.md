@@ -72,7 +72,7 @@ export function lireSauvegarde(): Sauvegarde;              // ne lève jamais d'
 export function ecrireSauvegarde(s: Sauvegarde): void;     // ne lève jamais d'exception
 ```
 
-- [ ] **Étape 1 : écrire les tests de `stockage.test.ts`**
+- [x] **Étape 1 : écrire les tests de `stockage.test.ts`**
 
 ```ts
 beforeEach(() => localStorage.clear());
@@ -96,20 +96,20 @@ it('ne plante pas si localStorage lève une exception', () => {
 });
 ```
 
-- [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
+- [x] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
 
 Commande : `docker compose exec frontend npx vitest run src/casino/sauvegarde/stockage.test.ts`
 Attendu : ÉCHEC, module introuvable.
 
-- [ ] **Étape 3 : écrire `types.ts`, `economie.config.ts` (les constantes de la section « Contraintes », typées avec `Record<SlugMusee, number>` et `Record<Rarete, number>`) et `stockage.ts`**
+- [x] **Étape 3 : écrire `types.ts`, `economie.config.ts` (les constantes de la section « Contraintes », typées avec `Record<SlugMusee, number>` et `Record<Rarete, number>`) et `stockage.ts`**
 
 La validation de `lireSauvegarde` exige : `version === 1` ; un `solde` entier fini ≥ 0 ; `museesDebloques` et `collection` sous forme de tableaux de chaînes ; un `historique` objet dont chaque valeur est un tableau. Le contenu de `decisions` n'est pas validé : chaque coach s'en charge. Si un seul critère manque, la fonction renvoie `sauvegardeNeuve()`.
 
-- [ ] **Étape 4 : lancer les tests et vérifier qu'ils passent**
+- [x] **Étape 4 : lancer les tests et vérifier qu'ils passent**
 
 Même commande. Attendu : SUCCÈS.
 
-- [ ] **Étape 5 : commit** `feat(casino): types, constantes d'économie et stockage local validé`
+- [x] **Étape 5 : commit** `feat(casino): types, constantes d'économie et stockage local validé`
 
 ---
 
@@ -127,7 +127,7 @@ Même commande. Attendu : SUCCÈS.
 // musees.ts
 export interface Musee { slug: SlugMusee; nom: string; jeu: string; ordre: number; disponible: boolean;
   continent: ContinentId; exposition: string }
-export const MUSEES: readonly Musee[];   // 5 musées, tous en disponible: false, noms « Musée 1 » à « Musée 5 »
+export const MUSEES: readonly Musee[];   // 5 musées, tous en disponible: false, nom repris de components/planete/musees.ts
 export function museeParSlug(slug: string): Musee | undefined;
 export function museeDuContinent(id: ContinentId): Musee | undefined;
 
@@ -150,9 +150,9 @@ export function rendreAvecCasino(ui: ReactElement,
 // écrit { ...sauvegardeNeuve(), ...sauvegarde } dans localStorage, puis rend <MemoryRouter><CasinoProvider>{ui}
 ```
 
-Les continents (défaut) : bonneteau `europe`, fusée `amerique-nord`, blackjack `asie`, bluff `afrique`, dés menteurs `amerique-sud`. Le champ `jeu` vaut « Le Bonneteau », « La Fusée », « Le XXIe Siècle », « Le Bluff » ou « Les Dés menteurs ». `exposition` est un texte provisoire d'une phrase.
+Les continents (défaut) : bonneteau `europe`, fusée `amerique-nord`, blackjack `asie`, bluff `afrique`, dés menteurs `amerique-sud`. Le champ `nom` n'est pas recopié : il est lu dans `components/planete/musees.ts` (le musée réel posé sur le même continent : Musée du Louvre, Metropolitan Museum of Art, Musée du Palais (Cité interdite), Musée égyptien du Caire, MASP), et `musees.ts` lève une erreur explicite si un continent n'en a pas. Le champ `jeu` vaut « Le Bonneteau », « La Fusée », « Le XXIe Siècle », « Le Bluff » ou « Les Dés menteurs ». `exposition` est un texte provisoire d'une phrase.
 
-- [ ] **Étape 1 : écrire les tests**
+- [x] **Étape 1 : écrire les tests**
 
 ```ts
 // musees.test.ts
@@ -178,17 +178,17 @@ it('recommencer remet une sauvegarde neuve');
 it('useCasino lève une erreur hors de CasinoProvider');
 ```
 
-- [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
+- [x] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
 
 Commande : `docker compose exec frontend npx vitest run src/casino`. Attendu : ÉCHEC.
 
-- [ ] **Étape 3 : écrire `musees.ts`, `CasinoContext.tsx` et `rendreAvecCasino.tsx`**
+- [x] **Étape 3 : écrire `musees.ts`, `CasinoContext.tsx` et `rendreAvecCasino.tsx`**
 
 Algorithme imposé par la vigilance n° 3 : la sauvegarde courante vit dans un `useRef`. Chaque fonction calcule `suivante = f(ref.current)`, puis fait `ref.current = suivante`, `ecrireSauvegarde(suivante)` et `setSauvegarde(suivante)`. Jamais d'updater `setState(prev => …)` : `debiter` doit renvoyer son résultat de façon synchrone, et `StrictMode` rejoue les updaters. `crediter` horodate la manche avec `new Date().toISOString()`.
 
-- [ ] **Étape 4 : lancer les tests et vérifier qu'ils passent**
+- [x] **Étape 4 : lancer les tests et vérifier qu'ils passent**
 
-- [ ] **Étape 5 : commit** `feat(casino): contexte casino (solde, musées, collection, historique)`
+- [x] **Étape 5 : commit** `feat(casino): contexte casino (solde, musées, collection, historique)`
 
 ---
 
@@ -230,8 +230,8 @@ it('propose « Visiter » pour un musée déjà débloqué');
 // BarreCasino.test.tsx
 it('affiche le solde et le remet à SOLDE_DEPART après confirmation');
 // Exploration.test.tsx (ajout)
-it('affiche le panneau du musée du continent choisi', () => { /* clic sur Europe → « Musée 1 » et « Bientôt » visibles */ });
-it('ouvre le panneau quand l\'aéroglisseur arrive sur un continent', () => { /* fausse planète : onContinent('europe') → « Musée 1 » visible */ });
+it('affiche le panneau du musée du continent choisi', () => { /* clic sur Europe → « Musée du Louvre » et « Bientôt » visibles */ });
+it('ouvre le panneau quand l\'aéroglisseur arrive sur un continent', () => { /* fausse planète : onContinent('europe') → « Musée du Louvre » visible */ });
 it('ferme le panneau quand l\'aéroglisseur quitte le continent', () => { /* onContinent(null) → plus de section « Musée » */ });
 ```
 
@@ -254,7 +254,7 @@ Attendu : les 3 commandes réussissent, la couverture reste ≥ 80 %, et les tes
 ## Recette manuelle
 
 - [ ] `/exploration` affiche « 100 tokens ».
-- [ ] Clic sur chaque continent dans la liste : le panneau montre « Musée N », le nom du jeu et « Bientôt », sous la barre du casino, à droite. L'aéroglisseur ne bouge pas.
+- [ ] Clic sur chaque continent dans la liste : le panneau montre le nom du musée (celui de la planète, par exemple « Musée du Louvre »), le nom du jeu et « Bientôt », sous la barre du casino, à droite. L'aéroglisseur ne bouge pas.
 - [ ] Conduire l'aéroglisseur (ZQSD ou flèches) jusqu'à un continent : son panneau s'ouvre. Repartir en mer : le panneau se ferme.
 - [ ] Fenêtre étroite (mode mobile des DevTools) : la barre et le panneau passent en haut, et la planète reste utilisable.
 - [ ] Console : passer le solde à 42 (snippet du README), recharger : « 42 tokens ».
