@@ -26,4 +26,8 @@ async function bootstrap() {
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 
-bootstrap();
+// Une erreur au démarrage arrête le processus proprement (pas de promesse rejetée non gérée)
+bootstrap().catch((err) => {
+  console.error('Échec du démarrage', err);
+  process.exit(1);
+});
