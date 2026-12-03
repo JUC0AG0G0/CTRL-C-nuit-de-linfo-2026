@@ -1,43 +1,61 @@
 import { FOCUS } from '../components/styles';
 
 interface Props {
-  onCommencer: () => void;
-  /** Vrai si la visite a déjà été commencée (le bouton dit « Reprendre »). */
-  dejaCommencee?: boolean;
+  /** Encart déplié (sinon un petit bouton « Aide »). */
+  ouverte: boolean;
+  onBasculer: () => void;
+  /** Souris capturée (pointer lock) ou non. */
+  souris: boolean;
+  onCapturerSouris: () => void;
 }
 
 const COMMANDES: [string, string][] = [
-  ['Flèches ou ZQSD', 'se déplacer'],
-  ['Souris', 'regarder autour (glisser si la souris n’est pas capturée)'],
-  ['Clic ou Entrée', 'ouvrir la fiche de l’œuvre visée'],
-  ['Échap', 'libérer la souris'],
+  ['Flèches / ZQSD', 'se déplacer'],
+  ['Glisser la souris', 'regarder autour'],
+  ['Clic / Entrée', "ouvrir la fiche de l'œuvre visée"],
+  ['F', 'plein écran'],
 ];
 
-/** Panneau d'aide affiché avant la visite et quand la souris est libérée. */
-export default function AideCommandes({ onCommencer, dejaCommencee = false }: Readonly<Props>) {
+const PETIT_BOUTON = `pointer-events-auto cursor-pointer rounded-lg bg-white/15 px-3 py-1 text-sm text-white hover:bg-white/25 ${FOCUS}`;
+
+/** Petit encart d'aide, masquable, qui ne bloque jamais la visite. */
+export default function AideCommandes({ ouverte, onBasculer, souris, onCapturerSouris }: Readonly<Props>) {
+  const stop = (action: () => void) => (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    action();
+  };
+
+  if (!ouverte) {
+    return (
+      <button type="button" onClick={stop(onBasculer)} onMouseDown={(e) => e.stopPropagation()} className={`absolute bottom-4 left-4 ${PETIT_BOUTON}`}>
+        Aide
+      </button>
+    );
+  }
+
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-4 text-white">
-      <div className="max-w-md rounded-2xl border border-white/15 bg-slate-900/90 p-6 shadow-2xl">
-        <h2 className="text-xl font-bold">Commandes de la visite</h2>
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          {COMMANDES.map(([touche, action]) => (
-            <div key={touche} className="contents">
-              <dt className="font-semibold text-amber-300">{touche}</dt>
-              <dd>{action}</dd>
-            </div>
-          ))}
-        </dl>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onCommencer();
-          }}
-          className={`mt-6 w-full cursor-pointer rounded-lg bg-amber-300 px-3 py-2 font-semibold text-black transition-colors hover:bg-amber-200 ${FOCUS}`}
-        >
-          {dejaCommencee ? 'Reprendre la visite' : 'Commencer la visite'}
+    <section
+      aria-label="Commandes de la visite"
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      className="absolute bottom-4 left-4 max-w-xs rounded-xl border border-white/15 bg-slate-900/85 p-4 text-sm text-white shadow-xl"
+    >
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        {COMMANDES.map(([touche, action]) => (
+          <div key={touche} className="contents">
+            <dt className="font-semibold text-amber-300">{touche}</dt>
+            <dd>{action}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={stop(onCapturerSouris)} className={PETIT_BOUTON}>
+          {souris ? 'Souris capturée (Échap)' : 'Capturer la souris'}
+        </button>
+        <button type="button" onClick={stop(onBasculer)} className={PETIT_BOUTON}>
+          Masquer
         </button>
       </div>
-    </div>
+    </section>
   );
 }
