@@ -33,4 +33,13 @@ describe('<FicheMusee />', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onFermer).toHaveBeenCalledTimes(2);
   });
+
+  it('affiche le contenu ajouté sous la présentation', () => {
+    render(
+      <FicheMusee musee={louvre} onFermer={vi.fn()}>
+        <p>contenu ajouté</p>
+      </FicheMusee>,
+    );
+    expect(within(screen.getByRole('dialog')).getByText('contenu ajouté')).toBeTruthy();
+  });
 });

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { museeDuContinent as museeCasinoDuContinent } from '../casino/musees';
+import BarreCasino from '../components/casino/BarreCasino';
+import PanneauMusee from '../components/casino/PanneauMusee';
 import TransitionNuages, { dureeNuages } from '../components/TransitionNuages';
 import { CONTINENTS, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
@@ -139,7 +142,15 @@ export default function Exploration() {
         </div>
       </nav>
 
-      {museeOuvert && <FicheMusee musee={museeOuvert} onFermer={fermerMusee} />}
+      <div className="absolute top-3 right-3">
+        <BarreCasino />
+      </div>
+
+      {museeOuvert && (
+        <FicheMusee musee={museeOuvert} onFermer={fermerMusee}>
+          <PanneauMusee musee={museeCasinoDuContinent(museeOuvert.continent)} />
+        </FicheMusee>
+      )}
 
       {nuages && <TransitionNuages phase="sortie" />}
     </div>
