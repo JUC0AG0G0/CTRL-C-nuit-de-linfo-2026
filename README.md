@@ -1,6 +1,22 @@
 # CTRL+C - Nuit de l'info 2026
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Couverture](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=coverage)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Sécurité](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Maintenabilité](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Fiabilité](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=bugs)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Vulnérabilités](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Code smells](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+[![Duplication](https://sonarcloud.io/api/project_badges/measure?project=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026)
+
 > L'original, c'est nous.
+
+## Liens utiles
+
+- **Leaderboard du défi Toyota TPS** : https://haingue.github.io/nuitdelinfo2026/
+- **Tableau de bord SonarCloud** : https://sonarcloud.io/summary/new_code?id=JUC0AG0G0_CTRL-C-nuit-de-linfo-2026
+- **Règlement du défi Toyota** : https://github.com/Haingue/nuitdelinfo2026
 
 Base de projet : front React, API NestJS, base PostgreSQL. Tout se lance avec une seule commande.
 
@@ -103,21 +119,31 @@ Affichés sur la page `/a-propos` (`components/SiteInfo.tsx`), pas sur l'accueil
 
 Aucune table pour l'instant. Les tables seront créées automatiquement depuis les entités TypeORM (`DB_SYNC=true`). Pratique pour une nuit de dev ; sur un vrai projet, on utiliserait des migrations. Si le schéma devient incohérent : `docker compose down -v` puis `docker compose up`.
 
-## Git (branche + pull request)
+## Git : une branche par personne, une PR par idée
 
-`main` est protégée : pas de push direct. Chaque changement passe par une pull request, mergée quand la CI est verte.
+`main` est protégée : pas de push direct ni de force-push. **Chacun travaille sur sa propre branche**, jamais directement sur `main` ni sur la branche d'un autre.
 
-```bash
-git switch main && git pull
-git switch -c feat/ma-fonctionnalite
-git add <fichiers>
-git commit -m "feat(front): ajoute la page de classement"
-git push -u origin feat/ma-fonctionnalite   # puis ouvrir la PR vers main
-```
+1. Pars toujours d'un `main` à jour et crée ta branche (`type/description-courte`) :
+   ```bash
+   git switch main && git pull
+   git switch -c feat/ma-fonctionnalite
+   ```
+2. Fais de petits commits : `git add <fichiers>` puis `git commit -m "feat(front): ajoute la page de classement"`.
+3. Pousse ta branche et ouvre une pull request vers `main` :
+   ```bash
+   git push -u origin feat/ma-fonctionnalite
+   ```
+4. Avant de merger, ces trois checks doivent être **verts** : « Backend (typage + tests + build) », « Frontend (typage + tests + build) » et « SonarCloud (Quality Gate de la PR) ». Si le Quality Gate est rouge, corrige la PR (souvent : ajoute des tests) au lieu de forcer.
+5. Merge avec **« Create a merge commit »** (les merges comptent dans le score), puis supprime la branche et repars de `main` à jour pour la tâche suivante.
 
-- Petits commits et petites PR, mergées souvent (toutes les 30 à 60 min).
-- Chaque merge sur `main` est **déployé automatiquement** : la CI (typage, tests, build) doit être verte.
-- Messages : `type(zone): description` (`feat`, `fix`, `test`, `chore`, `docs`, `refactor`, `ci`).
+Règles :
+
+- Une idée par PR, petite, mergée souvent (toutes les 30 à 60 min) : la régularité des commits est notée (Heijunka).
+- Si `main` a avancé pendant ton travail : `git pull origin main` sur ta branche, règle les conflits, repousse.
+- Tests avec tout nouveau code (couverture du nouveau code ≥ 80 %). Ne jamais désactiver ni sauter un test pour faire passer la CI.
+- Chaque merge sur `main` est **déployé automatiquement**.
+- Messages : `type(zone): description` en français (`feat`, `fix`, `test`, `chore`, `docs`, `refactor`, `ci`).
+- Aucun secret ni fichier `.env` dans les commits.
 - Ne jamais modifier `.github/workflows/appeler-tps-challenge.yml` (défi Toyota TPS).
 
 ## Agents IA
