@@ -9,23 +9,28 @@ import { SallesModule } from './salles/salles.module';
 import { SeedModule } from './seed/seed.module';
 import { VisitesModule } from './visites/visites.module';
 
+/** Connexion PostgreSQL lue depuis l'environnement (valeurs de dev par défaut). */
+export function typeOrmOptions(config: ConfigService) {
+  return {
+    type: 'postgres' as const,
+    host: config.get<string>('DB_HOST', 'localhost'),
+    port: Number(config.get('DB_PORT', 5432)),
+    username: config.get<string>('DB_USER', 'ctrlc'),
+    password: config.get<string>('DB_PASSWORD', ''),
+    database: config.get<string>('DB_NAME', 'ctrlc'),
+    // Les entités des modules sont chargées automatiquement
+    autoLoadEntities: true,
+    // true = les tables se créent/modifient toutes seules depuis les entités
+    synchronize: config.get<string>('DB_SYNC') === 'true',
+  };
+}
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres' as const,
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get('DB_PORT', 5432)),
-        username: config.get<string>('DB_USER', 'ctrlc'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>('DB_NAME', 'ctrlc'),
-        // Les entités des modules sont chargées automatiquement
-        autoLoadEntities: true,
-        // true = les tables se créent/modifient toutes seules depuis les entités
-        synchronize: config.get<string>('DB_SYNC') === 'true',
-      }),
+      useFactory: typeOrmOptions,
     }),
     SallesModule,
     OeuvresModule,
