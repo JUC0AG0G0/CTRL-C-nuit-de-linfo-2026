@@ -20,3 +20,14 @@ export class ParcoursDetailDto extends ParcoursResumeDto {
   /** Étapes dans l'ordre de la visite. */
   etapes: EtapeDto[];
 }
+
+/** Visite proposée sur mesure (non enregistrée). */
+export class ParcoursProposeDto {
+  titre: string;
+  /** Durée demandée, en minutes. */
+  dureeMinutes: number;
+  /** Thèmes demandés (vide : tout le musée). */
+  themes: string[];
+  /** Étapes dans l'ordre de passage. */
+  etapes: EtapeDto[];
+}
