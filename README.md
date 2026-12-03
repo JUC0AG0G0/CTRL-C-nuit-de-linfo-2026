@@ -103,18 +103,23 @@ Affichés sur la page `/a-propos` (`components/SiteInfo.tsx`), pas sur l'accueil
 
 Aucune table pour l'instant. Les tables seront créées automatiquement depuis les entités TypeORM (`DB_SYNC=true`). Pratique pour une nuit de dev ; sur un vrai projet, on utiliserait des migrations. Si le schéma devient incohérent : `docker compose down -v` puis `docker compose up`.
 
-## Git (tout le monde sur `main`)
+## Git (branche + pull request)
+
+`main` est protégée : pas de push direct. Chaque changement passe par une pull request, mergée quand la CI est verte.
 
 ```bash
-git pull --rebase          # avant de commencer ET avant chaque push
+git switch main && git pull
+git switch -c feat/ma-fonctionnalite
 git add <fichiers>
 git commit -m "feat(front): ajoute la page de classement"
-git pull --rebase
-git push
+git push -u origin feat/ma-fonctionnalite   # puis ouvrir la PR vers main
 ```
 
-- Petits commits, poussés souvent.
-- Chaque push sur `main` est vérifié par la CI puis **déployé automatiquement** : ne poussez pas de code qui ne compile pas.
-- Conflit pendant `git pull --rebase` : corrige les fichiers, `git add`, puis `git rebase --continue`.
-- Messages : `type(zone): description` (`feat`, `fix`, `chore`, `docs`, `refactor`, `ci`).
+- Petits commits et petites PR, mergées souvent (toutes les 30 à 60 min).
+- Chaque merge sur `main` est **déployé automatiquement** : la CI (typage, tests, build) doit être verte.
+- Messages : `type(zone): description` (`feat`, `fix`, `test`, `chore`, `docs`, `refactor`, `ci`).
+- Ne jamais modifier `.github/workflows/appeler-tps-challenge.yml` (défi Toyota TPS).
 
+## Agents IA
+
+Les consignes pour Claude Code, Codex, Copilot, Cursor, etc. sont dans [`AGENTS.md`](AGENTS.md). `CLAUDE.md`, `.github/copilot-instructions.md` et `.cursor/rules/projet.mdc` y renvoient.

@@ -1,0 +1,16 @@
+---
+description: Consignes du projet CTRL+C (Nuit de l'Info 2026)
+alwaysApply: true
+---
+
+Les consignes complètes sont dans `AGENTS.md` à la racine : c'est la source de vérité.
+
+@AGENTS.md
+
+Règles absolues :
+- Ne jamais modifier `.github/workflows/appeler-tps-challenge.yml` (disqualification du défi Toyota TPS).
+- Aucun secret en dur.
+- `main` protégée : branche + pull request avec CI verte.
+- Tests Vitest pour tout nouveau code, couverture ≥ 80 % sur le nouveau code.
+- `npm ci --ignore-scripts`, conteneurs non-root.
+- Réponses et commits en français.
