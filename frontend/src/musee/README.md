@@ -8,8 +8,10 @@ musee/
 ├── api.ts                GET /api/salles…, /api/oeuvres…, repli sur les données locales
 ├── hooks/                useSalle (chargement), useOeuvreSelectionnee (fiche ouverte)
 ├── components/           SalleMusee, MurOeuvres, CadreOeuvre, ScenePiedestaux3D, FicheOeuvre, BasculeVue
-├── scene3d/              création de la scène three.js (fonctions testables)
-└── salles/               une config par salle + index.ts (registre)
+├── scene3d/              scène three.js des piédestaux (vue 3D d'une salle)
+├── salles/               une config par salle + index.ts (registre)
+├── visite3d/             visite à la première personne : plan, déplacement, visée, scène, composants
+└── musees/               un fichier par musée visitable + index.ts (registre)
 ```
 
 ## Étapes
@@ -22,9 +24,20 @@ musee/
 4. **Données du back** : ajoute la salle dans `backend/src/seed/data/salles.json` et ses œuvres dans `oeuvres.json` (champ `salle` = slug). Les slugs des œuvres doivent être identiques côté front et back.
 5. **Tester** : `salles/salles.test.ts` vérifie automatiquement chaque salle du registre (slugs cohérents, placements dans la grille). Lance `npm test` (ou `docker compose exec frontend npm test`) et ouvre `http://localhost:5173/salles/<slug>`.
 
+## Ajouter une salle à la visite 3D
+
+La visite (`/visite`, ou `/visite/<musee>`) assemble des salles du registre en un bâtiment : les pièces sont alignées d'ouest en est, reliées par une porte au centre.
+
+1. Crée la salle comme ci-dessus (config + registre).
+2. Ajoute-la dans `musees/exemple.ts` (ou dans un nouveau musée déclaré dans `musees/index.ts`) : `{ salle: '<slug>', largeur?: 10, profondeur?: 8 }`.
+3. C'est tout : les œuvres de `objets3D` sont posées sur des piédestaux (position `[x, z]` depuis le centre de la pièce : laisse libre l'allée `z = 0` entre les portes), toutes les autres sont accrochées en tableaux sur les murs, réparties automatiquement. Une toile avec le titre et l'année est générée si l'œuvre n'a pas d'image.
+
+Commandes : flèches ou ZQSD pour marcher, souris pour regarder (capturée au clic, Échap pour la libérer), clic ou Entrée sur l'œuvre visée pour ouvrir sa fiche.
+
 ## Accessibilité
 
 - Le mur est une liste de boutons : Tab pour entrer, flèches / Début / Fin pour passer d'une œuvre à l'autre, Entrée pour ouvrir la fiche.
 - La vue 3D est doublée d'une liste de boutons (clavier et lecteurs d'écran) ; sans WebGL, seule la liste s'affiche.
+- La visite 3D se pilote au clavier (Tab pour y entrer) et la page liste toutes les œuvres en boutons ; sans WebGL, elle affiche les murs 2D.
 - La fiche se ferme avec Échap ; le focus revient sur l'œuvre ouverte.
 - Renseigne `imageAlt` pour toute œuvre qui a une `imageUrl`.
