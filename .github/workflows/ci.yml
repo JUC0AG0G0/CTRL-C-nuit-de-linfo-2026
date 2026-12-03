@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend:
-    name: Backend (typage + build)
+    name: Backend (typage + tests + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -18,12 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      # npm ci : versions verrouillées par package-lock.json ; --ignore-scripts : aucun script d'installation exécuté
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
 
   frontend:
-    name: Frontend (typage + build)
+    name: Frontend (typage + tests + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,8 +35,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      # npm ci : versions verrouillées par package-lock.json ; --ignore-scripts : aucun script d'installation exécuté
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
 
   deploy:

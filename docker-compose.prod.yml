@@ -44,7 +44,7 @@ services:
         BUILD_DATE: ${BUILD_DATE:-}
     restart: unless-stopped
     ports:
-      - "${APP_PORT:?secret APP_PORT manquant}:80"
+      - "${APP_PORT:?secret APP_PORT manquant}:8080"
     depends_on:
       - backend
 
