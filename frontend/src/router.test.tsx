@@ -1,14 +1,17 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from './router';
+
+// La page d'exploration charge Three.js à la demande : on laisse le temps à l'import.
+const ATTENTE = { timeout: 10_000 };
 
 function afficher(chemin: string) {
   const memoire = createMemoryRouter(router.routes, { initialEntries: [chemin] });
   render(<RouterProvider router={memoire} />);
 }
 
-describe('routes du site', () => {
+describe('routes du site', { timeout: 20_000 }, () => {
   beforeEach(() => {
     // La page « À propos » interroge l'API GitHub : on la neutralise.
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
@@ -20,12 +23,21 @@ describe('routes du site', () => {
   });
 
   it.each([
-    ['/', /hello world/i],
+    ['/', /musée des réussites/i],
     ['/a-propos', /à propos/i],
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],
+    ['/exploration', /exploration/i],
   ])('%s affiche son titre', async (chemin, titre) => {
     afficher(chemin);
-    expect(await screen.findByRole('heading', { level: 1, name: titre })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();
+  });
+
+  it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
+    afficher('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Explorer' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+    // jsdom n'a pas WebGL : la page affiche le message de repli.
+    expect(await screen.findByRole('alert', {}, ATTENTE)).toBeTruthy();
   });
 });
