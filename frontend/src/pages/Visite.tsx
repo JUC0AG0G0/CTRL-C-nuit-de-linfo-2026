@@ -1,6 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { webglDisponible } from '../components/planete/Planete';
+import { webglDisponible } from '../webgl';
 import FicheOeuvre from '../musee/components/FicheOeuvre';
 import MurOeuvres from '../musee/components/MurOeuvres';
 import { BOUTON } from '../musee/components/styles';

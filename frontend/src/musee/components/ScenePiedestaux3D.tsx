@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { webglDisponible } from '../../components/planete/Planete';
+import { webglDisponible } from '../../webgl';
 import { type Salle3D, creerSalle3D } from '../scene3d/creerSalle3D';
 import type { Oeuvre, PlacementObjet3D, ThemeSalle } from '../types';
 import { BOUTON } from './styles';

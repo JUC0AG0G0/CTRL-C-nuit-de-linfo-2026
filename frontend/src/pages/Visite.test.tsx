@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const webgl = vi.hoisted(() => ({ disponible: true }));
 
-vi.mock('../components/planete/Planete', () => ({ webglDisponible: () => webgl.disponible }));
+vi.mock('../webgl', () => ({ webglDisponible: () => webgl.disponible }));
 vi.mock('../musee/visite3d/VisiteMusee3D', () => ({
   default: ({ onOuvrir, onIndisponible }: { onOuvrir: (s: string) => void; onIndisponible: () => void }) => (
     <div>

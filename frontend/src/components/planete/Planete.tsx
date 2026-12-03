@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { webglDisponible } from '../../webgl';
 import { type ControlePlanete, creerScenePlanete } from './creerPlanete';
 
-/** Vrai si le navigateur peut créer un contexte WebGL. */
-export function webglDisponible(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
-  } catch {
-    return false;
-  }
-}
+export { webglDisponible } from '../../webgl';
 
 interface Props {
   /** Reçoit les commandes de navigation quand la scène est prête (null au démontage). */
