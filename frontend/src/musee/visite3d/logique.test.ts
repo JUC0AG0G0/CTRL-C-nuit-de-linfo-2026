@@ -104,7 +104,7 @@ describe('plan du musée', () => {
   it('accroche les œuvres 2D aux murs et pose les 3D sur des piédestaux', () => {
     const p1 = plan.piedestaux.filter((p) => p.position[0] < 12);
     expect(p1.map((p) => p.slug)).toEqual(explorerLUnivers.objets3D.map((o) => o.slug));
-    expect(p1[0].position).toEqual([6 - 3, 0]);
+    expect(p1[0].position).toEqual([6 - 3, -2]);
     expect(plan.piedestaux.at(-1)).toMatchObject({ slug: 'boson-de-higgs', titre: 'Découverte du boson de Higgs', position: [18, 1] });
     expect(plan.tableaux.map((t) => t.slug)).toEqual([
       'ondes-gravitationnelles',

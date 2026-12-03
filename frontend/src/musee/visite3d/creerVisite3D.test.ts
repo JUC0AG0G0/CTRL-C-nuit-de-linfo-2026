@@ -36,17 +36,21 @@ vi.mock('three', async (importOriginal) => {
 import { HAUTEUR_YEUX, creerTableau, creerVisite3D } from './creerVisite3D';
 
 const plan = construirePlan([{ config: explorerLUnivers, oeuvres: explorerLUnivers.oeuvres, largeur: 12, profondeur: 10 }]);
+// Sans piédestaux : rien ne cache les tableaux.
+const planVide = construirePlan([
+  { config: { ...explorerLUnivers, objets3D: [] }, oeuvres: explorerLUnivers.oeuvres, largeur: 12, profondeur: 10 },
+]);
 
 function images(n: number) {
   for (let i = 0; i < n; i++) rendu.boucle?.();
 }
 
-function monter(options = {}) {
+function monter(options = {}, p = plan) {
   const conteneur = document.createElement('div');
   document.body.append(conteneur);
   const onCible = vi.fn();
   const onPiece = vi.fn();
-  const visite = creerVisite3D(conteneur, plan, { onCible, onPiece, ...options });
+  const visite = creerVisite3D(conteneur, p, { onCible, onPiece, ...options });
   visite.redimensionner(400, 300);
   images(1);
   return { conteneur, visite, onCible, onPiece };
@@ -85,11 +89,11 @@ describe('creerVisite3D', () => {
     images(1);
     // Regard vers l'est : 0,3 m par image.
     expect(rendu.camera?.position.x).toBeCloseTo(plan.depart.x + 0.3);
-    images(10);
-    // Le premier piédestal (x = 3, demi-côté 0,7) arrête le visiteur.
+    images(60);
+    // Le mur est (x = 12) arrête le visiteur.
     const x = rendu.camera?.position.x ?? 0;
-    expect(x).toBeLessThanOrEqual(3 - 0.7 - 0.3);
-    expect(x).toBeGreaterThan(1.8);
+    expect(x).toBeLessThanOrEqual(12 - 0.3);
+    expect(x).toBeGreaterThan(11.5);
     visite.touche('ArrowUp', false);
     images(2);
     expect(rendu.camera?.position.x).toBe(x);
@@ -106,9 +110,8 @@ describe('creerVisite3D', () => {
   });
 
   it("signale l'œuvre visée et la retrouve sous le pointeur", () => {
-    const { visite, onCible } = monter();
-    // Au départ, on regarde vers l'est : le tableau du mur est est au fond (hors de portée).
-    const tableau = plan.tableaux[0];
+    const { visite, onCible } = monter({}, planVide);
+    const tableau = planVide.tableaux[0];
     const cible = new THREE.Vector3(tableau.x, 1.7, tableau.z);
     // On tourne le regard vers le premier tableau.
     const dx = cible.x - plan.depart.x;

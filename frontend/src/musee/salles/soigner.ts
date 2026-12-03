@@ -55,6 +55,6 @@ export const soigner: ConfigSalle = {
     { slug: 'alphafold', colonne: 3, ligne: 1 },
   ],
   objets3D: [
-    { slug: 'crispr-cas9', forme: 'tore', couleur: 0x5eead4, position: [0, 0] },
+    { slug: 'crispr-cas9', forme: 'tore', couleur: 0x5eead4, position: [0, 2] },
   ],
 };

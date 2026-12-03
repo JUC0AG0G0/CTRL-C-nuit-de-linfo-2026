@@ -1,4 +1,4 @@
-import { BOUTON } from '../components/styles';
+import { FOCUS } from '../components/styles';
 
 interface Props {
   onCommencer: () => void;
@@ -33,7 +33,7 @@ export default function AideCommandes({ onCommencer, dejaCommencee = false }: Re
             e.stopPropagation();
             onCommencer();
           }}
-          className={`${BOUTON} mt-6 w-full bg-amber-300 font-semibold text-black hover:bg-amber-200`}
+          className={`mt-6 w-full cursor-pointer rounded-lg bg-amber-300 px-3 py-2 font-semibold text-black transition-colors hover:bg-amber-200 ${FOCUS}`}
         >
           {dejaCommencee ? 'Reprendre la visite' : 'Commencer la visite'}
         </button>

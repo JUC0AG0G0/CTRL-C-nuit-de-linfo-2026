@@ -85,8 +85,8 @@ export const explorerLUnivers: ConfigSalle = {
     { slug: 'telescope-james-webb', colonne: 3, ligne: 2 },
   ],
   objets3D: [
-    { slug: 'premiere-image-trou-noir', forme: 'tore', couleur: 0xf59e0b, position: [-3, 0] },
-    { slug: 'boson-de-higgs', forme: 'icosaedre', couleur: 0x38bdf8, position: [0, -1] },
-    { slug: 'telescope-james-webb', forme: 'cone', couleur: 0xa78bfa, position: [3, 0] },
+    { slug: 'premiere-image-trou-noir', forme: 'tore', couleur: 0xf59e0b, position: [-3, -2] },
+    { slug: 'boson-de-higgs', forme: 'icosaedre', couleur: 0x38bdf8, position: [0, 2] },
+    { slug: 'telescope-james-webb', forme: 'cone', couleur: 0xa78bfa, position: [3, -2] },
   ],
 };

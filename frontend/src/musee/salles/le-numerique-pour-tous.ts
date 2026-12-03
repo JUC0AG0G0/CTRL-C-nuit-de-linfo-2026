@@ -55,6 +55,6 @@ export const numeriquePourTous: ConfigSalle = {
     { slug: 'alphago', colonne: 3, ligne: 1 },
   ],
   objets3D: [
-    { slug: 'raspberry-pi', forme: 'cube', couleur: 0x22c55e, position: [0, 0] },
+    { slug: 'raspberry-pi', forme: 'cube', couleur: 0x22c55e, position: [0, -2] },
   ],
 };
