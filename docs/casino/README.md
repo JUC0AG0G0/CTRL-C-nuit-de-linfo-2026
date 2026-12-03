@@ -25,19 +25,18 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 
 La branche `feature/exploration-3d-reprise` (l'aéroglisseur qui roule sur la planète) modifie aussi `Planete.tsx` et `Exploration.tsx`. Décisions prises avec l'équipe :
 
-1. **La 3D est mergée d'abord.** Elle est rebasée sur `main` (qui contient la PR #7), mergée, puis le plan 01 part de ce `main`.
+1. **Le casino n'attend plus la 3D.** La branche de l'aéroglisseur n'étant pas encore sur `main`, le plan 01 s'est branché sur ce qui existe : la fiche du musée (`FicheMusee`), ouverte par un clic dans la liste ou sur la planète, affiche le jeu du casino.
 2. **Deux façons d'ouvrir le panneau d'un musée**, qui alimentent le même état `choisi` de `Exploration.tsx` :
    - l'aéroglisseur arrive sur un continent : `Planete` appelle `onContinent(id)` ;
    - le joueur clique sur un continent dans la liste `<nav aria-label="Continents">`.
 3. **Le clic dans la liste n'ouvre que le panneau** : il ne déplace pas l'aéroglisseur. Le casino n'a donc pas besoin de `allerVers`.
 4. **Quand l'aéroglisseur quitte un continent** (`onContinent(null)`), le panneau se ferme.
-5. **Emplacement** : `BarreCasino` en haut à droite, `PanneauMusee` juste en dessous, la planète reste visible. Sur mobile, les deux passent en haut de l'écran, au-dessus de la planète.
+5. **Emplacement** : `BarreCasino` en haut à droite ; `PanneauMusee` dans la fiche du musée, sous sa présentation (la fiche occupe déjà la droite de l'écran).
 
-**Ce que l'équipe 3D fournit avant le plan 01 :**
+**Ce que l'équipe 3D fournit plus tard, sans bloquer le casino :**
 
-- la branche rebasée sur `main`, avec les tests d'`Exploration` verts ;
 - une prop facultative sur `Planete` : `onContinent?: (id: ContinentId | null) => void`, appelée seulement quand le continent sous l'aéroglisseur **change** (pas à chaque image) ;
-- plus tard, et sans bloquer le casino : les marqueurs 3D des musées, placés grâce à `museeDuContinent(id)`.
+- les marqueurs 3D des musées, placés grâce à `museeDuContinent(id)`.
 
 ## Ordre des plans
 
