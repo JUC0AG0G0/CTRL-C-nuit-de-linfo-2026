@@ -113,6 +113,8 @@ export function creerSalle3D(conteneur: HTMLElement, objets: readonly PlacementO
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
+  // Le canvas suit la taille du conteneur (setSize ne touche pas au style).
+  Object.assign(canvas.style, { display: 'block', width: '100%', height: '100%' });
   conteneur.appendChild(canvas);
 
   const rayon = new THREE.Raycaster();
