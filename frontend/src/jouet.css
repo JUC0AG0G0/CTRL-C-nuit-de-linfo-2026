@@ -1,0 +1,121 @@
+/* Style « jouet » partagé : police ronde, couleurs franches, reliefs épais. */
+/* Rangé dans les couches de Tailwind : les classes utilitaires gardent la priorité. */
+@layer base {
+  :root {
+    --encre: #23265e;
+    --creme: #fff8e7;
+    --soleil: #ffd84d;
+    font-family: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
+    color: var(--encre);
+  }
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  /* Les boutons n'héritent pas de la police par défaut. */
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .jouet-panneau {
+    background: var(--creme);
+    color: var(--encre);
+    border: 3px solid var(--encre);
+    border-radius: 1.5rem;
+    box-shadow: 0 6px 0 var(--encre);
+  }
+
+  .jouet-bouton {
+    font-weight: 600;
+    color: var(--encre);
+    background: #ffffff;
+    border: 3px solid var(--encre);
+    border-radius: 1rem;
+    box-shadow: 0 4px 0 var(--encre);
+    cursor: pointer;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .jouet-bouton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--encre);
+  }
+
+  .jouet-bouton:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--encre);
+  }
+
+  .jouet-bouton:focus-visible {
+    outline: 3px solid #ff9f1c;
+    outline-offset: 3px;
+  }
+
+  .jouet-bouton:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .jouet-bouton[aria-pressed='true'] {
+    background: var(--soleil);
+  }
+
+  /* Grand titre blanc cerné d'encre, comme un autocollant. */
+  .jouet-titre {
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    text-shadow:
+      3px 0 0 var(--encre),
+      -3px 0 0 var(--encre),
+      0 -3px 0 var(--encre),
+      0 3px 0 var(--encre),
+      0 8px 0 var(--encre);
+  }
+
+  /* Petite étiquette arrondie. */
+  .jouet-pastille {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border: 2px solid var(--encre);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* La fiche arrive en rebondissant. */
+  .jouet-apparition {
+    animation: jouet-rebond 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes jouet-rebond {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jouet-bouton {
+      transition: none;
+    }
+    .jouet-bouton:hover:not(:disabled),
+    .jouet-bouton:active:not(:disabled) {
+      transform: none;
+    }
+    .jouet-apparition {
+      animation: none;
+    }
+  }
+}
