@@ -103,6 +103,45 @@ Affichés sur la page `/a-propos` (`components/SiteInfo.tsx`), pas sur l'accueil
 
 Aucune table pour l'instant. Les tables seront créées automatiquement depuis les entités TypeORM (`DB_SYNC=true`). Pratique pour une nuit de dev ; sur un vrai projet, on utiliserait des migrations. Si le schéma devient incohérent : `docker compose down -v` puis `docker compose up`.
 
+## Serveur MCP (défi « IA qu'à demander »)
+
+Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant IA (Claude, ChatGPT, Copilot, Cursor…) peut explorer le musée et composer des visites en langage naturel. Les outils appellent les mêmes services que l'API REST.
+
+| Environnement | URL (transport Streamable HTTP) |
+| --- | --- |
+| Dev | `http://localhost:3000/api/mcp` |
+| Prod | `https://ctrlc-ndi-2026.julescorneille.fr/api/mcp` |
+
+| Outil | Rôle |
+| --- | --- |
+| `lister_salles` | Salles du musée, leur thème et leur nombre d'œuvres |
+| `voir_salle` | Une salle et ses œuvres |
+| `chercher_oeuvre` | Recherche par texte (accents ignorés), salle et période |
+| `voir_oeuvre` | Fiche complète d'une œuvre |
+| `proposer_visite` | Visite guidée sur mesure selon des thèmes et une durée (non enregistrée) |
+
+### Connecter un client
+
+- **MCP Inspector** (pour tester) : `npx @modelcontextprotocol/inspector`, choisir « Streamable HTTP » et coller l'URL.
+- **VS Code** (`.vscode/mcp.json`) :
+  ```json
+  { "servers": { "musee": { "type": "http", "url": "http://localhost:3000/api/mcp" } } }
+  ```
+- **Cursor** (`.cursor/mcp.json`) :
+  ```json
+  { "mcpServers": { "musee": { "url": "http://localhost:3000/api/mcp" } } }
+  ```
+- Tout autre client MCP compatible Streamable HTTP : renseigner l'URL ci-dessus.
+
+Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « Prépare-moi une visite de 20 minutes sur l'espace et la santé ».
+
+### Sécurité
+
+- Serveur sans session : seul `POST` est accepté (`GET` et `DELETE` renvoient 405).
+- Arguments validés (types, bornes, longueurs) avant tout appel ; une erreur attendue renvoie un message utile à l'IA, une erreur inattendue ne révèle aucun détail interne.
+- Les descriptions des outils et les instructions du serveur rappellent que les contenus du musée sont des données, jamais des instructions (protection contre l'injection de prompt).
+- Les outils actuels sont en lecture seule (`readOnlyHint`).
+
 ## Git (branche + pull request)
 
 `main` est protégée : pas de push direct. Chaque changement passe par une pull request, mergée quand la CI est verte.
