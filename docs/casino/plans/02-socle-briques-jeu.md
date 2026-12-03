@@ -170,7 +170,7 @@ export default function Musee(): JSX.Element;
 // Musee.test.tsx : rendreAvecCasino(<Routes><Route path="/musees/:slug" element={<Musee/>}/><Route path="/exploration" element={<p>planète</p>}/></Routes>, { chemin })
 it('redirige un slug inconnu vers /exploration');
 it('redirige un musée non débloqué vers /exploration');
-it('affiche l\'exposition d\'un musée débloqué', () => { /* sauvegarde { museesDebloques: ['blackjack'] } → h1 « Musée 3 » */ });
+it('affiche l\'exposition d\'un musée débloqué', () => { /* sauvegarde { museesDebloques: ['blackjack'] } → h1 « Musée du Palais (Cité interdite) » */ });
 it('affiche le jeu enregistré dans COMPOSANTS_JEUX');   // vi.mock('../../casino/jeux', () => ({ COMPOSANTS_JEUX: { blackjack: () => <p>jeu</p> } }))
 // musees.test.ts (ajout)
 it('chaque musée disponible a un composant de jeu', () =>
@@ -188,5 +188,5 @@ it('chaque musée disponible a un composant de jeu', () =>
 
 - [ ] `/musees/blackjack` redirige vers `/exploration`.
 - [ ] `/musees/nimporte-quoi` redirige vers `/exploration`.
-- [ ] Console : débloquer `blackjack` (snippet du README), ouvrir `/musees/blackjack` : on voit « Musée 3 », « Le XXIe Siècle », le texte d'exposition, « Jeu bientôt disponible » et le solde.
+- [ ] Console : débloquer `blackjack` (snippet du README), ouvrir `/musees/blackjack` : on voit « Musée du Palais (Cité interdite) », « Le XXIe Siècle », le texte d'exposition, « Jeu bientôt disponible » et le solde.
 - [ ] Le lien « ← Planète » ramène sur `/exploration`.

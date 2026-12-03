@@ -131,14 +131,14 @@ Les constantes propres à chaque jeu sont listées dans sa section.
 
 | Musée | `slug` | Nom | Jeu | Prix d'entrée (défaut) |
 |---|---|---|---|---|
-| 1 | `bonneteau` | À DÉFINIR (« Musée 1 ») | Le Bonneteau | 0 |
-| 2 | `fusee` | À DÉFINIR (« Musée 2 ») | La Fusée | 50 |
-| 3 | `blackjack` | À DÉFINIR (« Musée 3 ») | Le XXIe Siècle | **0 provisoire**, puis 100 |
-| 4 | `bluff` | À DÉFINIR (« Musée 4 ») | Le Bluff | 150 |
-| 5 | `des-menteurs` | À DÉFINIR (« Musée 5 ») | Les Dés menteurs | 250 |
+| 1 | `bonneteau` | Musée du Louvre | Le Bonneteau | 0 |
+| 2 | `fusee` | Metropolitan Museum of Art | La Fusée | 50 |
+| 3 | `blackjack` | Musée du Palais (Cité interdite) | Le XXIe Siècle | **0 provisoire**, puis 100 |
+| 4 | `bluff` | Musée égyptien du Caire | Le Bluff | 150 |
+| 5 | `des-menteurs` | MASP, musée d’art de São Paulo | Les Dés menteurs | 250 |
 
 - Le Blackjack est gratuit **tant que le Bonneteau n'est pas jouable** : sinon aucun musée gratuit n'est disponible pendant le développement. Quand le Bonneteau sera terminé, repasser le Blackjack à 100.
-- Les 5 musées sont une liste fixe dans `casino/musees.ts` (slug, nom, jeu, ordre, `disponible`).
+- Les 5 musées sont une liste fixe dans `casino/musees.ts` (slug, nom, jeu, ordre, `disponible`). Le nom n'y est pas recopié : c'est celui du musée réel posé sur le même continent de la planète (`components/planete/musees.ts`).
 - Un musée dont le jeu n'est pas encore implémenté (`disponible: false`) est affiché « Bientôt » et ne peut pas être débloqué.
 - Page d'accueil des musées : les 5 musées, débloqué ou verrouillé avec son prix, et un bouton « Entrer (X tokens) » si le solde suffit.
 - Débloquer = `debiter` + enregistrement dans la sauvegarde. Ouvrir la page d'un musée non débloqué renvoie vers la liste des musées.
