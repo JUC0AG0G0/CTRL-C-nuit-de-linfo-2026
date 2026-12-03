@@ -128,6 +128,16 @@ describe('creerVisite3D', () => {
     expect(onCible).toHaveBeenLastCalledWith(null);
   });
 
+  it('une pression brève fait quand même un pas', () => {
+    const { visite } = monter();
+    visite.touche('ArrowUp', true);
+    visite.touche('ArrowUp', false);
+    images(1);
+    expect(rendu.camera?.position.x).toBeCloseTo(plan.depart.x + 0.3);
+    images(2);
+    expect(rendu.camera?.position.x).toBeCloseTo(plan.depart.x + 0.3);
+  });
+
   it('fait tourner les sculptures sauf en mouvement réduit', () => {
     monter();
     const slug = plan.piedestaux[0].slug;

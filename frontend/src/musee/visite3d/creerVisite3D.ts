@@ -110,6 +110,9 @@ export function creerVisite3D(conteneur: HTMLElement, plan: PlanMusee, options: 
   conteneur.appendChild(canvas);
 
   const touches = new Set<string>();
+  // Une pression brève (relâchée avant l'image suivante) fait quand même un pas.
+  const nouvelles = new Set<string>();
+  const aRelacher = new Set<string>();
   const rayon = new THREE.Raycaster();
   let cible: string | null = null;
   let piece: string | null = null;
@@ -124,6 +127,9 @@ export function creerVisite3D(conteneur: HTMLElement, plan: PlanMusee, options: 
   renderer.setAnimationLoop(() => {
     const dt = Math.min(horloge.getDelta(), 0.1);
     position = deplacer(position, vecteurDeplacement(touches, vue.angle, VITESSE * dt), plan.obstacles);
+    nouvelles.clear();
+    for (const code of aRelacher) touches.delete(code);
+    aRelacher.clear();
     placerCamera();
     if (!options.mouvementReduit) for (const s of sculptures) s.rotation.y += dt * 0.5;
 
@@ -149,12 +155,17 @@ export function creerVisite3D(conteneur: HTMLElement, plan: PlanMusee, options: 
     },
     touche(code, enfoncee) {
       if (!TOUCHES_DEPLACEMENT.has(code)) return false;
-      if (enfoncee) touches.add(code);
+      if (enfoncee) {
+        if (!touches.has(code)) nouvelles.add(code);
+        touches.add(code);
+      } else if (nouvelles.has(code)) aRelacher.add(code);
       else touches.delete(code);
       return true;
     },
     relacher() {
       touches.clear();
+      nouvelles.clear();
+      aRelacher.clear();
     },
     regarder(mouvementX, mouvementY) {
       vue = orienter(vue, mouvementX, mouvementY);
