@@ -17,6 +17,9 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 5. **Chaque jeu passe en deux PR** : une version « jouable », puis le coach et l'IA avancée. Le jeu est `disponible: true` dès la première, pour pouvoir le recetter à la main. Il n'est « fini » au sens de la §13 qu'après la seconde.
 6. **Les gains sont arrondis à l'entier inférieur** (`Math.floor`) : un blackjack naturel sur une mise de 5 rapporte `Math.floor(12.5) = 12`.
 7. **Pas de lien dans `Layout.tsx`** : `Layout` n'est pas une barre de navigation, il se contente d'englober le site avec `CasinoProvider`. On accède au casino par la planète, et une `BarreCasino` (solde, collection, boutique, secours) s'affiche sur `/exploration` et sur les pages du casino.
+8. **À terme, on entre physiquement dans le musée en 3D.** « Entrer » lancera une animation qui fait entrer le visiteur dans une salle 3D, où le jeu est une table avec un croupier, des cartes, des gobelets… Cette salle n'est pas encore codée et appartient à l'équipe 3D. **On commence par une version basique** : `/musees/:slug` est une page 2D qui affiche le jeu avec des composants HTML simples. Pour que la salle 3D puisse remplacer cette page sans réécrire les jeux :
+   - `/musees/:slug` reste le point d'entrée unique d'un musée : la planète y mène et le garde de déblocage y vit. Plus tard, cette page affichera la salle 3D à la place de la mise en page 2D, sans changer d'URL ;
+   - chaque jeu est découpé en trois couches (voir « Contraintes valables pour tous les plans ») : les règles pures, un hook contrôleur `use<Jeu>`, et une vue 2D. La table 3D sera une deuxième vue branchée sur le même hook.
 
 ## Coordination avec la branche 3D
 
@@ -69,6 +72,7 @@ Une fois le 02 mergé, les blocs `03-04`, `05-06`, `07-08`, `09-10`, `11`, `12-1
 - Le hasard passe toujours par l'interface `Hasard` (`casino/commun/hasard.ts`), reçue en paramètre par les règles. **Jamais de `Math.random`** : c'est un « security hotspot » Sonar.
 - Le hasard, les débits et les crédits se font **dans les gestionnaires d'événements**, jamais dans un reducer ni dans une fonction passée à `setState` (`StrictMode` les exécute deux fois).
 - Les règles d'un jeu (`<jeu>.regles.ts`, `<jeu>.ia.ts`, `<jeu>.coach.ts`) sont des fonctions pures : pas de React, pas de `localStorage`, pas de solde.
+- **Un jeu = règles + hook contrôleur + vue** (décision 8). Le hook `use<Jeu>.ts` (dans `casino/jeux/<jeu>/`) porte tout ce qui n'est pas de l'affichage : l'état de la manche (`useEtatJeu`), le hasard, les débits et crédits (`useCasino`) et la protection contre le double clic. Il expose l'état et des actions (`distribuer(mise)`, `tirer()`…). La vue (`<Jeu>.tsx`) ne fait qu'afficher cet état et appeler ces actions : aucun `debiter`, `crediter` ni tirage au hasard dans une vue. La future table 3D réutilisera le hook tel quel.
 - Aucun nombre magique : chaque valeur d'économie ou de réglage est une constante exportée de `casino/economie.config.ts`.
 - Tous les noms sont en français (types, fonctions, composants). Messages de commit au format `feat(casino): …` ou `test(casino): …`.
 - Aucune nouvelle dépendance : React, Tailwind et SVG suffisent.
