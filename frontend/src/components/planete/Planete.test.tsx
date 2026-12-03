@@ -33,7 +33,7 @@ describe('<Planete />', () => {
   it('affiche un message de repli sans WebGL', () => {
     simulerWebgl(false);
     render(<Planete />);
-    expect(screen.getByRole('alert').textContent).toMatch(/WebGL n'est pas disponible/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Tu peux toujours ouvrir les musées/);
     expect(scene.creer).not.toHaveBeenCalled();
   });
 
@@ -44,6 +44,15 @@ describe('<Planete />', () => {
     });
     render(<Planete />);
     expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('libère la scène et affiche le repli si le contexte est perdu', () => {
+    simulerWebgl(true);
+    scene.creer.mockReturnValue({ redimensionner: scene.redimensionner, dispose: scene.dispose });
+    render(<Planete />);
+    act(() => scene.creer.mock.calls[0][1].onContextePerdu());
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(scene.dispose).toHaveBeenCalledOnce();
   });
 
   it('monte la scène, suit le redimensionnement et libère les ressources', () => {

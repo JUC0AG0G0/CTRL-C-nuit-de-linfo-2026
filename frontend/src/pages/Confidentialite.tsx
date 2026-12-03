@@ -17,8 +17,9 @@ export default function Confidentialite() {
       <section>
         <h2>Données collectées</h2>
         <p>
-          Ce site ne demande aucune information personnelle (pas de compte, pas de formulaire) et
-          n'utilise ni cookie, ni outil de mesure d'audience, ni service publicitaire.
+          Le profil de visite est facultatif. Le pseudo est conservé dans le stockage local de votre
+          navigateur pour personnaliser l’accueil et reste sur cet appareil. Pour le retirer,
+          sélectionnez « Effacer mon profil » dans la page Mon profil.
         </p>
         <p>
           Comme tout serveur web, l'hébergement enregistre des journaux techniques (adresse IP,

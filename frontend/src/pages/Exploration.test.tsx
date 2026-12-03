@@ -4,13 +4,14 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
-import { CONTINENTS } from '../components/planete/continents';
+import { CONTINENTS, centreContinent } from '../components/planete/continents';
+import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
   disponible: true,
-  controle: { allerVers: vi.fn(), tourner: vi.fn(), rotationAuto: vi.fn() },
+  controle: { allerVers: vi.fn(), tourner: vi.fn(), rotationAuto: vi.fn(), animationsActives: vi.fn(), revelerSurprise: vi.fn() },
 }));
 
 // La vraie planète a besoin de WebGL : on la remplace par un double qui fournit ses commandes
@@ -90,7 +91,7 @@ describe('<Exploration />', () => {
     const louvre = MUSEES.find((m) => m.id === 'louvre')!;
     const bouton = barreContinents().getByRole('button', { name: /^Europe/ });
     fireEvent.click(bouton);
-    expect(faux.controle.allerVers).toHaveBeenCalledWith(louvre.lon, louvre.lat);
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(louvre));
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
     const fiche = screen.getByRole('dialog', { name: 'Musée du Louvre' });
     expect(within(fiche).getByText('1793')).toBeTruthy();
@@ -101,6 +102,41 @@ describe('<Exploration />', () => {
     expect(document.activeElement).toBe(bouton);
   });
 
+  it.each(CONTINENTS.filter((c) => c.id === 'oceanie' || c.id === 'antarctique'))(
+    'oriente le globe vers $nom',
+    (continent) => {
+      afficher();
+      const bouton = barreContinents().getByRole('button', { name: new RegExp(continent.nom) });
+      fireEvent.click(bouton);
+      expect(faux.controle.allerVers).toHaveBeenCalledWith(...centreContinent(continent));
+      expect(bouton.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
+  it('ouvre le message de l’astronaute et rend le focus à la Lune', () => {
+    afficher();
+    const lune = screen.getByRole('button', { name: 'Explorer la Lune' });
+    fireEvent.click(lune);
+    expect(screen.getByRole('dialog', { name: 'Un message de la Lune' })).toBeTruthy();
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('astronaute');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(lune);
+  });
+
+  it('révèle les créatures depuis les commandes des océans', () => {
+    afficher();
+    fireEvent.click(screen.getByText('Explorer les océans'));
+    fireEvent.click(screen.getByRole('button', { name: 'Océan Pacifique' }));
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('kraken');
+    expect(screen.getByRole('dialog', { name: 'Le kraken du Pacifique' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la surprise' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Océan Atlantique' }));
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('baleine');
+    expect(screen.getByRole('dialog', { name: 'La baleine de l’Atlantique' })).toBeTruthy();
+  });
+
   it('ouvre la fiche du musée cliqué sur la planète', () => {
     afficher();
     fireEvent.click(screen.getByRole('button', { name: 'clic vide' }));
@@ -108,7 +144,7 @@ describe('<Exploration />', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'clic MASP' }));
     const masp = MUSEES.find((m) => m.id === 'masp')!;
-    expect(faux.controle.allerVers).toHaveBeenCalledWith(masp.lon, masp.lat);
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(masp));
     expect(screen.getByRole('dialog', { name: masp.nom })).toBeTruthy();
     expect(barreContinents().getByRole('button', { name: /^Amérique du Sud/ }).getAttribute('aria-pressed')).toBe(
       'true',
@@ -167,14 +203,23 @@ describe('<Exploration />', () => {
     expect(texteHaut().className).toContain('opacity-0');
   });
 
-  it('désactive les continents tant que la planète n’est pas prête', () => {
+  it('ouvre un musée sans WebGL et rend le focus au bouton', () => {
     faux.disponible = false;
     afficher();
-    for (const c of CONTINENTS) {
-      expect(
-        (barreContinents().getByRole('button', { name: new RegExp(`^${c.nom}`) }) as HTMLButtonElement).disabled,
-      ).toBe(true);
-    }
+    const bouton = barreContinents().getByRole('button', { name: /^Europe/ });
+    fireEvent.click(bouton);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.activeElement).toBe(bouton);
+    expect(faux.controle.allerVers).not.toHaveBeenCalled();
+  });
+
+  it('met en pause et reprend les animations', () => {
+    afficher();
+    fireEvent.click(screen.getByRole('button', { name: 'Mettre les animations en pause' }));
+    expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre les animations' }));
+    expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(true);
   });
 
   it('écarte les nuages en arrivant depuis l’accueil', () => {
