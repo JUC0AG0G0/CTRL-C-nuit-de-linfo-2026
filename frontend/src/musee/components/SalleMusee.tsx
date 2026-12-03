@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { type ReactNode, Suspense, lazy, useState } from 'react';
 import type { Source } from '../api';
 import { useOeuvreSelectionnee } from '../hooks/useOeuvreSelectionnee';
 import type { ConfigSalle, Oeuvre, SalleResume, Vue } from '../types';
@@ -15,10 +15,12 @@ interface Props {
   oeuvres: readonly Oeuvre[];
   source?: Source;
   vueInitiale?: Vue;
+  /** Liens ou boutons ajoutés dans l'en-tête (ex. vers la visite 3D). */
+  actions?: ReactNode;
 }
 
 /** Une salle complète du musée : en-tête, mur 2D ou vue 3D, et fiche détail. */
-export default function SalleMusee({ config, salle, oeuvres, source = 'api', vueInitiale = 'mur' }: Readonly<Props>) {
+export default function SalleMusee({ config, salle, oeuvres, source = 'api', vueInitiale = 'mur', actions }: Readonly<Props>) {
   const { theme } = config;
   const avec3D = config.objets3D.length > 0;
   const [vue, setVue] = useState<Vue>(avec3D ? vueInitiale : 'mur');
@@ -39,7 +41,10 @@ export default function SalleMusee({ config, salle, oeuvres, source = 'api', vue
             </p>
           )}
         </div>
-        <BasculeVue vue={vue} onChanger={setVue} avec3D={avec3D} />
+        <div className="flex flex-wrap items-center gap-2">
+          {actions}
+          <BasculeVue vue={vue} onChanger={setVue} avec3D={avec3D} />
+        </div>
       </header>
 
       <section aria-label={vue === 'mur' ? 'Mur des œuvres' : 'Œuvres en 3D'} className="mx-auto max-w-6xl rounded-2xl p-4 sm:p-8" style={{ background: theme.mur }}>

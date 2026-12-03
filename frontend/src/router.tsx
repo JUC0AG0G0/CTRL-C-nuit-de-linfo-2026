@@ -20,6 +20,7 @@ export const router = createBrowserRouter([
         path: 'exploration',
         lazy: () => import('./pages/Exploration').then((m) => ({ Component: m.default })),
       },
+      { path: 'visite/:musee?', lazy: () => import('./pages/Visite').then((m) => ({ Component: m.default })) },
       { path: 'salles/:slug', lazy: () => import('./pages/Salle').then((m) => ({ Component: m.default })) },
     ],
   },

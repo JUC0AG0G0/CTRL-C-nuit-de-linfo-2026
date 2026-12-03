@@ -25,6 +25,7 @@ describe('page Salle', () => {
     expect(screen.getByRole('status').textContent).toMatch(/chargement/i);
     expect(await screen.findByRole('heading', { level: 1, name: "Explorer l'Univers" })).toBeTruthy();
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: 'Visiter en 3D' }).getAttribute('href')).toBe('/visite/exemple');
   });
 
   it('signale une salle inconnue', async () => {

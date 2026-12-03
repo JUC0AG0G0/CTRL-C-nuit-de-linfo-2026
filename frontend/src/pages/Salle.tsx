@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import SalleMusee from '../musee/components/SalleMusee';
+import { BOUTON } from '../musee/components/styles';
+import { MUSEES } from '../musee/musees';
 import { useSalle } from '../musee/hooks/useSalle';
 
 /** Page d'une salle du musée : `/salles/:slug`. */
@@ -27,5 +29,11 @@ export default function Salle() {
     );
   }
 
-  return <SalleMusee config={etat.config} salle={etat.salle} oeuvres={etat.oeuvres} source={etat.source} />;
+  const musee = MUSEES.find((m) => m.salles.some((s) => s.salle === etat.config.slug));
+  const lien = musee && (
+    <Link to={`/visite/${musee.slug}`} className={BOUTON}>
+      Visiter en 3D
+    </Link>
+  );
+  return <SalleMusee config={etat.config} salle={etat.salle} oeuvres={etat.oeuvres} source={etat.source} actions={lien} />;
 }
