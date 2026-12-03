@@ -21,7 +21,7 @@ export default function Connexion() {
     }
     try {
       localStorage.setItem(CLE_PROFIL, valeur);
-      navigate('/exploration');
+      void navigate('/exploration');
     } catch {
       setErreur('Ton navigateur bloque l’enregistrement. Tu peux continuer en invité.');
     }
