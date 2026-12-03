@@ -28,7 +28,7 @@ Nuit de l'Info 2026, équipe **CTRL+C**. Sujet : le musée des réussites de l'H
 Le dépôt est noté en continu (Quality Gate SonarCloud, alertes de sécurité, régularité des livraisons).
 
 - **Tests obligatoires** avec tout nouveau code : Vitest + `@vitest/coverage-v8`. **Couverture ≥ 80 % sur le nouveau code** (seuil du Quality Gate).
-  - La CI lance `npm run test:ci`, qui échoue si la couverture globale de `backend/` ou de `frontend/` passe sous **60 %** (seuil du barème Toyota). Ne baisse jamais ce seuil.
+  - La CI lance `npm run test:ci`, qui échoue si la couverture globale (lignes, instructions, fonctions, branches) de `backend/` ou de `frontend/` passe sous **80 %**. Ne baisse jamais ce seuil.
   - Front : `frontend/src/**/*.test.{ts,tsx}` (jsdom, Testing Library).
   - Back : `backend/src/**/*.spec.ts` (environnement node, SWC pour les décorateurs).
 - Zéro nouveau bug, vulnérabilité ou « security hotspot » Sonar ; pas de code dupliqué copié-collé.
