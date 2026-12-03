@@ -25,6 +25,7 @@
 }
 
 .accueil__bouton {
+  font-family: inherit;
   background: linear-gradient(180deg, #ffd36e 0%, #f5a742 100%);
   box-shadow:
     0 0.5rem 0 #b8661f,
