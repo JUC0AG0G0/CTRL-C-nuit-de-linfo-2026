@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "explorer-l-univers",
+    "nom": "Explorer l'Univers",
+    "theme": "espace",
+    "description": "Des particules élémentaires aux trous noirs : les découvertes qui ont agrandi notre vision du cosmos.",
+    "ordre": 1
+  },
+  {
+    "slug": "soigner",
+    "nom": "Soigner",
+    "theme": "santé",
+    "description": "Les avancées qui ont changé la façon de comprendre, prévenir et traiter les maladies.",
+    "ordre": 2
+  },
+  {
+    "slug": "energie-et-climat",
+    "nom": "Énergie et climat",
+    "theme": "climat",
+    "description": "Les efforts pour produire une énergie plus propre et protéger le climat.",
+    "ordre": 3
+  },
+  {
+    "slug": "le-numerique-pour-tous",
+    "nom": "Le numérique pour tous",
+    "theme": "numérique",
+    "description": "Les outils et les intelligences qui ont mis le numérique entre toutes les mains.",
+    "ordre": 4
+  }
+]

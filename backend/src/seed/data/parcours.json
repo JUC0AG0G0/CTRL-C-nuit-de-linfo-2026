@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "l-essentiel-en-15-minutes",
+    "titre": "L'essentiel en 15 minutes",
+    "description": "Quatre réussites incontournables pour une première visite.",
+    "dureeMinutes": 15,
+    "etapes": [
+      {
+        "oeuvre": "smartphone-tactile",
+        "commentaire": "Commençons par l'objet que vous avez sans doute dans la poche."
+      },
+      {
+        "oeuvre": "vaccins-arnm",
+        "commentaire": "Direction la salle Soigner, où la science a battu un record de vitesse."
+      },
+      {
+        "oeuvre": "accord-de-paris",
+        "commentaire": "Un succès diplomatique : presque tous les pays du monde signent le même texte."
+      },
+      {
+        "oeuvre": "premiere-image-trou-noir",
+        "commentaire": "Pour finir, une image que l'on croyait impossible à obtenir."
+      }
+    ]
+  }
+]

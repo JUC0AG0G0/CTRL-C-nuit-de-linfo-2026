@@ -1,7 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ExpositionsModule } from './expositions/expositions.module';
 import { HealthController } from './health.controller';
+import { OeuvresModule } from './oeuvres/oeuvres.module';
+import { ParcoursModule } from './parcours/parcours.module';
+import { SallesModule } from './salles/salles.module';
+import { SeedModule } from './seed/seed.module';
+import { VisitesModule } from './visites/visites.module';
 
 @Module({
   imports: [
@@ -21,6 +27,12 @@ import { HealthController } from './health.controller';
         synchronize: config.get<string>('DB_SYNC') === 'true',
       }),
     }),
+    SallesModule,
+    OeuvresModule,
+    ExpositionsModule,
+    ParcoursModule,
+    VisitesModule,
+    SeedModule,
   ],
   controllers: [HealthController],
 })

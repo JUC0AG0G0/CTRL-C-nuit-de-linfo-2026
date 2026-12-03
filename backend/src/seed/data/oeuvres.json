@@ -1,0 +1,134 @@
+[
+  {
+    "slug": "boson-de-higgs",
+    "titre": "Découverte du boson de Higgs",
+    "annee": 2012,
+    "resume": "Le CERN confirme l'existence de la particule qui donne leur masse aux autres.",
+    "description": "Le 4 juillet 2012, les expériences ATLAS et CMS du Grand collisionneur de hadrons annoncent l'observation d'une nouvelle particule compatible avec le boson de Higgs, prédit près de cinquante ans plus tôt.",
+    "domaine": "physique",
+    "origine": "CERN (expériences ATLAS et CMS)",
+    "salle": "explorer-l-univers"
+  },
+  {
+    "slug": "ondes-gravitationnelles",
+    "titre": "Première détection d'ondes gravitationnelles",
+    "annee": 2015,
+    "resume": "Les détecteurs LIGO captent les vibrations de l'espace-temps causées par la fusion de deux trous noirs.",
+    "description": "Le 14 septembre 2015, les deux détecteurs LIGO enregistrent un signal venu de la fusion de deux trous noirs. La découverte, annoncée en 2016, confirme une prédiction d'Einstein vieille d'un siècle.",
+    "domaine": "physique",
+    "origine": "Collaborations LIGO et Virgo",
+    "salle": "explorer-l-univers"
+  },
+  {
+    "slug": "atterrissage-falcon-9",
+    "titre": "Premier atterrissage d'un étage de fusée orbitale",
+    "annee": 2015,
+    "resume": "Le premier étage d'une Falcon 9 revient se poser à la verticale après avoir lancé des satellites.",
+    "description": "Le 21 décembre 2015, SpaceX pose le premier étage d'une fusée Falcon 9 après une mise en orbite. Les lanceurs réutilisables font ensuite baisser le coût d'accès à l'espace.",
+    "domaine": "spatial",
+    "origine": "SpaceX",
+    "salle": "explorer-l-univers"
+  },
+  {
+    "slug": "premiere-image-trou-noir",
+    "titre": "Première image d'un trou noir",
+    "annee": 2019,
+    "resume": "Des radiotélescopes reliés à travers la planète photographient l'ombre du trou noir de la galaxie M87.",
+    "description": "Le 10 avril 2019, la collaboration Event Horizon Telescope publie la première image d'un trou noir, obtenue en combinant des radiotélescopes répartis sur plusieurs continents.",
+    "domaine": "astronomie",
+    "origine": "Collaboration Event Horizon Telescope",
+    "rare": true,
+    "salle": "explorer-l-univers"
+  },
+  {
+    "slug": "telescope-james-webb",
+    "titre": "Lancement du télescope spatial James Webb",
+    "annee": 2021,
+    "resume": "Le plus grand télescope spatial jamais lancé observe les premières galaxies de l'Univers.",
+    "description": "Lancé le 25 décembre 2021 par une fusée Ariane 5, le télescope James Webb observe dans l'infrarouge des galaxies formées quelques centaines de millions d'années après le Big Bang.",
+    "domaine": "spatial",
+    "origine": "NASA, ESA et Agence spatiale canadienne",
+    "salle": "explorer-l-univers"
+  },
+  {
+    "slug": "crispr-cas9",
+    "titre": "Les ciseaux génétiques CRISPR-Cas9",
+    "annee": 2012,
+    "resume": "Un outil simple et précis pour modifier l'ADN.",
+    "description": "En 2012, Emmanuelle Charpentier et Jennifer Doudna montrent que le système CRISPR-Cas9 peut couper l'ADN à un endroit choisi. Elles reçoivent le prix Nobel de chimie en 2020.",
+    "domaine": "biologie",
+    "origine": "Emmanuelle Charpentier et Jennifer Doudna",
+    "salle": "soigner"
+  },
+  {
+    "slug": "vaccins-arnm",
+    "titre": "Les vaccins à ARN messager",
+    "annee": 2020,
+    "resume": "Des vaccins contre la Covid-19 mis au point en moins d'un an.",
+    "description": "Fin 2020, les premiers vaccins à ARN messager contre la Covid-19 sont autorisés, moins d'un an après l'identification du virus. Ils reposent sur des décennies de recherche, récompensées par le prix Nobel de médecine 2023.",
+    "domaine": "médecine",
+    "origine": "Katalin Karikó, Drew Weissman, BioNTech et Moderna",
+    "salle": "soigner"
+  },
+  {
+    "slug": "alphafold",
+    "titre": "AlphaFold prédit la forme des protéines",
+    "annee": 2020,
+    "resume": "Une IA prédit la structure 3D des protéines avec une précision proche de l'expérience.",
+    "description": "En 2020, AlphaFold 2 atteint une précision inédite au concours CASP14. Ses prédictions, publiées pour des centaines de millions de protéines, accélèrent la recherche en biologie. Prix Nobel de chimie 2024.",
+    "domaine": "intelligence artificielle",
+    "origine": "DeepMind",
+    "salle": "soigner"
+  },
+  {
+    "slug": "accord-de-paris",
+    "titre": "L'Accord de Paris sur le climat",
+    "annee": 2015,
+    "resume": "Presque tous les pays du monde s'engagent à limiter le réchauffement climatique.",
+    "description": "Adopté le 12 décembre 2015 lors de la COP21, l'Accord de Paris fixe l'objectif de contenir le réchauffement nettement en dessous de 2 °C par rapport à l'ère préindustrielle.",
+    "domaine": "climat",
+    "origine": "Nations unies (COP21)",
+    "salle": "energie-et-climat"
+  },
+  {
+    "slug": "fusion-nif",
+    "titre": "Première fusion nucléaire à gain net",
+    "annee": 2022,
+    "resume": "Une réaction de fusion produit plus d'énergie que celle apportée par les lasers.",
+    "description": "Le 5 décembre 2022, la National Ignition Facility obtient 3,15 mégajoules d'énergie de fusion à partir de 2,05 mégajoules apportés par ses lasers : une première étape vers une énergie abondante et bas carbone.",
+    "domaine": "énergie",
+    "origine": "Lawrence Livermore National Laboratory (États-Unis)",
+    "rare": true,
+    "salle": "energie-et-climat"
+  },
+  {
+    "slug": "smartphone-tactile",
+    "titre": "Le smartphone tactile grand public",
+    "annee": 2007,
+    "resume": "Internet, appareil photo et téléphone réunis dans la poche.",
+    "description": "Présenté en janvier 2007, l'iPhone popularise le smartphone à écran tactile. En quelques années, le téléphone devient le premier accès à Internet pour des milliards de personnes.",
+    "domaine": "numérique",
+    "origine": "Apple",
+    "salle": "le-numerique-pour-tous"
+  },
+  {
+    "slug": "raspberry-pi",
+    "titre": "Le Raspberry Pi",
+    "annee": 2012,
+    "resume": "Un ordinateur complet à moins de 40 € pour apprendre la programmation.",
+    "description": "Lancé en 2012 par une fondation britannique, le Raspberry Pi met un ordinateur à bas prix entre les mains des élèves, des makers et des chercheurs.",
+    "domaine": "numérique",
+    "origine": "Fondation Raspberry Pi",
+    "salle": "le-numerique-pour-tous"
+  },
+  {
+    "slug": "alphago",
+    "titre": "AlphaGo bat un champion du monde de go",
+    "annee": 2016,
+    "resume": "Une IA remporte un match face à l'un des meilleurs joueurs de go.",
+    "description": "En mars 2016, AlphaGo bat Lee Sedol 4 parties à 1. Le go, réputé trop complexe pour les machines, devient une vitrine de l'apprentissage profond.",
+    "domaine": "intelligence artificielle",
+    "origine": "DeepMind",
+    "salle": "le-numerique-pour-tous"
+  }
+]
