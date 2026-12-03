@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENTS, continentEn } from './continents';
+import { CONTINENTS, centreContinent, continentEn } from './continents';
 
 describe('continents', () => {
   it('compte exactement les cinq continents convenus', () => {
@@ -30,5 +30,12 @@ describe('continents', () => {
     ['Antarctique (hors périmètre)', 0, -80],
   ])('%s reste de l’océan', (_nom, lon, lat) => {
     expect(continentEn(lon, lat)).toBeNull();
+  });
+});
+
+describe('centre des continents', () => {
+  it.each(CONTINENTS.map((c) => [c.nom, c] as const))('le centre de %s est sur ce continent', (_nom, c) => {
+    const [lon, lat] = centreContinent(c);
+    expect(continentEn(lon, lat)?.id).toBe(c.id);
   });
 });

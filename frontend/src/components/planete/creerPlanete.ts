@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type ContinentId, continentEn } from './continents';
+import { type Orientation, approcher, bornerInclinaison, decaler, orientationVers } from './orientation';
 
 const RAYON = 1;
 const COULEUR_OCEAN = new THREE.Color(0x2f6fb3);
@@ -131,14 +132,29 @@ function creerEtoiles(): THREE.Points {
   return new THREE.Points(geometrie, new THREE.PointsMaterial({ color: 0xfff6d5, size: 0.15 }));
 }
 
-export interface ScenePlanete {
+/** Commandes de navigation exposées à l'interface (barres latérales). */
+export interface ControlePlanete {
+  /** Fait tourner la planète jusqu'à placer (lon, lat) face à la caméra. */
+  allerVers(lon: number, lat: number): void;
+  /** Décale la vue : dLon > 0 vers l'est, dLat > 0 vers le nord (degrés). */
+  tourner(dLon: number, dLat: number): void;
+  /** Active ou coupe la rotation automatique. */
+  rotationAuto(active: boolean): void;
+}
+
+export interface ScenePlanete extends ControlePlanete {
   /** Adapte le rendu à la taille du conteneur (en pixels CSS). */
   redimensionner(largeur: number, hauteur: number): void;
   dispose(): void;
 }
 
+export interface OptionsScene {
+  /** Appelé quand l'utilisateur fait tourner la planète à la main. */
+  onRotationManuelle?: () => void;
+}
+
 /** Monte la scène dans le conteneur. Lève une erreur si WebGL est indisponible. */
-export function creerScenePlanete(conteneur: HTMLElement): ScenePlanete {
+export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene = {}): ScenePlanete {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x0d1028);
@@ -169,20 +185,39 @@ export function creerScenePlanete(conteneur: HTMLElement): ScenePlanete {
   planete.add(nuages);
   scene.add(planete, creerEtoiles());
 
+  const mouvementReduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  /** Orientation visée par les barres latérales (null = libre). */
+  let cible: Orientation | null = null;
+  let auto = !mouvementReduit;
+  const orientationActuelle = (): Orientation => ({ y: planete.rotation.y, x: planete.rotation.x });
+  const viser = (o: Orientation) => {
+    auto = false;
+    if (mouvementReduit) {
+      // Pas d'animation : on se place directement.
+      planete.rotation.set(o.x, o.y, 0);
+      cible = null;
+    } else {
+      cible = o;
+    }
+  };
+
   // Rotation au glisser (souris, tactile, stylet).
   let glisse = false;
   let dernierX = 0;
   let dernierY = 0;
   const auPointeurBas = (e: PointerEvent) => {
     glisse = true;
+    cible = null; // la main reprend le contrôle
+
     dernierX = e.clientX;
     dernierY = e.clientY;
     canvas.setPointerCapture?.(e.pointerId);
   };
   const auPointeurBouge = (e: PointerEvent) => {
     if (!glisse) return;
+    options.onRotationManuelle?.();
     planete.rotation.y += (e.clientX - dernierX) * 0.008;
-    planete.rotation.x = THREE.MathUtils.clamp(planete.rotation.x + (e.clientY - dernierY) * 0.008, -1.2, 1.2);
+    planete.rotation.x = bornerInclinaison(planete.rotation.x + (e.clientY - dernierY) * 0.008);
     dernierX = e.clientX;
     dernierY = e.clientY;
   };
@@ -194,19 +229,38 @@ export function creerScenePlanete(conteneur: HTMLElement): ScenePlanete {
   canvas.addEventListener('pointerup', auPointeurHaut);
   canvas.addEventListener('pointercancel', auPointeurHaut);
 
-  const mouvementReduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const horloge = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = horloge.getDelta();
-    if (!glisse && !mouvementReduit) planete.rotation.y += dt * 0.12;
+    if (cible) {
+      const pas = approcher(orientationActuelle(), cible, dt);
+      planete.rotation.set(pas.orientation.x, pas.orientation.y, 0);
+      if (pas.arrivee) cible = null;
+    } else if (!glisse && auto) {
+      planete.rotation.y += dt * 0.12;
+    }
     if (!mouvementReduit) nuages.rotation.y += dt * 0.05;
     renderer.render(scene, camera);
   });
 
   return {
+    allerVers(lon, lat) {
+      viser(orientationVers(lon, lat));
+    },
+    tourner(dLon, dLat) {
+      viser(decaler(cible ?? orientationActuelle(), dLon, dLat));
+    },
+    rotationAuto(active) {
+      auto = active && !mouvementReduit;
+      if (auto) cible = null;
+    },
     redimensionner(largeur, hauteur) {
       if (largeur <= 0 || hauteur <= 0) return;
       camera.aspect = largeur / hauteur;
+      // En portrait, on recule la caméra pour que la planète tienne en largeur.
+      const recul = camera.aspect < 1 ? 1 / Math.max(camera.aspect, 0.5) : 1;
+      camera.position.set(0, 0.6, 3.6).multiplyScalar(recul);
+      camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(largeur, hauteur, false);
       canvas.style.width = '100%';

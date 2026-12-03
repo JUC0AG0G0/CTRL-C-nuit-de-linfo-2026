@@ -60,12 +60,18 @@ describe('<Planete />', () => {
         disconnect = disconnect;
       },
     );
-    scene.creer.mockReturnValue({ redimensionner: scene.redimensionner, dispose: scene.dispose });
+    const faux = { redimensionner: scene.redimensionner, dispose: scene.dispose };
+    scene.creer.mockReturnValue(faux);
+    const onControle = vi.fn();
+    const onRotationManuelle = vi.fn();
 
-    const { unmount } = render(<Planete />);
+    const { unmount } = render(<Planete onControle={onControle} onRotationManuelle={onRotationManuelle} />);
     const el = screen.getByTestId('planete');
-    expect(scene.creer).toHaveBeenCalledWith(el);
+    expect(scene.creer).toHaveBeenCalledWith(el, expect.any(Object));
+    scene.creer.mock.calls[0][1].onRotationManuelle();
+    expect(onRotationManuelle).toHaveBeenCalledTimes(1);
     expect(scene.redimensionner).toHaveBeenCalledTimes(1);
+    expect(onControle).toHaveBeenLastCalledWith(faux);
 
     act(() => rappel([], {} as ResizeObserver));
     act(() => {
@@ -74,6 +80,7 @@ describe('<Planete />', () => {
     expect(scene.redimensionner).toHaveBeenCalledTimes(3);
 
     unmount();
+    expect(onControle).toHaveBeenLastCalledWith(null);
     expect(disconnect).toHaveBeenCalled();
     expect(scene.dispose).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new Event('resize'));

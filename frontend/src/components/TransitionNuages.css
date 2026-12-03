@@ -1,0 +1,84 @@
+/* Rideau de nuages entre l'accueil et l'exploration. */
+.nuages {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nuages__voile {
+  position: absolute;
+  inset: 0;
+  background: #eef3ff;
+  opacity: 0;
+}
+
+.nuages__groupe {
+  position: absolute;
+  inset: 0;
+}
+
+.nuage {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3f6ff 55%, #d6def2 100%);
+  box-shadow: 0 1vmax 3vmax rgb(30 40 90 / 0.18);
+}
+
+/* Entrée : les nuages arrivent des deux côtés et se rejoignent. */
+.nuages--entree .nuages__groupe--gauche {
+  animation: nuages-depuis-gauche var(--duree) ease-in forwards;
+}
+.nuages--entree .nuages__groupe--droite {
+  animation: nuages-depuis-droite var(--duree) ease-in forwards;
+}
+.nuages--entree .nuages__voile {
+  animation: voile-apparait var(--duree) ease-in forwards;
+}
+
+/* Sortie : les nuages s'écartent et dévoilent la page. */
+.nuages--sortie .nuages__voile {
+  opacity: 1;
+  animation: voile-apparait var(--duree) ease-out reverse forwards;
+}
+.nuages--sortie .nuages__groupe--gauche {
+  animation: nuages-depuis-gauche var(--duree) ease-out reverse forwards;
+}
+.nuages--sortie .nuages__groupe--droite {
+  animation: nuages-depuis-droite var(--duree) ease-out reverse forwards;
+}
+
+@keyframes nuages-depuis-gauche {
+  from {
+    transform: translateX(-115%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nuages-depuis-droite {
+  from {
+    transform: translateX(115%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes voile-apparait {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuages * {
+    animation-duration: 150ms !important;
+  }
+}

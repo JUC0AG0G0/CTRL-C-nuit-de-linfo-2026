@@ -87,3 +87,10 @@ function dansPolygone(lon: number, lat: number, contour: Continent['contour']): 
 export function continentEn(lon: number, lat: number): Continent | null {
   return CONTINENTS.find((c) => dansPolygone(lon, lat, c.contour)) ?? null;
 }
+
+/** Point central d'un continent (moyenne de son contour), en [longitude, latitude]. */
+export function centreContinent(c: Continent): [number, number] {
+  const n = c.contour.length;
+  const [sLon, sLat] = c.contour.reduce(([a, b], [lon, lat]) => [a + lon, b + lat], [0, 0]);
+  return [sLon / n, sLat / n];
+}

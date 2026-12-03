@@ -23,7 +23,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
   });
 
   it.each([
-    ['/', /hello world/i],
+    ['/', /musée des réussites/i],
     ['/a-propos', /à propos/i],
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],
@@ -33,9 +33,9 @@ describe('routes du site', { timeout: 20_000 }, () => {
     expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();
   });
 
-  it("le lien de l'accueil ouvre la page d'exploration", async () => {
+  it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
     afficher('/');
-    fireEvent.click(screen.getByRole('link', { name: /explorer la planète/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Explorer' }));
     expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
     // jsdom n'a pas WebGL : la page affiche le message de repli.
     expect(await screen.findByRole('alert', {}, ATTENTE)).toBeTruthy();
