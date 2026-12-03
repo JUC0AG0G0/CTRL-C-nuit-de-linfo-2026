@@ -64,4 +64,25 @@ describe('bootstrap', () => {
     expect(SwaggerModule.setup).not.toHaveBeenCalled();
     expect(app.listen).toHaveBeenCalledWith('4000', '0.0.0.0');
   });
+
+  it("affiche l'erreur et quitte avec le code 1 si le démarrage échoue", async () => {
+    const erreur = new Error('base injoignable');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+
+    try {
+      // Même instance du mock que celle importée ensuite par main.ts
+      vi.resetModules();
+      const { NestFactory } = await import('@nestjs/core');
+      vi.mocked(NestFactory.create).mockRejectedValueOnce(erreur);
+      await import('./main');
+      await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(1));
+
+      expect(consoleError).toHaveBeenCalledWith('Échec du démarrage', erreur);
+      expect(app.listen).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+      exit.mockRestore();
+    }
+  });
 });
