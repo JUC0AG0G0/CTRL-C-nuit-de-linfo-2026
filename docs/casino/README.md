@@ -12,11 +12,29 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 
 1. **Les musées se visitent sur la planète 3D.** La page `/exploration` (déjà sur `main`, three.js brut) affiche 5 continents, et chaque continent accueille un musée. On ne crée donc pas de page de liste `/musees` (contrairement aux §7 et §11). Quand on choisit un continent, un panneau présente son musée : nom, prix, bouton « Entrer », mention « Bientôt »… La page `/musees/:slug` reste, et un musée non débloqué renvoie vers `/exploration`.
 2. **Attribution des continents (défaut)**, modifiable dans `casino/musees.ts` : bonneteau → `europe`, fusée → `amerique-nord`, blackjack → `asie`, bluff → `afrique`, dés menteurs → `amerique-sud`.
-3. **Marqueurs 3D des musées sur la planète : hors de ces plans.** Ce travail appartient à l'équipe 3D (`components/planete/`). Le casino lui fournit `museeDuContinent(id)`. La branche `feature/exploration-3d-reprise` modifie aussi `Exploration.tsx` : se coordonner avant de merger le plan 01.
+3. **Marqueurs 3D des musées sur la planète : hors de ces plans.** Ce travail appartient à l'équipe 3D (`components/planete/`). Le casino lui fournit `museeDuContinent(id)`. L'intégration avec la branche de l'aéroglisseur est décrite dans « Coordination avec la branche 3D » ci-dessous.
 4. **Le socle passe en deux PR** (plans 01 et 02) au lieu d'une (§12). Les deux sont mergées avant le premier jeu.
 5. **Chaque jeu passe en deux PR** : une version « jouable », puis le coach et l'IA avancée. Le jeu est `disponible: true` dès la première, pour pouvoir le recetter à la main. Il n'est « fini » au sens de la §13 qu'après la seconde.
 6. **Les gains sont arrondis à l'entier inférieur** (`Math.floor`) : un blackjack naturel sur une mise de 5 rapporte `Math.floor(12.5) = 12`.
 7. **Pas de lien dans `Layout.tsx`** : `Layout` n'est pas une barre de navigation, il se contente d'englober le site avec `CasinoProvider`. On accède au casino par la planète, et une `BarreCasino` (solde, collection, boutique, secours) s'affiche sur `/exploration` et sur les pages du casino.
+
+## Coordination avec la branche 3D
+
+La branche `feature/exploration-3d-reprise` (l'aéroglisseur qui roule sur la planète) modifie aussi `Planete.tsx` et `Exploration.tsx`. Décisions prises avec l'équipe :
+
+1. **La 3D est mergée d'abord.** Elle est rebasée sur `main` (qui contient la PR #7), mergée, puis le plan 01 part de ce `main`.
+2. **Deux façons d'ouvrir le panneau d'un musée**, qui alimentent le même état `choisi` de `Exploration.tsx` :
+   - l'aéroglisseur arrive sur un continent : `Planete` appelle `onContinent(id)` ;
+   - le joueur clique sur un continent dans la liste `<nav aria-label="Continents">`.
+3. **Le clic dans la liste n'ouvre que le panneau** : il ne déplace pas l'aéroglisseur. Le casino n'a donc pas besoin de `allerVers`.
+4. **Quand l'aéroglisseur quitte un continent** (`onContinent(null)`), le panneau se ferme.
+5. **Emplacement** : `BarreCasino` en haut à droite, `PanneauMusee` juste en dessous, la planète reste visible. Sur mobile, les deux passent en haut de l'écran, au-dessus de la planète.
+
+**Ce que l'équipe 3D fournit avant le plan 01 :**
+
+- la branche rebasée sur `main`, avec les tests d'`Exploration` verts ;
+- une prop facultative sur `Planete` : `onContinent?: (id: ContinentId | null) => void`, appelée seulement quand le continent sous l'aéroglisseur **change** (pas à chaque image) ;
+- plus tard, et sans bloquer le casino : les marqueurs 3D des musées, placés grâce à `museeDuContinent(id)`.
 
 ## Ordre des plans
 
@@ -25,7 +43,7 @@ Un plan = une branche `feat/casino-<sujet>` = une PR. Un plan représente 30 à 
 | # | Plan | Dépend de | Ce qu'on peut tester à la main après le merge |
 |---|---|---|---|
 | 00 | PR `docs(casino): spécification et plans d'implémentation` (ce dossier) | - | - |
-| 01 | [Sauvegarde, solde et musées sur la planète](plans/01-socle-sauvegarde-musees.md) | 00 | Solde affiché, sauvegarde conservée, panneau de musée par continent |
+| 01 | [Sauvegarde, solde et musées sur la planète](plans/01-socle-sauvegarde-musees.md) | 00 et la branche 3D | Solde affiché, sauvegarde conservée, panneau de musée par continent |
 | 02 | [Briques communes des jeux et page d'un musée](plans/02-socle-briques-jeu.md) | 01 | `/musees/:slug` : redirection et exposition |
 | 03 | [Blackjack jouable](plans/03-blackjack-jouable.md) | 02 | Une main complète, solde mis à jour |
 | 04 | [Blackjack : risque et coach](plans/04-blackjack-risque-coach.md) | 03 | Risque affiché, messages du coach |
