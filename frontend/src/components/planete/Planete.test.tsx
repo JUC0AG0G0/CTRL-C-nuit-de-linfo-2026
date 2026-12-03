@@ -64,12 +64,17 @@ describe('<Planete />', () => {
     scene.creer.mockReturnValue(faux);
     const onControle = vi.fn();
     const onRotationManuelle = vi.fn();
+    const onMusee = vi.fn();
 
-    const { unmount } = render(<Planete onControle={onControle} onRotationManuelle={onRotationManuelle} />);
+    const { unmount } = render(
+      <Planete onControle={onControle} onRotationManuelle={onRotationManuelle} onMusee={onMusee} />,
+    );
     const el = screen.getByTestId('planete');
     expect(scene.creer).toHaveBeenCalledWith(el, expect.any(Object));
     scene.creer.mock.calls[0][1].onRotationManuelle();
     expect(onRotationManuelle).toHaveBeenCalledTimes(1);
+    scene.creer.mock.calls[0][1].onMusee('louvre');
+    expect(onMusee).toHaveBeenCalledWith('louvre');
     expect(scene.redimensionner).toHaveBeenCalledTimes(1);
     expect(onControle).toHaveBeenLastCalledWith(faux);
 
