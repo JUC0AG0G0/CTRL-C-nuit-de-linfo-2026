@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "test:ci": "vitest run --coverage --coverage.thresholds.lines=60 --coverage.thresholds.statements=60"
   },
   "dependencies": {
     "react": "^19.0.0",

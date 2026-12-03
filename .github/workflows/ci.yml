@@ -24,7 +24,8 @@ jobs:
       # npm ci : versions verrouillées par package-lock.json ; --ignore-scripts : aucun script d'installation exécuté
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      # Échoue si la couverture passe sous 60 % (seuil du barème Toyota)
+      - run: npm run test:ci
       - run: npm run build
 
   frontend:
@@ -41,7 +42,8 @@ jobs:
       # npm ci : versions verrouillées par package-lock.json ; --ignore-scripts : aucun script d'installation exécuté
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
+      # Échoue si la couverture passe sous 60 % (seuil du barème Toyota)
+      - run: npm run test:ci
       - run: npm run build
 
   deploy:
