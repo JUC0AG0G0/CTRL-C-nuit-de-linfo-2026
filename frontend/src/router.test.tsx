@@ -24,6 +24,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
 
   it.each([
     ['/', /musée des réussites/i],
+    ['/connexion', /ton profil de visite/i],
     ['/a-propos', /à propos/i],
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],

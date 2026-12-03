@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { SurpriseMarine } from './surprises';
 import { type ControlePlanete, creerScenePlanete } from './creerPlanete';
 
 /** Vrai si le navigateur peut créer un contexte WebGL. */
@@ -18,6 +19,7 @@ interface Props {
   onRotationManuelle?: () => void;
   /** Appelé quand l'utilisateur clique un musée sur la planète. */
   onMusee?: (id: string) => void;
+  onSurprise?: (id: SurpriseMarine) => void;
   className?: string;
 }
 
@@ -25,6 +27,7 @@ export default function Planete({
   onControle,
   onRotationManuelle,
   onMusee,
+  onSurprise,
   className = 'h-full w-full',
 }: Readonly<Props>) {
   const conteneur = useRef<HTMLDivElement>(null);
@@ -37,9 +40,12 @@ export default function Planete({
   const rappelMusee = useRef(onMusee);
   rappelMusee.current = onMusee;
 
+  const rappelSurprise = useRef(onSurprise);
+  rappelSurprise.current = onSurprise;
+
   useEffect(() => {
     const el = conteneur.current;
-    if (!el) return;
+    if (!el || indisponible) return;
     if (!webglDisponible()) {
       setIndisponible(true);
       return;
@@ -49,6 +55,8 @@ export default function Planete({
     try {
       scene = creerScenePlanete(el, {
         onRotationManuelle: () => rappelRotation.current?.(),
+        onContextePerdu: () => setIndisponible(true),
+        onSurprise: (id) => rappelSurprise.current?.(id),
         onMusee: (id) => rappelMusee.current?.(id),
       });
     } catch {
@@ -69,13 +77,13 @@ export default function Planete({
       window.removeEventListener('resize', ajuster);
       scene.dispose();
     };
-  }, []);
+  }, [indisponible]);
 
   if (indisponible) {
     return (
       <p role="alert" className="jouet-panneau m-4 max-w-md p-4">
-        Impossible d'afficher la planète en 3D : WebGL n'est pas disponible sur ce navigateur ou cet
-        appareil. Essayez un navigateur récent ou activez l'accélération matérielle.
+        La planète en 3D est indisponible. Tu peux toujours ouvrir les musées depuis la liste des
+        continents.
       </p>
     );
   }
@@ -85,7 +93,7 @@ export default function Planete({
       ref={conteneur}
       data-testid="planete"
       role="img"
-      aria-label="Planète en 3D avec cinq continents et un musée célèbre sur chacun. Les musées sont aussi accessibles depuis la liste des continents."
+      aria-label="Planète en 3D avec sept continents et cinq musées. Les musées sont aussi accessibles depuis la liste des continents."
       className={`overflow-hidden ${className}`}
     />
   );

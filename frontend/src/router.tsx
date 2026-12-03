@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import Layout from './components/Layout';
 import APropos from './pages/APropos';
 import Confidentialite from './pages/Confidentialite';
+import Connexion from './pages/Connexion';
 import Home from './pages/Home';
 import MentionsLegales from './pages/MentionsLegales';
 
@@ -12,6 +13,7 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'connexion', element: <Connexion /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
