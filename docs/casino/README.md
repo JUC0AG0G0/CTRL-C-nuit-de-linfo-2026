@@ -11,7 +11,7 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 ## Décisions qui complètent la spec
 
 1. **Les musées se visitent sur la planète 3D.** La page `/exploration` (déjà sur `main`, three.js brut) affiche 5 continents, et chaque continent accueille un musée. On ne crée donc pas de page de liste `/musees` (contrairement aux §7 et §11). Quand on choisit un continent, un panneau présente son musée : nom, prix, bouton « Entrer », mention « Bientôt »… La page `/musees/:slug` reste, et un musée non débloqué renvoie vers `/exploration`.
-2. **Attribution des continents (défaut)**, modifiable dans `casino/musees.ts` : bonneteau → `europe`, fusée → `amerique-nord`, blackjack → `asie`, bluff → `afrique`, dés menteurs → `amerique-sud`.
+2. **Attribution des continents (défaut)**, modifiable dans `casino/musees.ts` : bonneteau → `europe`, fusée → `amerique-nord`, blackjack → `asie`, bluff → `afrique`, dés menteurs → `amerique-sud`. Le nom de chaque musée du casino est celui du musée réel de la planète sur ce continent (`components/planete/musees.ts`) : on ne le recopie pas, on le lit.
 3. **Marqueurs 3D des musées sur la planète : hors de ces plans.** Ce travail appartient à l'équipe 3D (`components/planete/`). Le casino lui fournit `museeDuContinent(id)`. L'intégration avec la branche de l'aéroglisseur est décrite dans « Coordination avec la branche 3D » ci-dessous.
 4. **Le socle passe en deux PR** (plans 01 et 02) au lieu d'une (§12). Les deux sont mergées avant le premier jeu.
 5. **Chaque jeu passe en deux PR** : une version « jouable », puis le coach et l'IA avancée. Le jeu est `disponible: true` dès la première, pour pouvoir le recetter à la main. Il n'est « fini » au sens de la §13 qu'après la seconde.

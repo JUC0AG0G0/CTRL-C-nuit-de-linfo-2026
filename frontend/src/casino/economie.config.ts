@@ -1,0 +1,24 @@
+import type { Rarete, SlugMusee } from './types';
+
+// Valeurs par défaut de l'économie du casino (spec cgi-casino.md §5 et §7)
+export const SOLDE_DEPART = 100;
+export const MISE_MIN = 5;
+export const MISE_MAX = 50;
+export const PRIX_BOOSTER = 30;
+export const TAILLE_BOOSTER = 5;
+
+export const TAUX_RARETE: Record<Rarete, number> = { commune: 0.8, rare: 0.17, legendaire: 0.03 };
+export const REMBOURSEMENT_DOUBLON: Record<Rarete, number> = { commune: 2, rare: 5, legendaire: 20 };
+
+export const SEUIL_SECOURS = 5;
+export const GAIN_SECOURS = 2;
+export const PLAFOND_SECOURS = 20;
+export const HISTORIQUE_MAX = 50;
+
+export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
+  bonneteau: 0,
+  fusee: 50,
+  blackjack: 0,
+  bluff: 150,
+  'des-menteurs': 250,
+};
