@@ -32,12 +32,12 @@ La visite (`/visite`, ou `/visite/<musee>`) assemble des salles du registre en u
 2. Ajoute-la dans `musees/exemple.ts` (ou dans un nouveau musée déclaré dans `musees/index.ts`) : `{ salle: '<slug>', largeur?: 10, profondeur?: 8 }`.
 3. C'est tout : les œuvres de `objets3D` sont posées sur des piédestaux (position `[x, z]` depuis le centre de la pièce : laisse libre l'allée `z = 0` entre les portes), toutes les autres sont accrochées en tableaux sur les murs, réparties automatiquement. Une toile avec le titre et l'année est générée si l'œuvre n'a pas d'image.
 
-Commandes : flèches ou ZQSD pour marcher, souris pour regarder (capturée au clic, Échap pour la libérer), clic ou Entrée sur l'œuvre visée pour ouvrir sa fiche.
+La visite s'affiche en plein écran. Commandes : flèches ou ZQSD pour marcher (dès l'arrivée, sans clic), glisser la souris pour regarder (ou « Capturer la souris » dans l'aide, Échap pour la libérer), clic ou Entrée sur l'œuvre visée pour ouvrir sa fiche, F pour le plein écran du navigateur. À la fermeture de la fiche, la visite reprend aussitôt.
 
 ## Accessibilité
 
 - Le mur est une liste de boutons : Tab pour entrer, flèches / Début / Fin pour passer d'une œuvre à l'autre, Entrée pour ouvrir la fiche.
 - La vue 3D est doublée d'une liste de boutons (clavier et lecteurs d'écran) ; sans WebGL, seule la liste s'affiche.
-- La visite 3D se pilote au clavier (Tab pour y entrer) et la page liste toutes les œuvres en boutons ; sans WebGL, elle affiche les murs 2D.
+- La visite 3D se pilote au clavier sans clic préalable et le bouton « Œuvres » ouvre la liste de toutes les œuvres en boutons ; sans WebGL, elle affiche les murs 2D.
 - La fiche se ferme avec Échap ; le focus revient sur l'œuvre ouverte.
 - Renseigne `imageAlt` pour toute œuvre qui a une `imageUrl`.
