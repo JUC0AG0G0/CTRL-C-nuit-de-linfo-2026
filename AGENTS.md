@@ -53,6 +53,45 @@ Le score est recalculé toutes les 15 min à partir de `main` (`scoring/scoring.
 
 Le check « SonarCloud (Quality Gate de la PR) » (`.github/workflows/sonar-pr.yml`) analyse chaque PR avec le même Quality Gate que `main` : s'il est rouge, corrige la PR (le plus souvent, ajoute des tests) au lieu de forcer le merge.
 
+## Amélioration continue qualité / Toyota TPS
+
+À appliquer à **chaque** tâche, en plus des règles absolues.
+
+**Interdits (disqualification ou malus)**
+
+- Ne jamais modifier `.github/workflows/appeler-tps-challenge.yml` : son empreinte SHA-256 est vérifiée à chaque push.
+- Ne jamais ajouter d'exclusion Sonar (`sonar.exclusions`, `sonar.coverage.exclusions`, `sonar.cpd.exclusions`…) ni toucher au Quality Gate ou au profil de règles.
+- Les seuils de couverture restent en ligne de commande dans le script `test:ci`, **jamais** dans `vitest.config` : le workflow Toyota lance les tests avec couverture et un seuil non atteint ferait échouer son run (perte du bonus +5).
+- Ne jamais casser `main` volontairement, ni pour « gagner » de la résilience.
+
+**Avant chaque push** (dans `backend/` et `frontend/`)
+
+1. `npm run typecheck` et `npm run build` ;
+2. `npm run test:ci` : couverture globale ≥ 80 % (lignes, branches, fonctions, instructions) ;
+3. toute nouvelle fonction ou ligne de code arrive avec ses tests (couverture du nouveau code ≥ 80 % pour le Quality Gate).
+
+**Zéro nouvelle alerte Sonar**
+
+- Aucun secret en dur ; actions GitHub épinglées par SHA complet (sauf `appeler-tps-challenge.yml`, imposé) ;
+- `npm ci --ignore-scripts` ; conteneurs non-root ;
+- pas de code mort, complexité cognitive faible (fonctions courtes, peu d'imbrications), pas de duplication.
+
+**Boucle d'amélioration**
+
+- À chaque tâche, corrige au moins une petite dette existante (issue Sonar, test manquant, branche non couverte) sans régression.
+- Consulte les issues ouvertes du projet SonarCloud `JUC0AG0G0_CTRL-C-nuit-de-linfo-2026` (organisation `juc0ag0g0`) avant de commencer.
+
+**Rythme (Heijunka)**
+
+- Petits commits atomiques, réguliers dans le temps : le score mesure la répartition des commits par heure sur `main`.
+- Jamais de gros lot, jamais de commit vide ou artificiel.
+
+**Pull requests**
+
+- Description minimale ou vide : le titre et les checks suffisent.
+- Merge en « Create a merge commit » (pas de squash : chaque commit compte pour le rythme).
+- Les 3 checks requis verts : « Backend (typage + tests + build) », « Frontend (typage + tests + build) », « SonarCloud (Quality Gate de la PR) ».
+
 ## Commandes
 
 Tout tourne dans Docker. **Ne lance pas `npm install` sur la machine hôte** (binaires Linux/macOS mélangés) : passe par `docker compose exec`.
