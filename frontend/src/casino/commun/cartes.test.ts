@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Carte } from '../types';
-import { carteDepuisCode, comparerCartes, COULEURS, nomCarte, paquetComplet, rang, rarete, SYMBOLES, VALEURS } from './cartes';
+import {
+  carteDepuisCode,
+  comparerCartes,
+  COULEURS,
+  nomCarte,
+  paquetComplet,
+  rang,
+  rarete,
+  SYMBOLES,
+  VALEURS,
+  valeurCourte,
+} from './cartes';
 
 describe('cartes', () => {
   it('le paquet compte 52 codes uniques, dont 36 communes, 12 rares et 4 légendaires', () => {
@@ -42,5 +53,9 @@ describe('cartes', () => {
     expect(nomCarte(carteDepuisCode('10-coeur'))).toBe('10 de cœur');
     expect(nomCarte(carteDepuisCode('dame-trefle'))).toBe('dame de trèfle');
     expect(SYMBOLES).toEqual({ pique: '♠', coeur: '♥', carreau: '♦', trefle: '♣' });
+  });
+
+  it('abrège les figures et l’as, garde le chiffre des autres cartes', () => {
+    expect(VALEURS.slice(-5).map(valeurCourte)).toEqual(['10', 'V', 'D', 'R', 'A']);
   });
 });

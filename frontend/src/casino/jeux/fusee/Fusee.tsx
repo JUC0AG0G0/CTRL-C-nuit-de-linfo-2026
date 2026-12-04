@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import PanneauCoach from '../../../components/casino/PanneauCoach';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
 import BoutonRegles from '../../commun/BoutonRegles';
+import { carteDepuisCode, nomCarte, SYMBOLES, valeurCourte } from '../../commun/cartes';
 import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
 import { FUSEE_CIBLE_BOT, FUSEE_VOLS_BILAN, MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
+import type { CodeCarte } from '../../types';
 import BilanFusee from './BilanFusee';
 import { courbesBilan, estVolDeBilan } from './fusee.bilan';
 import { coachEsperance, coachRefaire } from './fusee.coach';
@@ -51,7 +53,28 @@ function messageResultat(etat: EtatFusee, points: readonly PointVol[]): string {
   return '';
 }
 
-function Courbe({ points }: Readonly<{ points: readonly PointVol[] }>) {
+/** La fusée en vol : l'emoji par défaut, ou la carte de la collection choisie (purement décoratif). */
+function Engin({ x, y, visuel }: Readonly<{ x: number; y: number; visuel: CodeCarte | null }>) {
+  if (!visuel) {
+    return (
+      <text x={x} y={y} fontSize="24" textAnchor="middle" dominantBaseline="middle" aria-hidden="true">
+        🚀
+      </text>
+    );
+  }
+  const { valeur, couleur } = carteDepuisCode(visuel);
+  return (
+    <g aria-hidden="true">
+      <rect x={x - 14} y={y - 18} width="28" height="36" rx="5" fill="white" stroke="var(--soleil)" strokeWidth="3" />
+      <text x={x} y={y} fontSize="13" fontWeight="bold" textAnchor="middle" dominantBaseline="middle" fill="var(--encre)">
+        {valeurCourte(valeur)}
+        {SYMBOLES[couleur]}
+      </text>
+    </g>
+  );
+}
+
+function Courbe({ points, visuel }: Readonly<{ points: readonly PointVol[]; visuel: CodeCarte | null }>) {
   const { trace, x, y, yBot } = tracer(points);
   return (
     <svg
@@ -66,18 +89,20 @@ function Courbe({ points }: Readonly<{ points: readonly PointVol[] }>) {
         bot ×{FUSEE_CIBLE_BOT}
       </text>
       <polyline points={trace} fill="none" stroke="var(--soleil)" strokeWidth="4" strokeLinejoin="round" />
-      <text x={x} y={y} fontSize="24" textAnchor="middle" dominantBaseline="middle" aria-hidden="true">
-        🚀
-      </text>
+      <Engin x={x} y={y} visuel={visuel} />
     </svg>
   );
 }
 
 /** Vue 2D de la Fusée : affiche l'état de `useFusee` et appelle ses actions, rien de plus. */
 export default function Fusee({ maintenant = () => performance.now() }: Readonly<{ maintenant?: () => number }>) {
-  const { solde, historique } = useCasino();
+  const { solde, historique, collection } = useCasino();
   const { etat, points, volsTermines, decoller, encaisser, nouveauVol } = useFusee(maintenant);
   const [mise, setMise] = useState(MISE_MIN);
+  const [choixVisuel, setChoixVisuel] = useState<CodeCarte | null>(null);
+  const idVisuel = useId();
+  // Une carte qui a quitté la collection (« Recommencer ») ne peut plus servir de visuel
+  const visuel = choixVisuel && collection.includes(choixVisuel) ? choixVisuel : null;
   const phase = etat === null ? 'mise' : etat.statut;
   const zoneActions = useFocusSurPhase(phase);
 
@@ -100,6 +125,24 @@ export default function Fusee({ maintenant = () => performance.now() }: Readonly
               explose !
             </p>
             <SelecteurMise valeur={mise} onChange={setMise} solde={solde} />
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor={idVisuel} className="font-semibold">
+                Visuel de la fusée
+              </label>
+              <select
+                id={idVisuel}
+                className="rounded-xl border-[3px] border-[var(--encre)] bg-white px-3 py-1"
+                value={visuel ?? ''}
+                onChange={(e) => setChoixVisuel((e.target.value || null) as CodeCarte | null)}
+              >
+                <option value="">Fusée par défaut</option>
+                {collection.map((code) => (
+                  <option key={code} value={code}>
+                    {nomCarte(carteDepuisCode(code))}
+                  </option>
+                ))}
+              </select>
+            </div>
           </>
         ) : (
           <div className="flex flex-col items-center gap-3">
@@ -107,7 +150,7 @@ export default function Fusee({ maintenant = () => performance.now() }: Readonly
             <p aria-live="off" className="m-0 text-5xl font-bold">
               {format(multiplicateurAffiche(etat, points))}
             </p>
-            <Courbe points={points} />
+            <Courbe points={points} visuel={visuel} />
             <p className="m-0">Mise engagée : {etat.mise} tokens</p>
           </div>
         )}
