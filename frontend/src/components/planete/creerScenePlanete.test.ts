@@ -262,7 +262,10 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
       const { x, y } = viser(lon, lat);
       pointeur(canvas, 'pointerdown', x, y);
       pointeur(canvas, 'pointerup', x, y);
-      expect(onSurprise).toHaveBeenLastCalledWith(id);
+      expect(onSurprise).toHaveBeenLastCalledWith(id, expect.any(Array));
+      const [clicLon, clicLat] = onSurprise.mock.lastCall![1] as [number, number];
+      expect(clicLon).toBeCloseTo(lon, 0);
+      expect(clicLat).toBeCloseTo(lat, 0);
       scene.revelerSurprise(id);
       expect(creature.visible).toBe(true);
       scene.revelerSurprise(null);
@@ -276,6 +279,23 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     pointeur(canvas, 'pointermove', mer.x + 20, mer.y);
     pointeur(canvas, 'pointerup', mer.x + 20, mer.y);
     expect(onSurprise).toHaveBeenCalledTimes(2);
+    scene.dispose();
+  });
+
+  it('fait sortir la créature à l’endroit cliqué, sans tourner la planète', () => {
+    mouvementReduit(true);
+    const scene = creerScenePlanete(conteneur);
+    const decor = rendu.scene as unknown as THREE.Scene;
+    const baleine = decor.getObjectByName('baleine')!;
+    const rotation = planete().rotation.clone();
+    scene.revelerSurprise('baleine', [-30, 40]);
+    expect(baleine.visible).toBe(true);
+    expect(baleine.position.clone().normalize().distanceTo(versVecteur(-30, 40))).toBeLessThan(1e-6);
+    expect(planete().rotation.equals(rotation)).toBe(true);
+    scene.revelerSurprise('kraken', [170, -5]);
+    const kraken = decor.getObjectByName('kraken')!;
+    expect(kraken.position.clone().normalize().distanceTo(versVecteur(170, -5))).toBeLessThan(1e-6);
+    expect(baleine.visible).toBe(false);
     scene.dispose();
   });
 
@@ -303,7 +323,7 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     const decor = rendu.scene as unknown as THREE.Scene;
     const lune = decor.getObjectByName('lune')!;
     const astronaute = decor.getObjectByName('astronaute-lunaire')!;
-    expect(astronaute.parent).toBe(lune);
+    expect(lune.getObjectByName('astronaute-lunaire')).toBe(astronaute);
     expect(astronaute.visible).toBe(false);
     const positionEcran = lune.position.clone().project(rendu.camera!);
     expect(positionEcran.x).toBeCloseTo(0.76);
@@ -314,6 +334,18 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     expect(astronaute.visible).toBe(false);
     scene.revelerSurprise('kraken');
     expect(decor.getObjectByName('kraken')?.position.length()).toBeCloseTo(1);
+    scene.dispose();
+  });
+
+  it('fait flotter la Lune quand les animations tournent', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    const corps = (rendu.scene as unknown as THREE.Scene).getObjectByName('corps-lunaire')!;
+    const depart = corps.position.y;
+    images(5);
+    expect(corps.position.y).not.toBe(depart);
+    expect(Math.abs(corps.position.y)).toBeLessThan(0.08);
     scene.dispose();
   });
 

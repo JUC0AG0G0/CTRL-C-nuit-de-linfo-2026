@@ -31,10 +31,12 @@ vi.mock('../components/planete/Planete', () => ({
     onControle,
     onRotationManuelle,
     onMusee,
+    onSurprise,
   }: {
     onControle?: (c: ControlePlanete | null) => void;
     onRotationManuelle?: () => void;
     onMusee?: (id: string) => void;
+    onSurprise?: (id: 'kraken' | 'baleine', ou: [number, number]) => void;
   }) {
     useEffect(() => {
       if (faux.disponible) onControle?.(faux.controle);
@@ -50,6 +52,12 @@ vi.mock('../components/planete/Planete', () => ({
         </button>
         <button type="button" onClick={() => onMusee?.('inconnu')}>
           clic vide
+        </button>
+        <button type="button" onClick={() => onSurprise?.('kraken', [-150, 4])}>
+          clic Pacifique
+        </button>
+        <button type="button" onClick={() => onSurprise?.('baleine', [-30, 40])}>
+          clic Atlantique
         </button>
       </div>
     );
@@ -164,15 +172,15 @@ describe('<Exploration />', () => {
     expect(texteHaut().className).toContain('opacity-0');
   });
 
-  it('révèle les créatures depuis les commandes des océans', () => {
+  it('fait sortir les créatures là où l’on clique dans les océans', () => {
     afficher();
-    fireEvent.click(screen.getByText('Explorer les océans'));
-    fireEvent.click(screen.getByRole('button', { name: 'Océan Pacifique' }));
-    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('kraken');
+    expect(screen.queryByText('Explorer les océans')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'clic Pacifique' }));
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('kraken', [-150, 4]);
     expect(screen.getByRole('dialog', { name: 'Le kraken du Pacifique' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Fermer la surprise' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Océan Atlantique' }));
-    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('baleine');
+    fireEvent.click(screen.getByRole('button', { name: 'clic Atlantique' }));
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('baleine', [-30, 40]);
     expect(screen.getByRole('dialog', { name: 'La baleine de l’Atlantique' })).toBeTruthy();
   });
 

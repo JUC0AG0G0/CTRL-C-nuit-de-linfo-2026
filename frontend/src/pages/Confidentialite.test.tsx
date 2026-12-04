@@ -30,6 +30,11 @@ describe('<Confidentialite />', () => {
     expect(section('Tes droits').textContent).toContain('CNIL');
   });
 
+  it('explique le stockage local de la décision Data Detective', () => {
+    expect(section('Défi Data Detective').textContent).toContain('localStorage');
+    expect(section('Défi Data Detective').textContent).toContain('motif');
+  });
+
   it('tutoie le visiteur, comme le reste du site', () => {
     expect(document.body.textContent).not.toMatch(/\bvous\b/i);
   });

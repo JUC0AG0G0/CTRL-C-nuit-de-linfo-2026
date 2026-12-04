@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import TransitionNuages, { type PhaseNuages, dureeAccumulation, dureeNuages } from '../../components/TransitionNuages';
 import { prechargerPlanete } from '../interieurs';
 import CartelOeuvre from './CartelOeuvre';
+import DefiDetective from './DefiDetective';
 import type { ControleMusee, InfoRendu } from './creerScene';
 import type { InterieurMusee } from './definition';
+import { creerEnquete } from './data-detective';
 import { zoneEn } from './deplacement';
 import { encombrement } from './cadrage';
 import Joystick from './Joystick';
@@ -91,6 +93,13 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
   };
 
   const direction = useCallback((x: number, z: number) => controle.current?.joystick(x, z), []);
+  const enquete = creerEnquete(musee.id, oeuvres);
+  const dialogueId = `enquete-${musee.id}`;
+  const ouvrirEnquete = useCallback(
+    () => document.querySelector<HTMLDialogElement>(`#enquete-${musee.id}`)?.showModal(),
+    [musee.id],
+  );
+  const entreeCatalogue = enquete?.catalogue.find(({ slug }) => slug === inspectee?.slug);
 
   // Les nuages restent tant que la scène n'est pas prête, puis s'écartent et disparaissent.
   useEffect(() => {
@@ -248,7 +257,18 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
 
       {pret && !inspectee && <Joystick onDirection={direction} />}
 
-      {inspectee && <CartelOeuvre oeuvre={inspectee} onFermer={fermer} tourne={pret} />}
+      {inspectee && (
+        <CartelOeuvre
+          oeuvre={inspectee}
+          onFermer={fermer}
+          tourne={pret}
+          referenceInventaire={entreeCatalogue?.reference}
+          referenceManquante={enquete?.cibleSlug === inspectee.slug}
+          onOuvrirEnquete={ouvrirEnquete}
+        />
+      )}
+
+      {enquete && <DefiDetective key={dialogueId} enquete={enquete} nomMusee={musee.nom} />}
 
       <p
         role="status"
