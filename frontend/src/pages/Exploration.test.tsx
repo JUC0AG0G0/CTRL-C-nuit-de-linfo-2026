@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
 import { CONTINENTS, centreContinent } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
@@ -50,7 +51,9 @@ import Exploration from './Exploration';
 function afficher(state?: unknown) {
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/exploration', state }]}>
-      <Exploration />
+      <CasinoProvider>
+        <Exploration />
+      </CasinoProvider>
     </MemoryRouter>,
   );
 }
@@ -61,6 +64,7 @@ const texteHaut = () => screen.getByTestId('texte-haut');
 describe('<Exploration />', () => {
   beforeEach(() => {
     faux.disponible = true;
+    localStorage.clear();
     Object.values(faux.controle).forEach((f) => f.mockReset());
   });
 
@@ -149,6 +153,21 @@ describe('<Exploration />', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('affiche le solde du casino', () => {
+    afficher();
+    expect(screen.getByText('100 tokens')).toBeTruthy();
+  });
+
+  it('montre le jeu du casino dans la fiche du musée', () => {
+    afficher();
+    fireEvent.click(barreContinents().getByRole('button', { name: /^Europe/ }));
+    const jeu = within(screen.getByRole('dialog', { name: 'Musée du Louvre' })).getByRole('region', {
+      name: 'Jeu du musée',
+    });
+    expect(within(jeu).getByText('Le Bonneteau')).toBeTruthy();
+    expect(within(jeu).getByText('Bientôt')).toBeTruthy();
   });
 
   it('rabat la liste des continents puis la ressort', () => {

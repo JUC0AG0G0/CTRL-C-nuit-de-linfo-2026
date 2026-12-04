@@ -35,6 +35,20 @@ export default function Confidentialite() {
       </section>
 
       <section>
+        <h2>Progression du casino</h2>
+        <p>
+          Ta progression dans le casino (solde de tokens, musées débloqués, collection de cartes et
+          historique des parties) est enregistrée uniquement dans ton navigateur, avec le stockage
+          local (<code>localStorage</code>). Elle n'est jamais envoyée au serveur.
+        </p>
+        <p>
+          Ce stockage est strictement nécessaire au jeu que tu demandes : il ne nécessite donc pas de
+          consentement. Tu peux l'effacer à tout moment avec le bouton « Recommencer » ou en
+          supprimant les données du site dans ton navigateur.
+        </p>
+      </section>
+
+      <section>
         <h2>Hébergement</h2>
         <p>
           Les données sont hébergées par {legalInfo.hostName} ({legalInfo.hostAddress}).

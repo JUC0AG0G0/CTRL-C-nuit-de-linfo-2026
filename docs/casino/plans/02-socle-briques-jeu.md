@@ -4,7 +4,7 @@
 
 **Objectif :** fournir à chaque jeu le hasard, le paquet de 52 cartes, les composants partagés (carte, sélecteur de mise, coach) et la page `/musees/:slug` qui l'héberge.
 
-**Architecture :** des fonctions pures dans `casino/commun/` et `casino/coach/`, des composants de présentation dans `components/casino/`, et un registre `casino/jeux/index.ts` qui associe un slug à son composant de jeu. La page `Musee` vérifie le déblocage, puis affiche l'exposition et le jeu.
+**Architecture :** des fonctions pures dans `casino/commun/` et `casino/coach/`, des composants de présentation dans `components/casino/`, et un registre `casino/jeux/index.ts` qui associe un slug à son composant de jeu. La page `Musee` vérifie le déblocage, puis affiche l'exposition et le jeu. C'est la **version basique** de la salle du musée (décision 8 du README) : plus tard, la même page affichera la salle 3D, à la même URL.
 
 **Stack :** React 19, React Router 7, Tailwind v4, Web Crypto, Vitest.
 
@@ -155,7 +155,7 @@ it('PanneauCoach : affiche le message dans une région live');
 **Interfaces produites :**
 
 ```ts
-// jeux/index.ts : chaque plan de jeu ajoute UNE ligne
+// jeux/index.ts : chaque plan de jeu ajoute UNE ligne (sa vue 2D ; la table 3D aura plus tard son propre registre)
 export const COMPOSANTS_JEUX: Partial<Record<SlugMusee, ComponentType>> = {};
 // pages/casino/Musee.tsx
 export default function Musee(): JSX.Element;
