@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SOLDE_DEPART } from '../../casino/economie.config';
+import { SEUIL_SECOURS, SOLDE_DEPART } from '../../casino/economie.config';
 import { lireSauvegarde } from '../../casino/sauvegarde/stockage';
 import { rendreAvecCasino } from '../../casino/test/rendreAvecCasino';
 import BarreCasino from './BarreCasino';
@@ -28,5 +28,14 @@ describe('<BarreCasino />', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.getByText('42 tokens')).toBeTruthy();
     expect(lireSauvegarde().solde).toBe(42);
+  });
+
+  it('montre le lien Secours sous 5 tokens seulement', () => {
+    rendreAvecCasino(<BarreCasino />, { sauvegarde: { solde: SEUIL_SECOURS } });
+    expect(screen.queryByRole('link', { name: 'Secours' })).toBeNull();
+    cleanup();
+
+    rendreAvecCasino(<BarreCasino />, { sauvegarde: { solde: SEUIL_SECOURS - 1 } });
+    expect(screen.getByRole('link', { name: 'Secours' }).getAttribute('href')).toBe('/secours');
   });
 });
