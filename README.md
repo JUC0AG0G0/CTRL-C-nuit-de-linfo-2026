@@ -123,6 +123,8 @@ Aucune table pour l'instant. Les tables seront créées automatiquement depuis l
 
 Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant IA (Claude, ChatGPT, Copilot, Cursor…) peut explorer le musée et composer des visites en langage naturel. Les outils appellent les mêmes services que l'API REST.
 
+**Guide pas à pas pour brancher Claude, ChatGPT, VS Code ou Cursor : [`docs/guide-mcp.md`](docs/guide-mcp.md)**, aussi disponible sur le site à l'adresse `/guide-ia`.
+
 | Environnement | URL (transport Streamable HTTP) |
 | --- | --- |
 | Dev | `http://localhost:3000/api/mcp` |
