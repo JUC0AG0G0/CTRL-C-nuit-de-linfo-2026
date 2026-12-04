@@ -176,7 +176,7 @@ describe('<Exploration />', () => {
       name: 'Jeu du musée',
     });
     expect(within(jeu).getByText('Le Bonneteau')).toBeTruthy();
-    expect(within(jeu).getByText('Bientôt')).toBeTruthy();
+    expect(within(jeu).getByRole('button', { name: 'Entrer (gratuit)' })).toBeTruthy();
   });
 
   it('rabat la liste des continents puis la ressort', () => {

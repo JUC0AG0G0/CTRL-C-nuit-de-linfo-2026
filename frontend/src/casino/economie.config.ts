@@ -18,7 +18,7 @@ export const HISTORIQUE_MAX = 50;
 export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
   bonneteau: 0,
   fusee: 50,
-  blackjack: 0,
+  blackjack: 100,
   bluff: 150,
   'des-menteurs': 250,
 };
@@ -40,6 +40,18 @@ export const FUSEE_CIBLE_BOT = 1.5;
 export const FUSEE_FENETRE_REFAIRE = 5;
 /** Le bilan (courbes et espérance) s'affiche tous les N vols de la visite. */
 export const FUSEE_VOLS_BILAN = 10;
+
+// Bonneteau (spec §10.4) : gain = mise × BONNETEAU_GAIN quand la carte est trouvée
+export const BONNETEAU_GAIN = 2;
+export const BONNETEAU_AUTORISER_DOUBLE = true;
+/** Durée du noir pendant lequel les gobelets sont mélangés (décoratif). */
+export const BONNETEAU_DUREE_NOIR_MS = 1500;
+/** Le bilan du coach (taux en gardant et en changeant) s'affiche toutes les N manches de la visite. */
+export const BONNETEAU_COACH_FREQUENCE = 5;
+/** Nombre de « garder » de suite qui déclenche l'alerte du coach. */
+export const BONNETEAU_GARDES_ALERTE = 4;
+/** Nombre de parties jouées par le bouton de simulation. */
+export const BONNETEAU_SIMULATIONS = 1000;
 
 // Bluff (spec §10.3) : poker de Kuhn, chaque mise vaut une unité
 export const BLUFF_UNITE = 5;
