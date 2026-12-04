@@ -32,7 +32,8 @@ const BLACKJACK = 21;
 const SEUIL_CROUPIER = 17;
 const BONUS_AS = 10;
 
-function points(valeur: Valeur): number {
+/** Valeur d'une carte quand l'as compte 1 : figures 10, autres cartes leur valeur nominale. */
+export function valeurDure(valeur: Valeur): number {
   if (valeur === 'as') return 1;
   if (valeur === 'valet' || valeur === 'dame' || valeur === 'roi') return 10;
   return Number(valeur);
@@ -40,7 +41,7 @@ function points(valeur: Valeur): number {
 
 /** Total le plus haut sans dépasser 21 ; `soft` = un as y est compté 11. */
 export function valeurMain(cartes: readonly Carte[]): { total: number; soft: boolean } {
-  const dur = cartes.reduce((somme, carte) => somme + points(carte.valeur), 0);
+  const dur = cartes.reduce((somme, carte) => somme + valeurDure(carte.valeur), 0);
   const soft = cartes.some((c) => c.valeur === 'as') && dur + BONUS_AS <= BLACKJACK;
   return { total: soft ? dur + BONUS_AS : dur, soft };
 }
