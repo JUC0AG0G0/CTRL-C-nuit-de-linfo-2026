@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MISE_MAX, MISE_MIN } from '../../casino/economie.config';
 
 interface Props {
@@ -17,7 +18,16 @@ export default function SelecteurMise({ valeur, onChange, solde, desactive = fal
   // null : on affiche la mise du parent ; sinon, la saisie en cours
   const [saisie, setSaisie] = useState<string | null>(null);
 
-  if (solde < MISE_MIN) return <p className="m-0 font-semibold">Solde insuffisant pour miser</p>;
+  if (solde < MISE_MIN) {
+    return (
+      <p className="m-0 font-semibold">
+        Solde insuffisant pour miser.{' '}
+        <Link to="/secours" className="underline">
+          Regagne des tokens au secours
+        </Link>
+      </p>
+    );
+  }
 
   const max = Math.min(MISE_MAX, solde);
   const borner = (mise: number) => (Number.isFinite(mise) ? Math.min(max, Math.max(MISE_MIN, Math.floor(mise))) : MISE_MIN);

@@ -7,6 +7,7 @@ import Connexion from './pages/Connexion';
 import Home from './pages/Home';
 import MentionsLegales from './pages/MentionsLegales';
 import Musee from './pages/casino/Musee';
+import Secours from './pages/casino/Secours';
 
 // Une ligne par page : ajoute ta route ici.
 export const router = createBrowserRouter([
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
       { path: 'musees/:slug', element: <Musee /> },
+      { path: 'secours', element: <Secours /> },
       // Chargée à la demande : Three.js reste hors du bundle principal.
       {
         path: 'exploration',
