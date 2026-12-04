@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { chemin, estLibre, hauteurSol, voisines } from '../interieur/deplacement';
 import { creerMateriaux } from '../interieur/modeles/fusion';
 import { segmentsMurs } from '../interieur/modeles/decor';
+import * as THREE from 'three';
+import { aUneSculpture, creerSculpture } from '../interieur/modeles/sculptures';
 import { decorMetropolitan } from './decor';
+import { SCULPTURES_METROPOLITAN } from './sculptures';
 import { verifierPlan } from '../interieur/verifierPlan';
 import { OEUVRES_METROPOLITAN } from './oeuvres';
 import { ETAGE, PLAN_METROPOLITAN } from './plan';
@@ -102,5 +105,30 @@ describe('décor du Metropolitan Museum', () => {
   it('se contente des murs pour un plan sans bassin ni plateforme', () => {
     const objets = decorMetropolitan({ ...PLAN_METROPOLITAN, blocs: undefined }, creerMateriaux());
     expect(objets.some((o) => o.objet.name === 'bassin')).toBe(false);
+  });
+});
+
+describe('sculptures-jouets du Met', () => {
+  const mats = creerMateriaux();
+
+  it.each(OEUVRES_METROPOLITAN.map((o) => [o.slug] as const))('%s : en deux maillages au plus, tient sur son socle', (slug) => {
+    expect(aUneSculpture(slug, SCULPTURES_METROPOLITAN)).toBe(true);
+    const groupe = creerSculpture(slug, mats, SCULPTURES_METROPOLITAN);
+    expect(groupe.children.length).toBeGreaterThanOrEqual(1);
+    expect(groupe.children.length).toBeLessThanOrEqual(2);
+    const boite = new THREE.Box3().setFromObject(groupe);
+    expect(boite.min.y).toBeGreaterThanOrEqual(-0.01); // posée sur le socle
+    expect(boite.max.y).toBeLessThan(1.4);
+    expect(Math.max(-boite.min.x, boite.max.x, -boite.min.z, boite.max.z)).toBeLessThan(0.8);
+  });
+
+  it('garde le même budget de formes pour toutes les sculptures', () => {
+    const triangles = OEUVRES_METROPOLITAN.map((o) =>
+      creerSculpture(o.slug, mats, SCULPTURES_METROPOLITAN).children.reduce(
+        (n, m) => n + (m as THREE.Mesh).geometry.getAttribute('position').count / 3,
+        0,
+      ),
+    );
+    expect(Math.max(...triangles)).toBeLessThan(2500);
   });
 });
