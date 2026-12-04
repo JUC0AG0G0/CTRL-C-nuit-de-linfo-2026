@@ -39,7 +39,8 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
   const [pret, setPret] = useState(false);
   const [zone, setZone] = useState(() => zoneEn(plan, plan.depart.x, plan.depart.z)?.nom ?? '');
   const [annonce, setAnnonce] = useState('');
-  const [listeOuverte, setListeOuverte] = useState(true);
+  /** La liste des œuvres reste repliée à l'arrivée : la 3D d'abord. */
+  const [listeOuverte, setListeOuverte] = useState(false);
   const [inspectee, setInspectee] = useState<Oeuvre | null>(null);
   const [enRoute, setEnRoute] = useState<string | null>(null);
   const [stats, setStats] = useState<InfoRendu | null>(null);
@@ -211,7 +212,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
 
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav
-        aria-label="Œuvres de la salle"
+        aria-label="Œuvres du musée"
         className={`absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 p-3 transition-transform md:inset-x-auto md:top-1/2 md:bottom-auto md:left-0 md:flex-row md:items-center md:p-0 md:pl-4 md:-translate-y-1/2 ${ANIMATION} ${
           listeOuverte ? 'translate-y-0 md:translate-x-0' : 'translate-y-[calc(100%-3.75rem)] md:-translate-x-[19.5rem]'
         }`}
@@ -233,7 +234,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         </button>
 
         <div id="liste-oeuvres" inert={!listeOuverte} data-panneau className="jouet-panneau w-full p-3 md:w-72">
-          <h2 className="m-0 mb-2 px-1 text-base font-bold">🖼️ Œuvres de la salle</h2>
+          <h2 className="m-0 mb-2 px-1 text-base font-bold">🖼️ Œuvres du musée</h2>
           <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1.5 md:max-h-[calc(100dvh-10rem)] md:flex-col md:overflow-y-auto">
             {oeuvres.map((oeuvre) => (
               <li key={oeuvre.slug} className="shrink-0 md:shrink">

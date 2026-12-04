@@ -75,7 +75,7 @@ function afficher(chemin = '/musee/louvre', state?: unknown) {
   );
 }
 
-const liste = () => within(screen.getByRole('navigation', { name: 'Œuvres de la salle' }));
+const liste = () => within(screen.getByRole('navigation', { name: 'Œuvres du musée' }));
 const bouton = (nom: string) => screen.getByRole('button', { name: nom });
 
 describe('<MuseeLouvre />', () => {
@@ -146,14 +146,14 @@ describe('<MuseeLouvre />', () => {
     expect(statut.textContent).toBe('');
   });
 
-  it('rabat la liste des œuvres', () => {
+  it('arrive avec la liste des œuvres repliée, et la déplie', () => {
     afficher();
-    const bascule = bouton('Masquer les œuvres');
-    fireEvent.click(bascule);
+    const bascule = bouton('Afficher les œuvres');
     expect(bascule.getAttribute('aria-expanded')).toBe('false');
     expect(document.getElementById('liste-oeuvres')?.hasAttribute('inert')).toBe(true);
     fireEvent.click(bascule);
     expect(bascule.getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById('liste-oeuvres')?.hasAttribute('inert')).toBe(false);
   });
 
   it('sans 3D : la liste ouvre directement le cartel, sans aide pour tourner l’objet', () => {

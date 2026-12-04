@@ -29,7 +29,7 @@ describe('<MuseeMetropolitan />', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Le Met' })).toBeTruthy();
     expect(screen.getByText(/Tu es dans le Great Hall/)).toBeTruthy();
-    const liste = within(screen.getByRole('navigation', { name: 'Œuvres de la salle' }));
+    const liste = within(screen.getByRole('navigation', { name: 'Œuvres du musée' }));
     expect(liste.getAllByRole('button', { pressed: false })).toHaveLength(OEUVRES_METROPOLITAN.length);
 
     fireEvent.click(liste.getByRole('button', { name: /Supraconducteur/ }));
