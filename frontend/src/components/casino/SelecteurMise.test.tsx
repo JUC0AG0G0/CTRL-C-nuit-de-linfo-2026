@@ -83,7 +83,7 @@ describe('<SelecteurMise />', () => {
     const { champ } = afficher({ solde: MISE_MIN - 1 });
     expect(champ).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByText(/Solde insuffisant pour miser/)).toBeTruthy();
+    expect(screen.getByText(/Il te faut au moins 5 tokens pour miser/)).toBeTruthy();
   });
 
   it('le message de solde insuffisant mène au secours', () => {

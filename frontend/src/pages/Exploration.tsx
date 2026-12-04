@@ -190,7 +190,7 @@ export default function Exploration() {
       >
         <h1 className="jouet-titre m-0 text-4xl md:text-6xl xl:text-7xl">Le tour du monde</h1>
         <p className="jouet-pastille mx-auto mt-4 mb-0 max-w-xl bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
-          Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
+          Fais tourner la planète et clique sur un musée pour le visiter ou jouer à son jeu. Psst… la
           Lune, le Soleil et les océans cachent des surprises !
         </p>
       </header>

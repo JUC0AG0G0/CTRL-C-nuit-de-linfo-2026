@@ -62,7 +62,7 @@ describe('entrer dans un musée depuis la planète', () => {
       </CasinoProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: /^Europe/ }));
-    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Visiter le musée en 3D/ }));
 
     const louvre = MUSEES.find((m) => m.id === 'louvre')!;
     expect(faux.controle.plongerVers).toHaveBeenCalledWith(...positionCarte(louvre));
@@ -94,7 +94,7 @@ describe('entrer dans un musée depuis la planète', () => {
       </CasinoProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: /^Amérique du Sud/ }));
-    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Visiter le musée en 3D/ }));
 
     const masp = MUSEES.find((m) => m.id === 'masp')!;
     expect(faux.controle.plongerVers).toHaveBeenCalledWith(...positionCarte(masp));

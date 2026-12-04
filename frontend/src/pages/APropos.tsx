@@ -20,7 +20,7 @@ export default function APropos() {
             ouvre le musée de chaque continent.
           </li>
           <li>Parcours ses salles thématiques : santé, espace, climat, sport, musique…</li>
-          <li>Joue aux mini-jeux du casino pour gagner des jetons et débloquer de nouveaux musées.</li>
+          <li>Joue aux mini-jeux du casino pour gagner des tokens et débloquer les jeux des autres musées.</li>
           <li>
             Branche ton assistant IA sur le musée pour qu’il te prépare une visite guidée : tout est expliqué dans
             le <Link to="/guide-ia" className="underline">guide IA</Link>.

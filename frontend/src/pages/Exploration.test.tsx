@@ -214,7 +214,7 @@ describe('<Exploration />', () => {
       name: 'Jeu du musée',
     });
     expect(within(jeu).getByText('Le Bonneteau')).toBeTruthy();
-    expect(within(jeu).getByRole('button', { name: 'Entrer (gratuit)' })).toBeTruthy();
+    expect(within(jeu).getByRole('button', { name: 'Jouer (gratuit)' })).toBeTruthy();
   });
 
   it('garde la liste des continents rabattue au départ, puis la ressort et la rabat', () => {
@@ -290,7 +290,7 @@ describe('<Exploration />', () => {
     afficher({ musee: 'louvre' });
     expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(louvre));
     fireEvent.click(screen.getByRole('button', { name: /^Europe/ }));
-    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/louvre');
+    expect(screen.getByRole('link', { name: /Visiter le musée en 3D/ }).getAttribute('href')).toBe('/musee/louvre');
   });
 
   it('au retour du Met, tourne la planète vers lui et propose d’y entrer', () => {
@@ -298,7 +298,7 @@ describe('<Exploration />', () => {
     afficher({ musee: 'metropolitan' });
     expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(met));
     fireEvent.click(screen.getByRole('button', { name: /^Amérique du Nord/ }));
-    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/metropolitan');
+    expect(screen.getByRole('link', { name: /Visiter le musée en 3D/ }).getAttribute('href')).toBe('/musee/metropolitan');
   });
 
   it('au retour en nuages, garde l’écran couvert jusqu’à la planète, puis recule depuis le musée', () => {

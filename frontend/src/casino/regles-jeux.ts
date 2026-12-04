@@ -25,7 +25,7 @@ export const REGLES_JEUX: Readonly<Record<SlugMusee, ReglesJeu>> = {
       "Choisis ta mise puis lance le décollage.",
       "Le multiplicateur grimpe pendant le vol.",
       "Clique sur « Encaisser » pour gagner ta mise multipliée. Si la fusée explose avant, la mise est perdue.",
-      "Un bot de référence encaisse toujours à ×1.5 : tous les 10 vols, un bilan compare tes gains aux siens.",
+      "Un bot de référence encaisse toujours à ×1,5 : tous les 10 vols, un bilan compare tes gains aux siens.",
     ],
     astuce:
       "Quel que soit ton objectif, tu perds en moyenne 1 % de ta mise : inutile de chercher à te refaire.",
@@ -33,7 +33,7 @@ export const REGLES_JEUX: Readonly<Record<SlugMusee, ReglesJeu>> = {
   bluff: {
     but: "Remporte le pot, avec la meilleure carte ou en faisant se coucher ton adversaire.",
     etapes: [
-      "Vous misez chacun une unité et recevez une carte : valet, dame ou roi.",
+      "Toi et ton adversaire misez une unité chacun, puis recevez une carte : valet, dame ou roi.",
       "À tour de rôle, passe ou mise. Face à une mise, suis ou couche-toi.",
       "Si personne ne se couche, la carte la plus forte gagne.",
     ],
@@ -52,7 +52,7 @@ export const REGLES_JEUX: Readonly<Record<SlugMusee, ReglesJeu>> = {
   "des-menteurs": {
     but: "Fais perdre tous ses dés à ton adversaire.",
     etapes: [
-      "Vous lancez chacun vos dés en secret (5 au départ).",
+      "Toi et ton adversaire lancez vos dés en secret (5 chacun au départ).",
       "Annonce au moins combien de dés, sur toute la table, montrent une valeur.",
       "Surenchéris avec plus de dés, ou autant de dés d’une valeur plus haute.",
       "Crie « Menteur ! » si tu n’y crois pas : celui qui a tort perd un dé.",

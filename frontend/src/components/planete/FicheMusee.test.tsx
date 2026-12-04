@@ -40,12 +40,12 @@ describe('<FicheMusee />', () => {
         <FicheMusee musee={louvre} onFermer={vi.fn()} lienEntree="/musee/louvre" />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/louvre');
+    expect(screen.getByRole('link', { name: /Visiter le musée en 3D/ }).getAttribute('href')).toBe('/musee/louvre');
   });
 
   it('ne propose pas d’entrer sinon', () => {
     render(<FicheMusee musee={louvre} onFermer={vi.fn()} />);
-    expect(screen.queryByRole('link', { name: /Entrer dans le musée/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Visiter le musée en 3D/ })).toBeNull();
   });
 
   it('laisse la page animer l’entrée quand elle le demande', () => {
@@ -55,7 +55,7 @@ describe('<FicheMusee />', () => {
         <FicheMusee musee={louvre} onFermer={vi.fn()} lienEntree="/musee/louvre" onEntrer={onEntrer} />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Visiter le musée en 3D/ }));
     expect(onEntrer).toHaveBeenCalled();
   });
 
