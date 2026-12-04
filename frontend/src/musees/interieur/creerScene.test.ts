@@ -305,6 +305,23 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     scene.dispose();
   });
 
+  it('revient exactement à la vue d’avant après l’inspection d’une œuvre du Met en vitrine', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor });
+    images(30); // la caméra se pose
+    const camera = rendu.camera as THREE.PerspectiveCamera;
+    const avant = camera.position.clone();
+    const regardAvant = camera.quaternion.clone();
+    scene.inspecter('supraconducteur-temperature-ambiante');
+    images(12);
+    expect(camera.position.distanceTo(avant)).toBeGreaterThan(1); // la caméra est partie vers l'œuvre
+    scene.quitterInspection();
+    images(12);
+    expect(camera.position.distanceTo(avant)).toBeLessThan(1e-6);
+    expect(camera.quaternion.angleTo(regardAvant)).toBeLessThan(1e-6);
+    scene.dispose();
+  });
+
   it('se met en pause quand l’onglet est caché', () => {
     const { scene } = creer();
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });
