@@ -58,6 +58,10 @@ export default function GuideIa() {
           <p className="m-0">Adresse du serveur :</p>
           <Code>{URL_MCP}</Code>
           <p className="m-0 text-sm">
+            Cette adresse sert aux clients MCP. Pour visiter le musée dans ton navigateur,{' '}
+            <Link to="/">ouvre l’accueil du site</Link>.
+          </p>
+          <p className="m-0 text-sm">
             Claude et ChatGPT se connectent depuis leurs propres serveurs : donne-leur cette adresse en ligne, jamais{' '}
             <code>localhost</code>.
           </p>
@@ -88,7 +92,10 @@ export default function GuideIa() {
             Dans une conversation, active le connecteur avec le bouton <strong>+</strong>.
           </li>
         </Etapes>
-        <Remarque>La lecture fonctionne ; la publication de visites demande un client qui envoie le jeton.</Remarque>
+        <Remarque>
+          Avec cette configuration sans jeton, la lecture fonctionne ; pour publier une visite, il faut un client qui
+          envoie l’en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>.
+        </Remarque>
       </Section>
 
       <Section titre="ChatGPT">
@@ -102,7 +109,10 @@ export default function GuideIa() {
           </li>
           <li>Active-le dans une conversation.</li>
         </Etapes>
-        <Remarque>La lecture fonctionne ; la publication de visites demande un client qui envoie le jeton.</Remarque>
+        <Remarque>
+          Avec cette configuration sans jeton, la lecture fonctionne ; pour publier une visite, il faut un client qui
+          envoie l’en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>.
+        </Remarque>
       </Section>
 
       <Section titre="VS Code (lecture et écriture)">
@@ -122,7 +132,9 @@ export default function GuideIa() {
       <Section titre="Le jeton">
         <p className="m-0">
           Sans jeton, tous les outils de lecture marchent. Seule la publication de visites le demande : en local il
-          vaut <code>dev</code>, en ligne demande-le à l’équipe et ne le partage jamais publiquement.
+          vaut <code>dev</code>. En ligne, la personne chargée du déploiement configure <code>MCP_TOKEN</code> et peut
+          te donner un accès si tu dois publier. Ce jeton n’est pas le mot de passe du VPS ; ne le partage jamais
+          publiquement.
         </p>
       </Section>
 
@@ -136,8 +148,14 @@ export default function GuideIa() {
 
       <Section titre="En cas de problème">
         <ul className="m-0 flex flex-col gap-1 pl-5">
-          <li>Une erreur 405 en ouvrant l’adresse dans le navigateur est normale : le serveur est bien en ligne.</li>
-          <li>« Écriture refusée » : le jeton est absent ou faux.</li>
+          <li>
+            Ouvrir l’adresse MCP dans le navigateur affiche normalement « utilisez POST » (405). Cela confirme que la
+            route répond. Pour tester les outils, connecte un client MCP et lance <code>lister_musees</code>.
+          </li>
+          <li>
+            « Écriture refusée » : le client n’envoie pas un jeton valide, ou aucun jeton n’est configuré côté serveur.
+            Demande à la personne chargée du déploiement de vérifier ce point.
+          </li>
           <li>Claude ou ChatGPT ne se connectent pas : vérifie que tu as donné l’adresse en ligne.</li>
         </ul>
       </Section>
