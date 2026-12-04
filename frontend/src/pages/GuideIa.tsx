@@ -7,9 +7,11 @@ import { legalInfo } from '../legal-info';
 export const URL_MCP = `${legalInfo.siteUrl}/api/mcp`;
 
 const OUTILS: ReadonlyArray<{ nom: string; role: string; jeton: boolean }> = [
+  { nom: 'lister_musees', role: 'Liste les musées de la planète', jeton: false },
+  { nom: 'voir_musee', role: 'Montre un musée et ses salles', jeton: false },
   { nom: 'lister_salles', role: 'Liste les salles du musée et leur thème', jeton: false },
   { nom: 'voir_salle', role: 'Montre une salle et ses œuvres', jeton: false },
-  { nom: 'chercher_oeuvre', role: 'Cherche des œuvres par mot, salle ou année', jeton: false },
+  { nom: 'chercher_oeuvre', role: 'Cherche des œuvres par mot, musée, salle ou année', jeton: false },
   { nom: 'voir_oeuvre', role: 'Donne la fiche complète d’une œuvre', jeton: false },
   { nom: 'proposer_visite', role: 'Compose une visite guidée selon des thèmes et une durée', jeton: false },
   { nom: 'enregistrer_visite', role: 'Publie une visite sur le site et renvoie son lien', jeton: true },

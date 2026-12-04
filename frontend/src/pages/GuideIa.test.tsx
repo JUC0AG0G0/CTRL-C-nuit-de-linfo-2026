@@ -6,7 +6,7 @@ import GuideIa, { URL_MCP } from './GuideIa';
 describe('page Guide IA', () => {
   afterEach(cleanup);
 
-  it('donne l’adresse en ligne du serveur MCP et les six outils', () => {
+  it('donne l’adresse en ligne du serveur MCP et les huit outils', () => {
     render(
       <MemoryRouter>
         <GuideIa />
@@ -16,7 +16,7 @@ describe('page Guide IA', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Brancher une IA sur le musée' })).toBeTruthy();
     expect(URL_MCP).toBe('https://ctrlc-ndi-2026.julescorneille.fr/api/mcp');
     expect(screen.getAllByText(URL_MCP, { exact: false }).length).toBeGreaterThanOrEqual(3);
-    for (const outil of ['lister_salles', 'voir_salle', 'chercher_oeuvre', 'voir_oeuvre', 'proposer_visite', 'enregistrer_visite']) {
+    for (const outil of ['lister_musees', 'voir_musee', 'lister_salles', 'voir_salle', 'chercher_oeuvre', 'voir_oeuvre', 'proposer_visite', 'enregistrer_visite']) {
       expect(screen.getByText(outil)).toBeTruthy();
     }
     expect(screen.getAllByText('jeton requis')).toHaveLength(1);

@@ -34,7 +34,7 @@ export class ExpositionsService {
   async parSlug(slug: string): Promise<ExpositionDetailDto> {
     const exposition = await this.expositions.findOne({
       where: { slug },
-      relations: { oeuvres: { salle: true } },
+      relations: { oeuvres: { salle: { musee: true } } },
       order: { oeuvres: { annee: 'ASC', titre: 'ASC' } },
     });
     if (!exposition) {

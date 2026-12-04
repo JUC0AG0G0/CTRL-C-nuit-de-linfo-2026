@@ -2,15 +2,20 @@ import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataSource, EntityManager } from 'typeorm';
 import { Exposition } from '../expositions/exposition.entity';
+import { Musee } from '../musees/musee.entity';
 import { Oeuvre } from '../oeuvres/oeuvre.entity';
 import { EtapeParcours } from '../parcours/etape-parcours.entity';
 import { Parcours } from '../parcours/parcours.entity';
 import { Salle } from '../salles/salle.entity';
 import expositionsData from './data/expositions.json';
+import museesData from './data/musees.json';
 import oeuvresData from './data/oeuvres.json';
 import parcoursData from './data/parcours.json';
 import sallesData from './data/salles.json';
 import { SeedService } from './seed.service';
+import { SeedSalle } from './seed.types';
+
+const SALLES: SeedSalle[] = sallesData;
 
 type Ligne = { id: string; slug: string };
 
@@ -47,6 +52,7 @@ function fauxDataSource(manager: unknown) {
 
 const toutEnBase = () =>
   new Map<unknown, Ligne[]>([
+    [Musee, lignes(museesData.map((m) => m.slug))],
     [Salle, lignes(sallesData.map((s) => s.slug))],
     [Oeuvre, lignes(oeuvresData.map((o) => o.slug))],
     [Exposition, lignes(expositionsData.map((e) => e.slug))],
@@ -67,7 +73,7 @@ describe('SeedService', () => {
     vi.restoreAllMocks();
   });
 
-  it('charge salles, œuvres, expositions et parcours dans une transaction', async () => {
+  it('charge musées, salles, œuvres, expositions et parcours dans une transaction', async () => {
     const { manager, queryBuilder } = fauxManager(toutEnBase());
     const dataSource = fauxDataSource(manager);
 
@@ -77,9 +83,9 @@ describe('SeedService', () => {
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
 
     const entitesUpsert = manager.upsert.mock.calls.map(([entite]) => entite);
-    expect(entitesUpsert).toEqual([Salle, Oeuvre, Exposition, Parcours]);
+    expect(entitesUpsert).toEqual([Musee, Salle, Oeuvre, Exposition, Parcours]);
 
-    const [, salles, options] = manager.upsert.mock.calls[0];
+    const [, salles, options] = manager.upsert.mock.calls[1];
     expect(salles).toHaveLength(sallesData.length);
     expect(options).toEqual({ conflictPaths: ['slug'], skipUpdateIfNoValuesChanged: true });
 
@@ -95,10 +101,23 @@ describe('SeedService', () => {
       fauxDataSource(manager) as unknown as DataSource,
     ).onApplicationBootstrap();
 
-    const [, oeuvres] = manager.upsert.mock.calls[1] as [unknown, { slug: string; salleId: string | null }[]];
+    const [, oeuvres] = manager.upsert.mock.calls[2] as [unknown, { slug: string; salleId: string | null }[]];
     for (const oeuvre of oeuvres) {
       const source = oeuvresData.find((o) => o.slug === oeuvre.slug);
       expect(oeuvre.salleId).toBe(source?.salle ? `id-${source.salle}` : null);
+    }
+  });
+
+  it("rattache chaque salle à l'id de son musée", async () => {
+    const { manager } = fauxManager(toutEnBase());
+    await new SeedService(
+      fauxDataSource(manager) as unknown as DataSource,
+    ).onApplicationBootstrap();
+
+    const [, salles] = manager.upsert.mock.calls[1] as [unknown, { slug: string; museeId: string | null }[]];
+    for (const salle of salles) {
+      const source = SALLES.find((s) => s.slug === salle.slug);
+      expect(salle.museeId).toBe(source?.musee ? `id-${source.musee}` : null);
     }
   });
 

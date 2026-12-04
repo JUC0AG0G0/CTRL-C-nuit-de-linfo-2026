@@ -4,6 +4,12 @@ export class SalleRefDto {
   nom: string;
 }
 
+/** Référence courte vers un musée. */
+export class MuseeRefDto {
+  slug: string;
+  nom: string;
+}
+
 export class OeuvreResumeDto {
   slug: string;
   titre: string;
@@ -17,6 +23,8 @@ export class OeuvreResumeDto {
   imageAlt: string | null;
   /** Salle où l'œuvre est exposée (peut manquer). */
   salle: SalleRefDto | null;
+  /** Musée de la salle (peut manquer). */
+  musee: MuseeRefDto | null;
 }
 
 export class OeuvreDetailDto extends OeuvreResumeDto {

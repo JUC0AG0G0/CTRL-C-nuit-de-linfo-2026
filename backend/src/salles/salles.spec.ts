@@ -18,9 +18,9 @@ const soigner = {
   imageAlt: null,
 } as unknown as Salle;
 
-function service(findOneBy = vi.fn(), find = vi.fn()) {
+function service(findOne = vi.fn(), find = vi.fn()) {
   const qb = fauxQueryBuilder({ many: [{ ...soigner, nbOeuvres: 3 }] });
-  const salles = { createQueryBuilder: vi.fn(() => qb), findOneBy } as unknown as Repository<Salle>;
+  const salles = { createQueryBuilder: vi.fn(() => qb), findOne } as unknown as Repository<Salle>;
   const oeuvres = { find } as unknown as Repository<Oeuvre>;
   return new SallesService(salles, oeuvres);
 }
@@ -33,16 +33,29 @@ describe('SallesService', () => {
   });
 
   it('renvoie une salle et ses œuvres, ou 404', async () => {
-    const findOneBy = vi.fn().mockResolvedValueOnce(soigner).mockResolvedValueOnce(null);
+    const findOne = vi.fn().mockResolvedValueOnce(soigner).mockResolvedValueOnce(null);
     const find = vi.fn().mockResolvedValue([{ slug: 'vaccin', titre: 'Vaccin', salle: undefined }]);
-    const s = service(findOneBy, find);
+    const s = service(findOne, find);
 
     const detail = await s.parSlug('soigner');
     expect(detail.nbOeuvres).toBe(1);
     expect(detail.oeuvres[0].salle).toEqual({ slug: 'soigner', nom: 'Soigner' });
+    expect(detail.musee).toBeNull();
+    expect(findOne).toHaveBeenCalledWith({ where: { slug: 'soigner' }, relations: { musee: true } });
     expect(find).toHaveBeenCalledWith(expect.objectContaining({ where: { salleId: 'id-soigner' } }));
 
     await expect(s.parSlug('inconnue')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('indique le musée de la salle et de ses œuvres', async () => {
+    const louvre = { slug: 'louvre', nom: 'Le Louvre' };
+    const findOne = vi.fn().mockResolvedValue({ ...soigner, musee: louvre });
+    const find = vi.fn().mockResolvedValue([{ slug: 'vaccin', titre: 'Vaccin' }]);
+
+    const detail = await service(findOne, find).parSlug('soigner');
+
+    expect(detail.musee).toEqual(louvre);
+    expect(detail.oeuvres[0].musee).toEqual(louvre);
   });
 });
 

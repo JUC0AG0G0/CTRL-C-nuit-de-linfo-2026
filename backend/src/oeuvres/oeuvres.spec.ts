@@ -46,12 +46,13 @@ describe('OeuvresService', () => {
 
   it('applique tous les filtres et échappe les jokers LIKE', async () => {
     const { service: s, qb } = service();
-    await s.chercher(query({ q: '  100%_sûr ', salle: 'soigner', de: 2010, a: 2030 }));
+    await s.chercher(query({ q: '  100%_sûr ', salle: 'soigner', musee: 'louvre', de: 2010, a: 2030 }));
 
     expect(qb.andWhere).toHaveBeenCalledWith(expect.stringContaining('unaccent'), {
       q: '%100\\%\\_sûr%',
     });
     expect(qb.andWhere).toHaveBeenCalledWith('s.slug = :salle', { salle: 'soigner' });
+    expect(qb.andWhere).toHaveBeenCalledWith('m.slug = :musee', { musee: 'louvre' });
     expect(qb.andWhere).toHaveBeenCalledWith('o.annee >= :de', { de: 2010 });
     expect(qb.andWhere).toHaveBeenCalledWith('o.annee <= :a', { a: 2030 });
   });
@@ -71,6 +72,11 @@ describe('OeuvresService', () => {
       description: 'Description',
       origine: 'Monde',
       salle: null,
+      musee: null,
+    });
+    expect(findOne).toHaveBeenCalledWith({
+      where: { slug: 'vaccin-arn' },
+      relations: { salle: { musee: true } },
     });
     await expect(s.parSlug('inconnue')).rejects.toBeInstanceOf(NotFoundException);
   });

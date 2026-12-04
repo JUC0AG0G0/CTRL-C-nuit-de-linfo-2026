@@ -132,9 +132,11 @@ Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant 
 
 | Outil | Rôle |
 | --- | --- |
+| `lister_musees` | Musées de la planète, leur ville et leur nombre de salles |
+| `voir_musee` | Un musée et ses salles |
 | `lister_salles` | Salles du musée, leur thème et leur nombre d'œuvres |
 | `voir_salle` | Une salle et ses œuvres |
-| `chercher_oeuvre` | Recherche par texte (accents ignorés), salle et période |
+| `chercher_oeuvre` | Recherche par texte (accents ignorés), musée, salle et période |
 | `voir_oeuvre` | Fiche complète d'une œuvre |
 | `proposer_visite` | Visite guidée sur mesure selon des thèmes et une durée (non enregistrée) |
 
