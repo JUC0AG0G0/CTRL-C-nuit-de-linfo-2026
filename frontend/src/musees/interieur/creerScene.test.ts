@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MUSEE_LOUVRE } from '../louvre/musee';
+import { MUSEE_METROPOLITAN } from '../metropolitan/musee';
 import { PLAN_LOUVRE } from '../louvre/plan';
 import { MUR_BAS, segmentsMurs } from './modeles/decor';
 
@@ -287,6 +288,20 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     expect(annonces.mock.calls.some(([t]) => String(t).includes('agent de sécurité fait sa ronde'))).toBe(true);
     images(200);
     expect(annonces).toHaveBeenCalledWith('L’agent de sécurité te fait un petit signe.');
+    scene.dispose();
+  });
+
+  it('monte à l’étage du Met par le grand escalier, et y affiche le décor de la salle', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor });
+    expect(rappels.onZone).toHaveBeenCalledWith('le Great Hall');
+    expect(objet('caissons').visible).toBe(true); // toit d'une salle voisine
+    expect(objet('puits-europe').visible).toBe(false); // l'étage est loin : masqué
+    scene.allerVersOeuvre('bibliotheque-numerique-oeuvres-humanite');
+    images(150);
+    expect(rappels.onArrivee).toHaveBeenCalledWith('bibliotheque-numerique-oeuvres-humanite');
+    expect(heros().position.y).toBeGreaterThan(3);
+    expect(objet('urnes').visible).toBe(false); // le Great Hall n'est plus voisin
     scene.dispose();
   });
 

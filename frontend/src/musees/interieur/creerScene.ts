@@ -160,7 +160,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const halos = creerHalos(plan, mats);
   scene.add(halos);
   const zoneParId = new Map(plan.zones.map((z) => [z.id, z]));
-  /** Toits : masqués dans la salle du héros et sous la caméra, pour ne pas gêner la vue. */
+  /** Toits : affichés au-dessus des salles visibles, sauf celle du héros et sous la caméra (ils gêneraient la vue). */
   const toits: { zone: Zone; objet: THREE.Object3D }[] = [];
   /** Décor rattaché à une salle : affiché seulement quand la salle est visible. */
   const decorsDeSalle: { zone: string; objet: THREE.Object3D }[] = [];
@@ -176,7 +176,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       const { x0, x1, z0, z1 } = zone.rect;
       const { x, z } = camera.position;
       const sousCamera = x > x0 - 6 && x < x1 + 6 && z > z0 - 6 && z < z1 + 6;
-      objet.visible = zone !== zoneCourante && !sousCamera;
+      objet.visible = visibles.has(zone.id) && zone !== zoneCourante && !sousCamera;
     }
   };
 
