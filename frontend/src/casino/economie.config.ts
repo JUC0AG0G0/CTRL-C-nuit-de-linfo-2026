@@ -76,3 +76,9 @@ export const DES_FACES = 6;
 export const DES_SEUIL_MENTEUR = 0.35;
 /** Probabilité que l'IA surenchérisse sur une valeur absente de ses dés (bluff). */
 export const DES_TAUX_BLUFF = 0.2;
+/** Prix de l'indice : la probabilité que l'annonce en cours de l'IA soit vraie, vu les dés du joueur. */
+export const DES_PRIX_INDICE = 1;
+/** Le coach prévient le joueur qui crie « Menteur ! » face à une annonce vraie avec au moins cette probabilité. */
+export const DES_SEUIL_COACH_ACCUSATION = 0.6;
+/** Le coach prévient le joueur qui fait une annonce vraie avec moins que cette probabilité. */
+export const DES_SEUIL_COACH_ANNONCE = 0.3;
