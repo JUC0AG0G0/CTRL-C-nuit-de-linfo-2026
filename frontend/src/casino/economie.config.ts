@@ -67,3 +67,7 @@ export const BLUFF_SEUIL_SUIVI = 0.8;
 export const BLUFF_BLUFF_MAX = 0.8;
 /** Le coach du Bluff parle toutes les N manches de la visite. */
 export const BLUFF_COACH_FREQUENCE = 5;
+
+// Boutique (spec §6.3)
+/** Délai entre deux cartes retournées à l'ouverture d'un booster. */
+export const BOOSTER_DELAI_RETOURNEMENT_MS = 400;
