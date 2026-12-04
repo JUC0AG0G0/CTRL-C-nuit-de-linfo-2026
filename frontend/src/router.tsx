@@ -6,6 +6,7 @@ import GuideIa from './pages/GuideIa';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import MentionsLegales from './pages/MentionsLegales';
 import Musee from './pages/casino/Musee';
+import Boutique from './pages/casino/Boutique';
 import Secours from './pages/casino/Secours';
 
 // Une ligne par page : ajoute ta route ici.
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { path: 'confidentialite', element: <Confidentialite /> },
       { path: 'musees/:slug', element: <Musee /> },
       { path: 'secours', element: <Secours /> },
+      { path: 'boutique', element: <Boutique /> },
       // Ancienne adresse de la planète, devenue la page d'accueil.
       { path: 'exploration', element: <VersAccueil /> },
       // Intérieurs des musées, chargés à la demande eux aussi.
@@ -46,6 +48,10 @@ export const router = createBrowserRouter([
         lazy: () => import('./pages/MuseeMASP').then((m) => ({ Component: m.default })),
       },
       // Visite guidée publiée (par l'équipe ou par une IA via le serveur MCP).
+      {
+        path: 'parcours',
+        lazy: () => import('./pages/ListeParcours').then((m) => ({ Component: m.default })),
+      },
       {
         path: 'parcours/:slug',
         lazy: () => import('./pages/Parcours').then((m) => ({ Component: m.default })),
