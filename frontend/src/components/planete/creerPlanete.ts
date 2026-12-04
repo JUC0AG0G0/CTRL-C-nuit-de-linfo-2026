@@ -3,7 +3,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type ContinentId, continentEn } from './continents';
 import { creerAtmosphere } from './atmosphere';
 import { creerCreaturesMarines } from './creaturesMarines';
-import { SURPRISES, surpriseEnMer, type Surprise, type SurpriseMarine } from './surprises';
+import { SURPRISES, estMarine, surpriseEnMer, type Surprise, type SurpriseMarine } from './surprises';
 import { creerLune } from './lune';
 import { creerEspace } from './espace';
 import { type MaquettesMusees, creerMaquettesMusees } from './maquetteMusee';
@@ -429,7 +429,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
       }
     },
     revelerSurprise(id) {
-      const marine = id === 'astronaute' ? null : id;
+      const marine = id && estMarine(id) ? id : null;
       creatures.afficher(marine, !animations);
       lune.afficherAstronaute(id === 'astronaute');
       if (marine) {

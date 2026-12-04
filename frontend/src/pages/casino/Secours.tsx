@@ -36,7 +36,7 @@ export default function Secours() {
     <div className="min-h-screen bg-[#161a4d] px-4 py-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/exploration" className="jouet-bouton px-4 py-2 no-underline">
+          <Link to="/" className="jouet-bouton px-4 py-2 no-underline">
             ← Planète
           </Link>
           <BarreCasino />

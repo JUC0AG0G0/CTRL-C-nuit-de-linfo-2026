@@ -16,7 +16,7 @@ export default function APropos() {
       <Section titre="Ce que tu peux faire ici">
         <ul className="m-0 flex flex-col gap-2 pl-5">
           <li>
-            Fais tourner la planète sur la page <Link to="/" className="underline">Exploration</Link> et
+            Fais tourner la <Link to="/" className="underline">planète</Link> et
             ouvre le musée de chaque continent.
           </li>
           <li>Parcours ses salles thématiques : santé, espace, climat, sport, musique…</li>

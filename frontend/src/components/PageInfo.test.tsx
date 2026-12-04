@@ -20,6 +20,6 @@ describe('<PageInfo />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Ma page' })).toBeTruthy();
     expect(screen.getByText('Une introduction')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Un bloc' }).closest('section')?.textContent).toContain('Du texte');
-    expect(screen.getByRole('link', { name: '← Retourner sur le site' }).getAttribute('href')).toBe('/');
+    expect(screen.getAllByRole('link', { name: 'Retour à la planète' })[0].getAttribute('href')).toBe('/');
   });
 });

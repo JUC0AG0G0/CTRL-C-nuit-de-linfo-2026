@@ -61,19 +61,19 @@ describe('routes du site', { timeout: 20_000 }, () => {
   it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
     afficher('/');
     expect(await screen.findByRole('heading', { level: 1, name: /musée des réussites/i }, ATTENTE)).toBeTruthy();
-    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /tour du monde/i }, ATTENTE)).toBeTruthy();
     // jsdom n'a pas WebGL : la page affiche le message de repli.
     expect(await screen.findByRole('alert', {}, ATTENTE)).toBeTruthy();
   });
 
   it('ne rejoue pas l’intro : à la visite suivante, « / » montre directement la planète', async () => {
     afficher('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /tour du monde/i }, ATTENTE)).toBeTruthy();
     cleanup();
 
     afficher('/');
     expect(screen.queryByRole('heading', { level: 1, name: /musée des réussites/i })).toBeNull();
-    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /tour du monde/i }, ATTENTE)).toBeTruthy();
   });
 
   it.each(['/exploration', '/page-qui-nexiste-pas', '/musee/inconnu'])('%s renvoie vers l’accueil', async (chemin) => {
