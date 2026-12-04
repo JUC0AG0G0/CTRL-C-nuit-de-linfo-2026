@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { positionCarte } from './implantation';
+import { SURPRISES } from './surprises';
+import { versVecteur } from './relief';
 import { MUSEES } from './musees';
 import { orientationVers } from './orientation';
 
@@ -108,6 +111,41 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     scene.dispose();
   });
 
+  it('anime les objets en orbite et arrête la boucle en pause ou hors écran', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    const espace = rendu.scene as unknown as THREE.Scene;
+    const satellite = espace.getObjectByName('satellite')!;
+    const fusee = espace.getObjectByName('fusee')!;
+    expect(espace.getObjectByName('soleil')).toBeTruthy();
+    const avant = satellite.position.clone();
+    const departFusee = fusee.position.clone();
+    images(3);
+    expect(satellite.position.equals(avant)).toBe(false);
+    expect(fusee.position.equals(departFusee)).toBe(false);
+    scene.animationsActives(false);
+    expect(rendu.boucle).toBeNull();
+    scene.animationsActives(true);
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(rendu.boucle).toBeNull();
+    cache.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(rendu.boucle).toBeTypeOf('function');
+    scene.dispose();
+  });
+
+  it('signale la perte de WebGL et coupe la boucle', () => {
+    mouvementReduit(false);
+    const onContextePerdu = vi.fn();
+    const scene = creerScenePlanete(conteneur, { onContextePerdu });
+    conteneur.querySelector('canvas')?.dispatchEvent(new Event('webglcontextlost'));
+    expect(onContextePerdu).toHaveBeenCalledOnce();
+    expect(rendu.boucle).toBeNull();
+    scene.dispose();
+  });
+
   it('va vers un continent puis s’y arrête', () => {
     mouvementReduit(false);
     const scene = creerScenePlanete(conteneur);
@@ -197,6 +235,113 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     scene.dispose();
   });
 
+  it('déclenche les surprises depuis l’eau, sans réaction sur les terres ni au glisser', () => {
+    mouvementReduit(true);
+    const onSurprise = vi.fn();
+    const scene = creerScenePlanete(conteneur, { onSurprise });
+    const canvas = conteneur.querySelector('canvas')!;
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 0, top: 0, width: 800, height: 600,
+    } as DOMRect);
+    scene.redimensionner(800, 600);
+
+    function viser(lon: number, lat: number) {
+      scene.allerVers(lon, lat);
+      planete().updateMatrixWorld(true);
+      const point = planete().localToWorld(versVecteur(lon, lat)).project(rendu.camera!);
+      return { x: (point.x + 1) * 400, y: (1 - point.y) * 300 };
+    }
+    const decor = rendu.scene as unknown as THREE.Scene;
+    for (const id of ['kraken', 'baleine'] as const) {
+      const creature = decor.getObjectByName(id)!;
+      expect(creature.visible).toBe(false);
+      const [lon, lat] = SURPRISES[id].position;
+      const { x, y } = viser(lon, lat);
+      pointeur(canvas, 'pointerdown', x, y);
+      pointeur(canvas, 'pointerup', x, y);
+      expect(onSurprise).toHaveBeenLastCalledWith(id);
+      scene.revelerSurprise(id);
+      expect(creature.visible).toBe(true);
+      scene.revelerSurprise(null);
+      expect(creature.visible).toBe(false);
+    }
+    const terre = viser(20, 10);
+    pointeur(canvas, 'pointerdown', terre.x, terre.y);
+    pointeur(canvas, 'pointerup', terre.x, terre.y);
+    const mer = viser(...SURPRISES.kraken.position);
+    pointeur(canvas, 'pointerdown', mer.x, mer.y);
+    pointeur(canvas, 'pointermove', mer.x + 20, mer.y);
+    pointeur(canvas, 'pointerup', mer.x + 20, mer.y);
+    expect(onSurprise).toHaveBeenCalledTimes(2);
+    scene.dispose();
+  });
+
+  it('fait émerger le kraken en plusieurs images', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    const decor = rendu.scene as unknown as THREE.Scene;
+    const kraken = decor.getObjectByName('kraken')!;
+    scene.revelerSurprise('kraken');
+    const depart = kraken.position.length();
+    expect(depart).toBeLessThan(0.9);
+    images(4);
+    expect(kraken.position.length()).toBeGreaterThan(depart);
+    expect(kraken.position.length()).toBeLessThan(0.98);
+    images(8);
+    expect(kraken.position.length()).toBeGreaterThan(0.98);
+    scene.dispose();
+  });
+
+  it('montre l’astronaute sur la Lune à l’ouverture du message', () => {
+    mouvementReduit(true);
+    const scene = creerScenePlanete(conteneur);
+    scene.redimensionner(390, 844);
+    const decor = rendu.scene as unknown as THREE.Scene;
+    const lune = decor.getObjectByName('lune')!;
+    const astronaute = decor.getObjectByName('astronaute-lunaire')!;
+    expect(astronaute.parent).toBe(lune);
+    expect(astronaute.visible).toBe(false);
+    const positionEcran = lune.position.clone().project(rendu.camera!);
+    expect(positionEcran.x).toBeCloseTo(0.76);
+    expect(positionEcran.y).toBeCloseTo(0.30);
+    scene.revelerSurprise('astronaute');
+    expect(astronaute.visible).toBe(true);
+    scene.revelerSurprise(null);
+    expect(astronaute.visible).toBe(false);
+    scene.revelerSurprise('kraken');
+    expect(decor.getObjectByName('kraken')?.position.length()).toBeCloseTo(1);
+    scene.dispose();
+  });
+
+  it('plonge vers un musée en zoomant, même si les animations sont en pause', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.animationsActives(false);
+    scene.animationsActives(true);
+    scene.plongerVers(2.3, 48.9);
+    expect(rendu.boucle).not.toBeNull();
+    images(5);
+    const zoomMilieu = rendu.camera!.zoom;
+    expect(zoomMilieu).toBeGreaterThan(1);
+    images(20);
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    images(2); // plongeon terminé : le zoom ne bouge plus
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    scene.dispose();
+  });
+
+  it('plonge d’un coup quand les animations sont réduites', () => {
+    mouvementReduit(true);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.plongerVers(2.3, 48.9);
+    images(1);
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    scene.dispose();
+  });
+
   describe('musées', () => {
     function preparer(reduit: boolean) {
       mouvementReduit(reduit);
@@ -211,7 +356,7 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
       } as DOMRect);
       scene.redimensionner(800, 600);
       const louvre = MUSEES.find((m) => m.id === 'louvre')!;
-      scene.allerVers(louvre.lon, louvre.lat);
+      scene.allerVers(...positionCarte(louvre));
       images(reduit ? 1 : 120);
       return { scene, canvas, onMusee };
     }
@@ -222,7 +367,28 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
         const objet = maquette(m.id);
         expect(objet.parent?.parent).toBe(planete());
         expect(objet.position.length()).toBeGreaterThan(1);
+        expect((objet.children[0] as THREE.Mesh).geometry.getAttribute('color').count).toBeGreaterThan(0);
       }
+      scene.dispose();
+    });
+
+    it('fait évoluer le ciel, la couronne solaire et l’atmosphère uniquement pendant la lecture', () => {
+      const { scene } = preparer(false);
+      const decor = rendu.scene as unknown as THREE.Scene;
+      const etoiles = decor.getObjectByName('etoiles')!;
+      const couronne = decor.getObjectByName('couronne-solaire') as THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+      const atmosphere = decor.getObjectByName('atmosphere') as THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+      const angleInitial = etoiles.rotation.y;
+      const tempsInitial = couronne.material.uniforms.temps.value;
+      const intensiteInitiale = atmosphere.material.uniforms.intensite.value;
+      images(3);
+      expect(etoiles.rotation.y).toBeGreaterThan(angleInitial);
+      expect(couronne.material.uniforms.temps.value).toBeGreaterThan(tempsInitial);
+      expect(atmosphere.material.uniforms.intensite.value).not.toBe(intensiteInitiale);
+      scene.animationsActives(false);
+      const angleEnPause = etoiles.rotation.y;
+      images(3);
+      expect(etoiles.rotation.y).toBe(angleEnPause);
       scene.dispose();
     });
 
@@ -255,14 +421,19 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
       scene.dispose();
     });
 
-    it('grossit le musée survolé et affiche une main', () => {
+    it('éclaire le musée survolé sans déplacer son socle et affiche une main', () => {
       const { scene, canvas } = preparer(true);
-      const echelle = maquette('louvre').scale.x;
+      const objet = maquette('louvre');
+      const echelle = objet.scale.x;
+      const halo = objet.children.find((o) => (o as THREE.Mesh).geometry instanceof THREE.CircleGeometry) as THREE.Mesh<
+        THREE.CircleGeometry, THREE.MeshBasicMaterial>;
+      const luminosite = halo.material.opacity;
       const { x, y } = surEcran('louvre');
       pointeur(canvas, 'pointermove', x, y);
       images(1);
       expect(canvas.style.cursor).toBe('pointer');
-      expect(maquette('louvre').scale.x).toBeGreaterThan(echelle);
+      expect(objet.scale.x).toBe(echelle);
+      expect(halo.material.opacity).toBeGreaterThan(luminosite);
 
       pointeur(canvas, 'pointermove', 5, 5);
       images(1);

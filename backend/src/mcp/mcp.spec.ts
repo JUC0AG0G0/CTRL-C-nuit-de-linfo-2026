@@ -7,6 +7,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MuseesService } from '../musees/musees.service';
 import { OeuvresService } from '../oeuvres/oeuvres.service';
 import { RechercheOeuvresQueryDto } from '../oeuvres/recherche-oeuvres.query.dto';
 import { ParcoursService } from '../parcours/parcours.service';
@@ -21,6 +22,7 @@ const JETON = randomBytes(16).toString('hex');
 
 function fauxServices() {
   return {
+    musees: { lister: vi.fn(), parSlug: vi.fn() },
     salles: { lister: vi.fn(), parSlug: vi.fn() },
     oeuvres: { chercher: vi.fn(), parSlug: vi.fn() },
     parcours: { suggerer: vi.fn(), preparer: vi.fn(), creer: vi.fn() },
@@ -29,6 +31,7 @@ function fauxServices() {
 
 function creerOutils(services: ReturnType<typeof fauxServices>, config: Record<string, string> = {}) {
   return new OutilsMusee(
+    services.musees as unknown as MuseesService,
     services.salles as unknown as SallesService,
     services.oeuvres as unknown as OeuvresService,
     services.parcours as unknown as ParcoursService,
@@ -49,6 +52,22 @@ async function connecter(
   return client;
 }
 
+const SALLE_SOIGNER = { slug: 'soigner', nom: 'Soigner', theme: 'santé', musee: null };
+
+function page(items: unknown[]) {
+  return { items, total: items.length, page: 1, parPage: OEUVRES_PAR_PAGE };
+}
+
+/** Petit catalogue : l'IA désigne les œuvres par leur titre, le serveur retrouve leur slug. */
+const CATALOGUE = [
+  { slug: 'trou-noir', titre: 'Le premier trou noir photographié' },
+  { slug: 'arnm', titre: 'Les vaccins à ARN messager' },
+];
+
+function chercherDansCatalogue({ q }: { q?: string }) {
+  return Promise.resolve(page(CATALOGUE.filter((o) => o.titre.toLowerCase().includes((q ?? '').toLowerCase()))));
+}
+
 function texte(resultat: unknown): string {
   return ((resultat as CallToolResult).content[0] as { text: string }).text;
 }
@@ -67,11 +86,13 @@ describe('serveur MCP du musée', () => {
     expect(client.getInstructions()).toBe(INSTRUCTIONS);
   });
 
-  it('expose 5 outils en lecture seule qui préviennent contre l’injection de prompt', async () => {
+  it('expose 7 outils en lecture seule qui préviennent contre l’injection de prompt', async () => {
     const { tools } = await client.listTools();
     const lectures = tools.filter((outil) => outil.annotations?.readOnlyHint);
 
     expect(lectures.map((outil) => outil.name)).toEqual([
+      'lister_musees',
+      'voir_musee',
       'lister_salles',
       'voir_salle',
       'chercher_oeuvre',
@@ -88,7 +109,7 @@ describe('serveur MCP du musée', () => {
     const { tools } = await client.listTools();
     const ecriture = tools.find((outil) => outil.name === 'enregistrer_visite');
 
-    expect(tools).toHaveLength(6);
+    expect(tools).toHaveLength(8);
     expect(ecriture?.annotations).toEqual({
       readOnlyHint: false,
       destructiveHint: false,
@@ -99,32 +120,49 @@ describe('serveur MCP du musée', () => {
   });
 
   it('lister_salles renvoie les salles du service en JSON', async () => {
-    services.salles.lister.mockResolvedValue([{ slug: 'soigner', nbOeuvres: 3 }]);
+    services.salles.lister.mockResolvedValue([{ slug: 'soigner', nom: 'Soigner', ordre: 1, nbOeuvres: 3 }]);
 
     const resultat = await client.callTool({ name: 'lister_salles', arguments: {} });
 
     expect(resultat.isError).toBeFalsy();
-    expect(JSON.parse(texte(resultat))).toEqual([{ slug: 'soigner', nbOeuvres: 3 }]);
+    expect(JSON.parse(texte(resultat))).toEqual([{ nom: 'Soigner', nombre_d_oeuvres: 3 }]);
   });
 
-  it('voir_salle et voir_oeuvre transmettent le slug', async () => {
-    services.salles.parSlug.mockResolvedValue({ slug: 'soigner' });
-    services.oeuvres.parSlug.mockResolvedValue({ slug: 'fusion-nif' });
+  it('lister_musees et voir_musee interrogent le service des musées, par nom', async () => {
+    services.musees.lister.mockResolvedValue([{ slug: 'louvre', nom: 'Le Louvre', ville: 'Paris', nbSalles: 6 }]);
+    services.musees.parSlug.mockResolvedValue({ slug: 'louvre', nom: 'Le Louvre', salles: [] });
 
-    await client.callTool({ name: 'voir_salle', arguments: { slug: 'soigner' } });
-    await client.callTool({ name: 'voir_oeuvre', arguments: { slug: 'fusion-nif' } });
+    const liste = await client.callTool({ name: 'lister_musees', arguments: {} });
+    const detail = await client.callTool({ name: 'voir_musee', arguments: { nom: 'le louvre' } });
+
+    expect(JSON.parse(texte(liste))).toEqual([{ nom: 'Le Louvre', ville: 'Paris', nombre_de_salles: 6 }]);
+    expect(JSON.parse(texte(detail))).toEqual({ nom: 'Le Louvre', salles: [] });
+    expect(services.musees.parSlug).toHaveBeenCalledWith('louvre');
+  });
+
+  it('voir_salle et voir_oeuvre retrouvent l’élément à partir de son nom', async () => {
+    services.salles.lister.mockResolvedValue([SALLE_SOIGNER]);
+    services.salles.parSlug.mockResolvedValue({ slug: 'soigner', nom: 'Soigner' });
+    services.oeuvres.chercher.mockResolvedValue(page([{ slug: 'fusion-nif', titre: 'Fusion au NIF' }]));
+    services.oeuvres.parSlug.mockResolvedValue({ slug: 'fusion-nif', titre: 'Fusion au NIF' });
+
+    const salle = await client.callTool({ name: 'voir_salle', arguments: { nom: 'soigner' } });
+    const oeuvre = await client.callTool({ name: 'voir_oeuvre', arguments: { titre: 'Fusion au NIF' } });
 
     expect(services.salles.parSlug).toHaveBeenCalledWith('soigner');
     expect(services.oeuvres.parSlug).toHaveBeenCalledWith('fusion-nif');
+    expect(JSON.parse(texte(salle))).toEqual({ nom: 'Soigner' });
+    expect(JSON.parse(texte(oeuvre))).toEqual({ titre: 'Fusion au NIF' });
   });
 
   it('renvoie le message d’une erreur attendue pour que l’IA corrige sa demande', async () => {
-    services.salles.parSlug.mockRejectedValue(new NotFoundException('Salle « x » introuvable'));
+    services.salles.lister.mockResolvedValue([SALLE_SOIGNER]);
 
-    const resultat = await client.callTool({ name: 'voir_salle', arguments: { slug: 'x' } });
+    const resultat = await client.callTool({ name: 'voir_salle', arguments: { nom: 'cuisine' } });
 
     expect(resultat.isError).toBe(true);
-    expect(texte(resultat)).toBe('Salle « x » introuvable');
+    expect(texte(resultat)).toBe('Aucune salle ne correspond à « cuisine ». Salles disponibles : Soigner');
+    expect(services.salles.parSlug).not.toHaveBeenCalled();
   });
 
   it('masque le détail d’une erreur inattendue et la logue', async () => {
@@ -140,11 +178,16 @@ describe('serveur MCP du musée', () => {
   });
 
   it('chercher_oeuvre traduit ses arguments en recherche paginée', async () => {
-    services.oeuvres.chercher.mockResolvedValue({ items: [], total: 0, page: 1, parPage: OEUVRES_PAR_PAGE });
+    services.oeuvres.chercher.mockResolvedValue(page([]));
+    services.musees.lister.mockResolvedValue([{ slug: 'louvre', nom: 'Le Louvre', ville: 'Paris' }]);
+    services.salles.lister.mockResolvedValue([
+      { slug: 'louvre-energie', nom: 'Énergie', theme: 'énergie', musee: { slug: 'louvre', nom: 'Le Louvre' } },
+      { slug: 'masp-energie', nom: 'Énergie', theme: 'énergie', musee: { slug: 'masp', nom: 'MASP' } },
+    ]);
 
     await client.callTool({
       name: 'chercher_oeuvre',
-      arguments: { texte: 'énergie', salle: 'energie-et-climat', annee_min: 2010, annee_max: 2030, page: 2 },
+      arguments: { texte: 'énergie', musee: 'Paris', salle: 'energie', annee_min: 2010, annee_max: 2030, page: 2 },
     });
     await client.callTool({ name: 'chercher_oeuvre', arguments: {} });
 
@@ -152,7 +195,8 @@ describe('serveur MCP du musée', () => {
     expect(avecFiltres).toBeInstanceOf(RechercheOeuvresQueryDto);
     expect(avecFiltres).toMatchObject({
       q: 'énergie',
-      salle: 'energie-et-climat',
+      musee: 'louvre',
+      salle: 'louvre-energie',
       de: 2010,
       a: 2030,
       page: 2,
@@ -186,7 +230,7 @@ describe('enregistrer_visite', () => {
   const visite = {
     titre: '  Espace et santé  ',
     description: 'Pour un enfant\u0007 curieux',
-    etapes: [{ oeuvre: 'trou-noir', commentaire: 'Regarde !' }, { oeuvre: 'arnm' }],
+    etapes: [{ oeuvre: 'premier trou noir', commentaire: 'Regarde !' }, { oeuvre: 'Les vaccins à ARN messager' }],
   };
   const detail = {
     slug: 'espace-et-sante-3f9a2c',
@@ -209,6 +253,7 @@ describe('enregistrer_visite', () => {
 
   beforeEach(() => {
     services = fauxServices();
+    services.oeuvres.chercher.mockImplementation(chercherDansCatalogue);
     services.parcours.preparer.mockResolvedValue({ ...detail, etapes: [] });
     services.parcours.creer.mockResolvedValue(detail);
   });
@@ -224,7 +269,7 @@ describe('enregistrer_visite', () => {
     expect(JSON.parse(texte(resultat))).toMatchObject({
       enregistre: false,
       consigne: expect.stringContaining('confirmer: true'),
-      recapitulatif: { titre: 'Espace et santé', dureeMinutes: 8, etapes: [] },
+      recapitulatif: { titre: 'Espace et santé', duree_minutes: 8, etapes: [] },
     });
   });
 
@@ -240,8 +285,8 @@ describe('enregistrer_visite', () => {
     expect(services.parcours.creer).toHaveBeenCalledWith(attendu, 'mcp');
     expect(JSON.parse(texte(resultat))).toEqual({
       message: 'Visite enregistrée et publiée sur le site.',
-      url: 'https://musee.test/parcours/espace-et-sante-3f9a2c',
-      parcours: detail,
+      lien: 'https://musee.test/parcours/espace-et-sante-3f9a2c',
+      titre: 'Espace et santé',
     });
   });
 
@@ -298,6 +343,19 @@ describe('enregistrer_visite', () => {
     expect(texte(resultat)).toBe('Œuvres introuvables : licorne');
   });
 
+  it('demande de corriger un titre d’œuvre introuvable', async () => {
+    const client = await connecter(services);
+
+    const resultat = await client.callTool({
+      name: 'enregistrer_visite',
+      arguments: { ...visite, etapes: [{ oeuvre: 'licorne' }] },
+    });
+
+    expect(resultat.isError).toBe(true);
+    expect(texte(resultat)).toContain('Aucune œuvre ne correspond à « licorne »');
+    expect(services.parcours.preparer).not.toHaveBeenCalled();
+  });
+
   it('refuse un titre trop court ou plus de 12 étapes', async () => {
     const client = await connecter(services);
     const etapes = Array.from({ length: 13 }, () => ({ oeuvre: 'arnm' }));
@@ -312,6 +370,7 @@ describe('enregistrer_visite', () => {
 
   it('utilise le site local par défaut', async () => {
     const outils = new OutilsMusee(
+      services.musees as unknown as MuseesService,
       services.salles as unknown as SallesService,
       services.oeuvres as unknown as OeuvresService,
       services.parcours as unknown as ParcoursService,
@@ -321,7 +380,7 @@ describe('enregistrer_visite', () => {
 
     const resultat = await client.callTool({ name: 'enregistrer_visite', arguments: { ...visite, confirmer: true } });
 
-    expect(JSON.parse(texte(resultat)).url).toBe('http://localhost:5173/parcours/espace-et-sante-3f9a2c');
+    expect(JSON.parse(texte(resultat)).lien).toBe('http://localhost:5173/parcours/espace-et-sante-3f9a2c');
   });
 });
 
@@ -347,21 +406,22 @@ describe('McpController (HTTP)', () => {
   });
 
   it('répond à un vrai client MCP en HTTP', async () => {
-    services.salles.lister.mockResolvedValue([{ slug: 'soigner' }]);
+    services.salles.lister.mockResolvedValue([{ slug: 'soigner', nom: 'Soigner' }]);
     const client = new Client({ name: 'test-http', version: '1.0.0' });
     await client.connect(new StreamableHTTPClientTransport(new URL(url)));
 
     const { tools } = await client.listTools();
     const resultat = await client.callTool({ name: 'lister_salles', arguments: {} });
 
-    expect(tools).toHaveLength(6);
-    expect(JSON.parse(texte(resultat))).toEqual([{ slug: 'soigner' }]);
+    expect(tools).toHaveLength(8);
+    expect(JSON.parse(texte(resultat))).toEqual([{ nom: 'Soigner' }]);
     await client.close();
   });
 
   it('transmet l’en-tête Authorization aux outils d’écriture', async () => {
-    services.parcours.creer.mockResolvedValue({ slug: 'ma-visite-abc123' });
-    const arguments_ = { titre: 'Ma visite', etapes: [{ oeuvre: 'arnm' }], confirmer: true };
+    services.oeuvres.chercher.mockImplementation(chercherDansCatalogue);
+    services.parcours.creer.mockResolvedValue({ slug: 'ma-visite-abc123', titre: 'Ma visite' });
+    const arguments_ = { titre: 'Ma visite', etapes: [{ oeuvre: 'vaccins à ARN' }], confirmer: true };
     const appeler = async (entetes: Record<string, string>) => {
       const client = new Client({ name: 'test-http', version: '1.0.0' });
       await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: entetes } }));
@@ -374,7 +434,7 @@ describe('McpController (HTTP)', () => {
     const refuse = await appeler({});
 
     expect(autorise.isError).toBeFalsy();
-    expect(JSON.parse(texte(autorise)).url).toBe('https://musee.test/parcours/ma-visite-abc123');
+    expect(JSON.parse(texte(autorise)).lien).toBe('https://musee.test/parcours/ma-visite-abc123');
     expect(refuse.isError).toBe(true);
     expect(services.parcours.creer).toHaveBeenCalledTimes(1);
   });

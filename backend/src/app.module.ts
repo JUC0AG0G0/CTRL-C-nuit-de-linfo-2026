@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ExpositionsModule } from './expositions/expositions.module';
 import { HealthController } from './health.controller';
 import { McpModule } from './mcp/mcp.module';
+import { MuseesModule } from './musees/musees.module';
 import { OeuvresModule } from './oeuvres/oeuvres.module';
 import { ParcoursModule } from './parcours/parcours.module';
 import { SallesModule } from './salles/salles.module';
@@ -33,6 +34,7 @@ export function typeOrmOptions(config: ConfigService) {
       inject: [ConfigService],
       useFactory: typeOrmOptions,
     }),
+    MuseesModule,
     SallesModule,
     OeuvresModule,
     ExpositionsModule,

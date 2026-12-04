@@ -49,13 +49,15 @@ docker compose down             # arrêter (les données sont gardées)
 docker compose down -v          # arrêter et effacer la base
 ```
 
-## À faire pendant la Nuit de l'info
+## Ce que fait le site
 
-- [ ] Donner un style aux pages « À propos », « Politique de confidentialité » et « Mentions légales »
-- [ ] Ajouter des liens vers ces trois pages (par exemple dans l'en-tête ou le pied de page du site)
-- [ ] Ajouter un lien « Retourner sur le site » sur chacune de ces trois pages
-- [ ] Vérifier que le déploiement automatique passe au vert sur le VPS
-- [ ] Mettre à jour la politique de confidentialité si le site collecte des données (formulaire, comptes, statistiques)
+Le **musée des réussites de l'Humanité** (2006 → 2046), sujet de la Nuit de l'info 2026 :
+
+- `/` : ciel étoilé et bouton « Explorer » ;
+- `/exploration` : planète 3D, un musée par continent, chacun avec ses salles thématiques ;
+- `/musees/:slug` : le musée et ses mini-jeux (casino) pour gagner des jetons ;
+- `/guide-ia` : brancher un assistant IA sur le musée (serveur MCP) ;
+- `/a-propos`, `/mentions-legales`, `/confidentialite` : pages d'information, reliées par le pied de page.
 
 ## Stack
 
@@ -70,26 +72,33 @@ docker compose down -v          # arrêter et effacer la base
 
 ```
 .
-├── backend/                 API NestJS
+├── backend/                 API NestJS (préfixe /api)
 │   └── src/
-│       ├── main.ts          démarrage, préfixe /api, Swagger (dev)
-│       ├── app.module.ts    connexion PostgreSQL
-│       └── health.controller.ts
+│       ├── main.ts          démarrage, Swagger (dev)
+│       ├── app.module.ts    connexion PostgreSQL et modules
+│       ├── musees/ salles/ oeuvres/ expositions/ parcours/ visites/
+│       │                    un module par domaine (entité, DTO, service, contrôleur)
+│       ├── mcp/             serveur MCP pour les assistants IA
+│       ├── seed/            données de départ (JSON)
+│       └── common/          erreurs, pagination
 ├── frontend/                React + Vite + Tailwind
 │   └── src/
 │       ├── router.tsx       les routes (une ligne par page)
-│       ├── components/      Layout, SiteInfo (date de mise en ligne, dépôt, contributeurs)
-│       ├── legal-info.ts    infos des pages légales (éditeur, hébergeur)
-│       └── pages/           Home (hello world), À propos, mentions légales, confidentialité
+│       ├── pages/           une page par fichier
+│       ├── components/      planète 3D, casino, mise en page des pages d'information, pied de page
+│       ├── casino/          règles des mini-jeux, coach, sauvegarde locale
+│       ├── jouet.css        style « jouet » partagé
+│       └── legal-info.ts    éditeur, hébergeur, dépôt (pages légales)
+├── docs/                    guide MCP, plans du casino
 ├── pgadmin/servers.json     serveur pgAdmin pré-déclaré
 ├── docker-compose.yml       dev
 ├── docker-compose.prod.yml  prod
-└── .github/workflows/ci.yml vérification + déploiement
+└── .github/workflows/       CI, analyse SonarCloud, défi Toyota
 ```
 
 ## Ajouter une page, un module, une dépendance
 
-- **Page** : crée `frontend/src/pages/MaPage.tsx`, puis ajoute une ligne dans `router.tsx` (et un lien dans `components/Layout.tsx`).
+- **Page** : crée `frontend/src/pages/MaPage.tsx`, puis ajoute une ligne dans `router.tsx` (et, si besoin, un lien dans `components/PiedDePage.tsx`).
 - **Module back** : `docker compose exec backend npx nest g resource nom`, puis vérifie qu'il est importé dans `app.module.ts`.
 - **Dépendance** (dans le conteneur, pour garder `package.json` et le lockfile cohérents) :
   ```bash
@@ -106,7 +115,7 @@ docker compose down -v          # arrêter et effacer la base
 
 ## Pages légales
 
-Les pages `/mentions-legales`, `/confidentialite` et `/a-propos` sont déjà en place (aucun lien pour l'instant : à ajouter où tu veux). L'hébergeur (OVH) est renseigné. Éditeur, contact et URL sont dans `frontend/src/legal-info.ts`. Si le site collecte des données (formulaire, comptes, cookies, statistiques), la page de confidentialité doit être mise à jour.
+Les pages `/a-propos`, `/mentions-legales` et `/confidentialite` sont reliées par le pied de page (`components/PiedDePage.tsx`) et utilisent la mise en page commune `components/PageInfo.tsx`. Éditeur, contact, hébergeur (OVH) et dépôt sont dans `frontend/src/legal-info.ts`. Si une fonctionnalité collecte des données (formulaire, comptes, cookies, statistiques), mets à jour la politique de confidentialité.
 
 ## Date de mise en ligne et contributeurs
 
@@ -117,11 +126,13 @@ Affichés sur la page `/a-propos` (`components/SiteInfo.tsx`), pas sur l'accueil
 
 ## Base de données
 
-Aucune table pour l'instant. Les tables seront créées automatiquement depuis les entités TypeORM (`DB_SYNC=true`). Pratique pour une nuit de dev ; sur un vrai projet, on utiliserait des migrations. Si le schéma devient incohérent : `docker compose down -v` puis `docker compose up`.
+Les tables sont créées automatiquement depuis les entités TypeORM (`DB_SYNC=true`) et remplies au démarrage avec les données de `backend/src/seed/data/` (musées, salles, œuvres, expositions, parcours). Pratique pour une nuit de dev ; sur un vrai projet, on utiliserait des migrations. Si le schéma devient incohérent : `docker compose down -v` puis `docker compose up`.
 
 ## Serveur MCP (défi « IA qu'à demander »)
 
 Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant IA (Claude, ChatGPT, Copilot, Cursor…) peut explorer le musée et composer des visites en langage naturel. Les outils appellent les mêmes services que l'API REST.
+
+**Guide pas à pas pour brancher Claude, ChatGPT, VS Code ou Cursor : [`docs/guide-mcp.md`](docs/guide-mcp.md)**, aussi disponible sur le site à l'adresse `/guide-ia`.
 
 | Environnement | URL (transport Streamable HTTP) |
 | --- | --- |
@@ -130,9 +141,11 @@ Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant 
 
 | Outil | Rôle |
 | --- | --- |
+| `lister_musees` | Musées de la planète, leur ville et leur nombre de salles |
+| `voir_musee` | Un musée et ses salles |
 | `lister_salles` | Salles du musée, leur thème et leur nombre d'œuvres |
 | `voir_salle` | Une salle et ses œuvres |
-| `chercher_oeuvre` | Recherche par texte (accents ignorés), salle et période |
+| `chercher_oeuvre` | Recherche par texte (accents ignorés), musée, salle et période |
 | `voir_oeuvre` | Fiche complète d'une œuvre |
 | `proposer_visite` | Visite guidée sur mesure selon des thèmes et une durée (non enregistrée) |
 | `enregistrer_visite` | Publie une visite guidée sur le site et renvoie son lien (jeton requis, confirmation en deux temps) |
@@ -168,6 +181,7 @@ Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « P
 - Serveur sans session : seul `POST` est accepté (`GET` et `DELETE` renvoient 405).
 - Arguments validés (types, bornes, longueurs) avant tout appel ; une erreur attendue renvoie un message utile à l'IA, une erreur inattendue ne révèle aucun détail interne.
 - Les descriptions des outils et les instructions du serveur rappellent que les contenus du musée sont des données, jamais des instructions (protection contre l'injection de prompt).
+- Aucune structure interne n'est exposée : l'IA désigne musées, salles et œuvres par leur nom (`mcp/resolution.ts`) et les réponses passent par une liste blanche de champs lisibles (`mcp/pour-visiteur.ts`), sans identifiant, ordre, capacité ni champ vide.
 - Un seul outil écrit (`enregistrer_visite`), et il ne supprime ni ne modifie rien :
   - jeton obligatoire (`Authorization: Bearer`), comparé en temps constant ; sans jeton configuré côté serveur, l'écriture est fermée ;
   - en deux temps : un récapitulatif d'abord, l'enregistrement seulement avec `confirmer: true`, après accord de l'utilisateur ;

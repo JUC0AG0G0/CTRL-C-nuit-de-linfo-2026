@@ -24,7 +24,8 @@ export class OeuvresService {
   ): Promise<Page<OeuvreResumeDto>> {
     const qb = this.oeuvres
       .createQueryBuilder('o')
-      .leftJoinAndSelect('o.salle', 's');
+      .leftJoinAndSelect('o.salle', 's')
+      .leftJoinAndSelect('s.musee', 'm');
 
     if (query.q?.trim()) {
       qb.andWhere(
@@ -35,6 +36,7 @@ export class OeuvresService {
       );
     }
     if (query.salle) qb.andWhere('s.slug = :salle', { salle: query.salle });
+    if (query.musee) qb.andWhere('m.slug = :musee', { musee: query.musee });
     if (query.de !== undefined) qb.andWhere('o.annee >= :de', { de: query.de });
     if (query.a !== undefined) qb.andWhere('o.annee <= :a', { a: query.a });
 
@@ -56,7 +58,7 @@ export class OeuvresService {
   async parSlug(slug: string): Promise<OeuvreDetailDto> {
     const oeuvre = await this.oeuvres.findOne({
       where: { slug },
-      relations: { salle: true },
+      relations: { salle: { musee: true } },
     });
     if (!oeuvre) throw new NotFoundException(`Œuvre « ${slug} » introuvable`);
     return versOeuvreDetail(oeuvre);

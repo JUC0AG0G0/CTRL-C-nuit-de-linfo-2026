@@ -8,6 +8,21 @@
  * - Un slug inconnu est ignoré avec un avertissement dans les logs.
  */
 
+/** Musée de la planète (onglets « Musées » et « Feuille 4 » du tableur de contenu). */
+export interface SeedMusee {
+  /** Même identifiant que le musée de la planète côté front. */
+  slug: string;
+  nom: string;
+  ville?: string;
+  pays?: string;
+  /** Identifiant du continent sur la planète (ex. `europe`). */
+  continent?: string;
+  description?: string;
+  ordre?: number;
+  /** Nombre d'œuvres que le musée peut exposer. */
+  capacite?: number;
+}
+
 export interface SeedSalle {
   slug: string;
   nom: string;
@@ -17,6 +32,8 @@ export interface SeedSalle {
   ordre?: number;
   imageUrl?: string | null;
   imageAlt?: string | null;
+  /** Slug du musée qui abrite la salle. */
+  musee?: string | null;
 }
 
 export interface SeedOeuvre {

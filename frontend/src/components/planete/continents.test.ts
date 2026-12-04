@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CONTINENTS, centreContinent, continentEn } from './continents';
 
 describe('continents', () => {
-  it('compte exactement les cinq continents convenus', () => {
-    expect(CONTINENTS.map((c) => c.nom).sort()).toEqual(
-      ['Afrique', 'Amérique du Nord', 'Amérique du Sud', 'Asie', 'Europe'].sort(),
+  it('compte exactement les sept continents', () => {
+    expect(CONTINENTS.map((c) => c.nom).sort((a, b) => a.localeCompare(b))).toEqual(
+      ['Afrique', 'Amérique du Nord', 'Amérique du Sud', 'Asie', 'Europe', 'Océanie', 'Antarctique'].sort((a, b) => a.localeCompare(b)),
     );
   });
 
@@ -18,6 +18,13 @@ describe('continents', () => {
     ['Mexico', -99.1, 19.4, 'amerique-nord'],
     ['Brasilia', -47.9, -15.8, 'amerique-sud'],
     ['Buenos Aires', -60, -34, 'amerique-sud'],
+    ['Australie', 134, -25, 'oceanie'],
+    ['Nouvelle-Zélande', 171, -43, 'oceanie'],
+    ['Nouvelle-Guinée', 143, -7, 'oceanie'],
+    ['Antarctique', 0, -80, 'antarctique'],
+    ['Pôle Sud', 0, -90, 'antarctique'],
+    ['Antiméridien est', 180, -80, 'antarctique'],
+    ['Antiméridien ouest', -180, -80, 'antarctique'],
   ])('%s est sur le bon continent', (_ville, lon, lat, attendu) => {
     expect(continentEn(lon, lat)?.id).toBe(attendu);
   });
@@ -26,8 +33,8 @@ describe('continents', () => {
     ['Atlantique', -30, 0],
     ['Pacifique', -150, 0],
     ['Océan Indien', 80, -20],
-    ['Australie (hors périmètre)', 134, -25],
-    ['Antarctique (hors périmètre)', 0, -80],
+    ['Mer de Ross', 180, -72],
+    ['Mer de Tasman', 160, -35],
   ])('%s reste de l’océan', (_nom, lon, lat) => {
     expect(continentEn(lon, lat)).toBeNull();
   });

@@ -130,5 +130,455 @@
     "domaine": "intelligence artificielle",
     "origine": "DeepMind",
     "salle": "le-numerique-pour-tous"
+  },
+  {
+    "slug": "premiere-colonie-lunaire",
+    "titre": "Installation de la première colonie lunaire",
+    "annee": 2038,
+    "resume": "Les premiers habitants s’installent durablement sur la Lune.",
+    "description": "Une équipe internationale établit une première colonie habitée sur la Lune, avec des installations permettant d’y vivre et d’y travailler sur la durée.",
+    "domaine": "physique",
+    "salle": "louvre-physique"
+  },
+  {
+    "slug": "premiere-femme-sur-la-lune",
+    "titre": "Retour de l’humain sur la Lune et premier pas d’une femme",
+    "annee": 2029,
+    "resume": "Une femme marche pour la première fois sur la Lune, lors du retour des équipages humains.",
+    "description": "Une mission habitée ramène des astronautes sur la Lune. Parmi eux, une femme devient la première à marcher sur sa surface.",
+    "domaine": "physique",
+    "salle": "louvre-physique"
+  },
+  {
+    "slug": "nouvelle-forme-energie",
+    "titre": "Découverte d’une nouvelle forme d’énergie",
+    "annee": 2043,
+    "resume": "Une nouvelle source d’énergie ouvre une voie inédite pour produire de l’électricité.",
+    "description": "Des scientifiques découvrent et démontrent une forme d’énergie jusqu’alors inconnue. Des recherches établissent comment la mesurer et l’utiliser.",
+    "domaine": "physique",
+    "salle": "louvre-physique"
+  },
+  {
+    "slug": "jeux-olympiques-multicontinentaux",
+    "titre": "Premiers Jeux olympiques organisés sur plusieurs continents",
+    "annee": 2030,
+    "resume": "Des villes de plusieurs continents accueillent simultanément les épreuves olympiques.",
+    "description": "Pour la première fois, les Jeux olympiques se déroulent en même temps dans plusieurs pays et sur plusieurs continents, grâce à une organisation commune.",
+    "domaine": "sport",
+    "salle": "louvre-sport"
+  },
+  {
+    "slug": "competition-sportive-lunaire",
+    "titre": "Première compétition sportive officielle sur la Lune",
+    "annee": 2046,
+    "resume": "Des athlètes disputent une compétition officielle sur la Lune.",
+    "description": "Une fédération organise la première compétition sportive officielle sur la Lune, avec des épreuves adaptées à la gravité lunaire.",
+    "domaine": "sport",
+    "salle": "louvre-sport"
+  },
+  {
+    "slug": "plus-grand-concert-histoire",
+    "titre": "Plus grand concert de l’histoire humaine",
+    "annee": 2040,
+    "resume": "Un concert rassemble le plus vaste public jamais réuni autour d’un même événement musical.",
+    "description": "Un événement musical, retransmis à l’échelle mondiale, établit un record d’audience. Le record est défini selon un critère vérifiable, comme le nombre de spectateurs simultanés.",
+    "domaine": "musique",
+    "salle": "louvre-musique"
+  },
+  {
+    "slug": "roman-le-plus-vendu",
+    "titre": "Roman le plus vendu de l’histoire",
+    "annee": 2035,
+    "resume": "Un roman dépasse tous les records historiques de ventes.",
+    "description": "Un roman atteint le plus grand nombre de ventes jamais enregistré. Le chiffre et la méthode de comptage sont documentés à l’échelle internationale.",
+    "domaine": "littérature et BD",
+    "salle": "louvre-litterature-bd"
+  },
+  {
+    "slug": "nouveau-genre-litteraire",
+    "titre": "Nouveau genre littéraire mondialement populaire",
+    "annee": 2036,
+    "resume": "Un nouveau genre littéraire se diffuse auprès de lecteurs du monde entier.",
+    "description": "Des auteurs créent une forme littéraire nouvelle, reprise par de nombreux écrivains et adoptée par un large public dans plusieurs pays.",
+    "domaine": "littérature et BD",
+    "salle": "louvre-litterature-bd"
+  },
+  {
+    "slug": "iter-etape-fusion",
+    "titre": "ITER franchit une étape décisive dans la maîtrise de la fusion",
+    "annee": 2028,
+    "resume": "ITER réalise une avancée majeure dans les expériences de fusion nucléaire.",
+    "description": "Le projet ITER atteint une étape expérimentale importante qui améliore la compréhension et le contrôle de la fusion. L’étape exacte reste à préciser pour rendre la réussite vérifiable.",
+    "domaine": "technologie",
+    "salle": "louvre-technologie"
+  },
+  {
+    "slug": "memorial-civilisations-humaines",
+    "titre": "Plus grand mémorial dédié aux civilisations humaines",
+    "annee": 2032,
+    "resume": "Un mémorial célèbre la diversité des civilisations humaines à grande échelle.",
+    "description": "Un mémorial permanent rend hommage aux civilisations humaines et à leurs héritages. Son statut de « plus grand » devra être défini par un critère mesurable.",
+    "domaine": "art",
+    "salle": "louvre-art"
+  },
+  {
+    "slug": "preuve-experimentale-matiere-noire",
+    "titre": "Démonstration expérimentale de l’existence de la matière noire",
+    "annee": 2037,
+    "resume": "Une expérience fournit une preuve directe de l’existence de la matière noire.",
+    "description": "Une équipe scientifique détecte et mesure un signal attribué à la matière noire. D’autres expériences indépendantes confirment le résultat.",
+    "domaine": "physique",
+    "salle": "musee-egyptien-physique"
+  },
+  {
+    "slug": "nouvelle-particule-fondamentale",
+    "titre": "Découverte d’une nouvelle particule fondamentale",
+    "annee": 2033,
+    "resume": "Une nouvelle particule élargit la compréhension des constituants de la matière.",
+    "description": "Des expériences identifient une particule qui ne semble pas composée d’éléments plus petits et dont les propriétés sont confirmées indépendamment.",
+    "domaine": "physique",
+    "salle": "musee-egyptien-physique"
+  },
+  {
+    "slug": "unification-relativite-quantique",
+    "titre": "Unification de la relativité générale et de la mécanique quantique",
+    "annee": 2040,
+    "resume": "Une théorie relie la gravité aux lois de la physique quantique.",
+    "description": "Une théorie mathématique unifie la relativité générale et la mécanique quantique, puis produit des prédictions vérifiées par l’expérience.",
+    "domaine": "physique",
+    "salle": "musee-egyptien-physique"
+  },
+  {
+    "slug": "organisme-vivant-artificiel",
+    "titre": "Création d’un organisme vivant entièrement artificiel",
+    "annee": 2034,
+    "resume": "Des chercheurs créent un organisme vivant à partir de composants artificiels.",
+    "description": "Une équipe assemble un organisme fonctionnel à partir de composants conçus ou fabriqués artificiellement. La définition d’« entièrement artificiel » devra être précisée.",
+    "domaine": "biologie",
+    "salle": "musee-egyptien-biologie"
+  },
+  {
+    "slug": "nouvelle-vie-microscopique",
+    "titre": "Découverte d’une nouvelle forme de vie microscopique",
+    "annee": 2029,
+    "resume": "Une forme de vie microscopique inconnue est découverte et étudiée.",
+    "description": "Des scientifiques découvrent un organisme microscopique présentant des caractéristiques biologiques inédites et confirment qu’il s’agit d’une forme de vie.",
+    "domaine": "biologie",
+    "salle": "musee-egyptien-biologie"
+  },
+  {
+    "slug": "nouvelle-espece-animale",
+    "titre": "Découverte d’une nouvelle espèce animale",
+    "annee": 2030,
+    "resume": "Une nouvelle espèce animale est identifiée et décrite scientifiquement.",
+    "description": "Des chercheurs observent une espèce jusqu’alors inconnue, établissent ses caractéristiques et publient une description validée.",
+    "domaine": "biologie",
+    "salle": "musee-egyptien-biologie"
+  },
+  {
+    "slug": "reconstruction-ecosystemes-disparus",
+    "titre": "Reconstruction d’écosystèmes disparus",
+    "annee": 2040,
+    "resume": "La biologie synthétique contribue à reconstituer des écosystèmes disparus.",
+    "description": "Des scientifiques restaurent certaines fonctions d’un écosystème disparu à l’aide d’organismes ou de techniques de biologie synthétique.",
+    "domaine": "biologie",
+    "salle": "musee-egyptien-biologie"
+  },
+  {
+    "slug": "traitement-cancers-incurables",
+    "titre": "Traitement de formes de cancer auparavant incurables",
+    "annee": 2037,
+    "resume": "Un nouveau traitement permet de guérir certaines formes de cancer jusque-là incurables.",
+    "description": "Des essais cliniques démontrent qu’un traitement permet une guérison durable de cancers auparavant considérés comme incurables. Les types de cancer et les résultats devront être précisés.",
+    "domaine": "médecine",
+    "salle": "musee-egyptien-medecine"
+  },
+  {
+    "slug": "vaccin-maladie-incurable",
+    "titre": "Vaccin contre une maladie jusque-là incurable",
+    "annee": 2037,
+    "resume": "Un vaccin protège contre une maladie grave pour laquelle il n’existait pas de solution préventive.",
+    "description": "Un vaccin prévient efficacement une maladie jusque-là sans moyen de prévention vaccinale. Un vaccin prévient généralement une maladie ; il ne la guérit pas.",
+    "domaine": "médecine",
+    "salle": "musee-egyptien-medecine"
+  },
+  {
+    "slug": "civilisation-humaine-ancienne",
+    "titre": "Découverte d’une civilisation humaine plus ancienne que prévu",
+    "annee": 2032,
+    "resume": "Des vestiges repoussent la date connue d’une civilisation humaine.",
+    "description": "Des fouilles révèlent des vestiges qui témoignent d’une société organisée plus ancienne que les découvertes précédentes ne le laissaient penser.",
+    "domaine": "archéologie et histoire",
+    "salle": "musee-egyptien-archeologie-histoire"
+  },
+  {
+    "slug": "fenetre-solaire",
+    "titre": "La fenêtre solaire",
+    "annee": 2028,
+    "resume": "Des fenêtres produisent de l’électricité tout en laissant entrer la lumière.",
+    "description": "Une technologie transforme les fenêtres d’un bâtiment en surfaces de production d’énergie solaire, sans empêcher leur usage normal.",
+    "domaine": "technologie",
+    "salle": "musee-du-palais-technologie"
+  },
+  {
+    "slug": "fabrique-locale-eau-potable",
+    "titre": "Fabrique locale d’eau potable",
+    "annee": 2027,
+    "resume": "Une installation locale transforme une ressource disponible en eau potable.",
+    "description": "Un système compact et reproductible produit de l’eau potable près des lieux où elle est nécessaire. La ressource utilisée et le rendement restent à préciser.",
+    "domaine": "technologie",
+    "salle": "musee-du-palais-technologie"
+  },
+  {
+    "slug": "assistant-robotique-domestique",
+    "titre": "Assistant robotique pour les tâches domestiques",
+    "annee": 2030,
+    "resume": "Un robot personnel réalise une grande partie des tâches du quotidien.",
+    "description": "Un assistant robotique accomplit de façon fiable plusieurs tâches domestiques courantes dans des logements différents, sous la supervision de ses occupants.",
+    "domaine": "technologie",
+    "salle": "musee-du-palais-technologie"
+  },
+  {
+    "slug": "renouvelables-80-electricite-mondiale",
+    "titre": "Les énergies renouvelables dépassent 80 % de l’électricité mondiale",
+    "annee": 2044,
+    "resume": "Plus de 80 % de l’électricité mondiale est produite par des sources renouvelables.",
+    "description": "La part des énergies renouvelables dépasse 80 % de la production mondiale d’électricité sur une année complète, selon des données internationales vérifiées.",
+    "domaine": "physique",
+    "salle": "musee-du-palais-physique"
+  },
+  {
+    "slug": "greffe-organe-imprime-3d",
+    "titre": "Première greffe réussie d’un organe imprimé en 3D",
+    "annee": 2038,
+    "resume": "Un organe produit par impression 3D est transplanté avec succès chez un patient.",
+    "description": "Une équipe médicale réalise la première greffe réussie d’un organe fonctionnel imprimé en 3D et publie le suivi clinique du patient.",
+    "domaine": "médecine",
+    "salle": "musee-du-palais-medecine"
+  },
+  {
+    "slug": "monde-virtuel-millions-joueurs",
+    "titre": "Monde virtuel accueillant des millions de joueurs",
+    "annee": 2032,
+    "resume": "Un monde virtuel persistant réunit des millions de joueurs simultanément.",
+    "description": "Un univers en ligne reste actif en permanence et accueille des millions de joueurs connectés en même temps. Le nombre devra être confirmé par une mesure indépendante.",
+    "domaine": "jeux vidéo",
+    "salle": "musee-du-palais-jeux-video"
+  },
+  {
+    "slug": "jeu-univers-evolutif-autonome",
+    "titre": "Jeu vidéo dont l’univers évolue indépendamment des joueurs",
+    "annee": 2029,
+    "resume": "L’univers du jeu change même lorsque les joueurs n’interviennent pas.",
+    "description": "Un jeu simule un monde persistant où les personnages, les lieux et les événements évoluent selon leurs propres règles, y compris sans intervention directe des joueurs.",
+    "domaine": "jeux vidéo",
+    "salle": "musee-du-palais-jeux-video"
+  },
+  {
+    "slug": "musique-vibrations-emotions",
+    "titre": "Technologie pour ressentir physiquement la musique",
+    "annee": 2035,
+    "resume": "Un dispositif permet de percevoir la musique par des vibrations corporelles.",
+    "description": "Une technologie convertit les sons et certaines caractéristiques musicales en vibrations perceptibles, offrant une nouvelle façon d’apprécier la musique.",
+    "domaine": "musique",
+    "salle": "musee-du-palais-musique"
+  },
+  {
+    "slug": "bd-enrichie-par-les-lecteurs",
+    "titre": "Bande dessinée enrichie en permanence par ses lecteurs",
+    "annee": 2037,
+    "resume": "Les lecteurs contribuent à faire évoluer l’univers d’une bande dessinée.",
+    "description": "Une bande dessinée numérique intègre régulièrement des contributions de ses lecteurs, selon des règles de création et de modération définies.",
+    "domaine": "littérature et BD",
+    "salle": "musee-du-palais-litterature-bd"
+  },
+  {
+    "slug": "gratte-ciel-autonome-energie-alimentation",
+    "titre": "Premier gratte-ciel autonome en énergie et en alimentation",
+    "annee": 2045,
+    "resume": "Un gratte-ciel produit sur place l’énergie et une partie de la nourriture nécessaires à ses occupants.",
+    "description": "Un immeuble de grande hauteur couvre ses besoins énergétiques et alimentaires grâce à des systèmes intégrés sur site. Le niveau d’autonomie devra être défini.",
+    "domaine": "technologie",
+    "salle": "musee-du-palais-technologie"
+  },
+  {
+    "slug": "ia-cree-film-idee",
+    "titre": "Intelligence artificielle créant un film à partir d’une idée",
+    "annee": 2031,
+    "resume": "Une IA transforme une idée simple en film complet.",
+    "description": "Un système d’intelligence artificielle produit un film complet à partir d’une consigne, comprenant scénario, images, son et montage.",
+    "domaine": "technologie",
+    "salle": "metropolitan-technologie"
+  },
+  {
+    "slug": "supraconducteur-temperature-ambiante",
+    "titre": "Supraconducteur à température et pression ambiantes",
+    "annee": 2033,
+    "resume": "Un matériau conduit l’électricité sans résistance dans des conditions ordinaires.",
+    "description": "Des chercheurs découvrent un matériau supraconducteur qui fonctionne à température ambiante et à pression normale, puis reproduisent le résultat indépendamment.",
+    "domaine": "physique",
+    "salle": "metropolitan-physique"
+  },
+  {
+    "slug": "greffe-complete-visage-recuperation",
+    "titre": "Greffe complète du visage avec récupération fonctionnelle",
+    "annee": 2037,
+    "resume": "Un patient retrouve des fonctions importantes après une greffe complète du visage.",
+    "description": "Une greffe complète du visage permet au patient de retrouver durablement des fonctions essentielles. « Récupération exceptionnelle » devra être remplacé par des critères médicaux précis.",
+    "domaine": "médecine",
+    "salle": "metropolitan-medecine"
+  },
+  {
+    "slug": "traducteur-symptomes",
+    "titre": "Traducteur de symptômes",
+    "annee": 2035,
+    "resume": "Un outil aide les patients à décrire leurs symptômes dans une langue comprise par les soignants.",
+    "description": "Un outil traduit les descriptions de symptômes entre langues et les organise pour faciliter le dialogue entre patients et professionnels de santé.",
+    "domaine": "médecine",
+    "salle": "metropolitan-medecine"
+  },
+  {
+    "slug": "quadruple-salto-gymnastique",
+    "titre": "Quadruple salto en compétition officielle de gymnastique",
+    "annee": 2032,
+    "resume": "Une gymnaste ou un gymnaste réussit un quadruple salto en compétition officielle.",
+    "description": "Un athlète réalise un quadruple salto dans une épreuve reconnue par la fédération concernée. La discipline et la figure exacte restent à préciser.",
+    "domaine": "sport",
+    "salle": "metropolitan-sport"
+  },
+  {
+    "slug": "esport-milliard-spectateurs",
+    "titre": "Compétition d’e-sport suivie par plus d’un milliard de personnes",
+    "annee": 2034,
+    "resume": "Une compétition d’e-sport dépasse le milliard de spectateurs selon un mode de comptage défini.",
+    "description": "Une compétition atteint plus d’un milliard de spectateurs uniques ou de vues cumulées. Il faudra choisir le critère et préciser la période de mesure.",
+    "domaine": "jeux vidéo",
+    "salle": "metropolitan-jeux-video"
+  },
+  {
+    "slug": "concert-virtuel-500-millions",
+    "titre": "Concert virtuel suivi simultanément par 500 millions de personnes",
+    "annee": 2041,
+    "resume": "Un concert virtuel rassemble plus de 500 millions de spectateurs en même temps.",
+    "description": "Un concert en ligne dépasse 500 millions de spectateurs simultanés, selon des données d’audience vérifiées et dédupliquées.",
+    "domaine": "musique",
+    "salle": "metropolitan-musique"
+  },
+  {
+    "slug": "morceau-dix-milliards-ecoutes",
+    "titre": "Morceau dépassant les 10 milliards d’écoutes",
+    "annee": 2036,
+    "resume": "Un morceau atteint 10 milliards d’écoutes sur une ou plusieurs plateformes.",
+    "description": "Un titre musical franchit le seuil des 10 milliards d’écoutes. Le total précise les plateformes incluses et la méthode de comptage.",
+    "domaine": "musique",
+    "salle": "metropolitan-musique"
+  },
+  {
+    "slug": "serie-filmee-dans-espace",
+    "titre": "Premier épisode de série entièrement filmé dans l’espace",
+    "annee": 2039,
+    "resume": "Un épisode de fiction est tourné entièrement dans l’espace.",
+    "description": "Une équipe réalise le premier épisode d’une série dont toutes les scènes sont filmées en orbite ou au-delà, plutôt que simulées en studio.",
+    "domaine": "séries et télévision",
+    "salle": "metropolitan-series-television"
+  },
+  {
+    "slug": "bibliotheque-numerique-oeuvres-humanite",
+    "titre": "Bibliothèque numérique des œuvres littéraires conservées",
+    "annee": 2037,
+    "resume": "Une bibliothèque rend accessibles des œuvres littéraires du monde entier.",
+    "description": "Une bibliothèque numérique rassemble et rend consultables les œuvres littéraires conservées dont la numérisation et la diffusion sont autorisées.",
+    "domaine": "littérature et BD",
+    "salle": "metropolitan-litterature-bd"
+  },
+  {
+    "slug": "nouveau-genre-musical-mondial",
+    "titre": "Nouveau genre musical mondialement populaire",
+    "annee": 2032,
+    "resume": "Un nouveau genre musical se diffuse dans de nombreux pays.",
+    "description": "Des artistes créent une forme musicale nouvelle qui inspire une scène internationale et rencontre un large public.",
+    "domaine": "musique",
+    "salle": "masp-musique"
+  },
+  {
+    "slug": "concert-holographique-interactif",
+    "titre": "Concert holographique interactif avec des artistes à distance",
+    "annee": 2035,
+    "resume": "Des artistes présents à distance se produisent ensemble dans un concert interactif.",
+    "description": "Une technologie permet à des artistes situés dans différents lieux d’apparaître ensemble sous forme holographique et d’interagir avec le public.",
+    "domaine": "musique",
+    "salle": "masp-musique"
+  },
+  {
+    "slug": "serie-creee-par-ia",
+    "titre": "Première série créée par une IA avec une qualité cinématographique",
+    "annee": 2038,
+    "resume": "Une IA contribue à créer une série dont le rendu atteint une qualité cinématographique.",
+    "description": "Une intelligence artificielle produit une série complète — scénario, image et son — dont la qualité est reconnue selon des critères de production définis.",
+    "domaine": "séries et télévision",
+    "salle": "masp-series-television"
+  },
+  {
+    "slug": "sculpture-visible-depuis-espace",
+    "titre": "Première sculpture artistique visible depuis l’espace",
+    "annee": 2033,
+    "resume": "Une sculpture monumentale est perceptible depuis l’espace selon des conditions définies.",
+    "description": "Une œuvre sculpturale installée sur Terre devient visible depuis l’espace à l’œil nu ou par imagerie. Le moyen d’observation devra être précisé.",
+    "domaine": "art",
+    "salle": "masp-art"
+  },
+  {
+    "slug": "organismes-materiaux-resistants",
+    "titre": "Organismes produisant des matériaux naturels très résistants",
+    "annee": 2036,
+    "resume": "Des organismes produisent des matériaux naturels aux propriétés remarquables.",
+    "description": "Des chercheurs développent des organismes capables de produire des matériaux naturels résistants, puis mesurent leurs propriétés et leur impact environnemental.",
+    "domaine": "biologie",
+    "salle": "masp-biologie"
+  },
+  {
+    "slug": "instrument-sons-planetes",
+    "titre": "Instrument inspiré des sons des planètes",
+    "annee": 2043,
+    "resume": "Un instrument transforme des données planétaires en sons musicaux.",
+    "description": "Des données recueillies sur les planètes sont converties en sons et interprétées par un nouvel instrument à des fins artistiques.",
+    "domaine": "musique",
+    "salle": "masp-musique"
+  },
+  {
+    "slug": "orchestre-instruments-nouveaux",
+    "titre": "Premier orchestre composé d’instruments entièrement nouveaux",
+    "annee": 2046,
+    "resume": "Un orchestre interprète une œuvre avec des instruments jamais utilisés auparavant.",
+    "description": "Un ensemble musical joue avec des instruments conçus spécialement pour l’occasion, sans instrument traditionnel.",
+    "domaine": "musique",
+    "salle": "masp-musique"
+  },
+  {
+    "slug": "roman-chapitres-par-generation",
+    "titre": "Roman écrit par des personnes de générations différentes",
+    "annee": 2044,
+    "resume": "Chaque chapitre du roman est écrit par une personne d’une génération différente.",
+    "description": "Un projet littéraire réunit des auteurs de plusieurs générations, chacun écrivant un chapitre selon une structure éditoriale commune.",
+    "domaine": "littérature et BD",
+    "salle": "masp-litterature-bd"
+  },
+  {
+    "slug": "fresque-histoire-humanite",
+    "titre": "Fresque retraçant l’histoire de l’humanité",
+    "annee": 2040,
+    "resume": "Une fresque monumentale représente l’histoire humaine depuis ses origines jusqu’en 2040.",
+    "description": "Des artistes réalisent une fresque retraçant les grandes étapes de l’histoire humaine, des origines jusqu’à l’année 2040.",
+    "domaine": "art",
+    "salle": "masp-art"
+  },
+  {
+    "slug": "oeuvre-emotions-humaines",
+    "titre": "Œuvre représentant symboliquement les émotions humaines",
+    "annee": 2043,
+    "resume": "Une œuvre propose une représentation symbolique de nombreuses émotions humaines.",
+    "description": "Des artistes créent une œuvre destinée à évoquer un ensemble d’émotions humaines à travers plusieurs cultures. Son caractère « universel » reste une intention artistique, difficile à mesurer.",
+    "domaine": "art",
+    "salle": "masp-art"
   }
 ]
