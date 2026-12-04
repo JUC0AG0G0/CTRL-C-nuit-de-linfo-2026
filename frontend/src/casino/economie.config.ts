@@ -32,3 +32,5 @@ export const FUSEE_FACTEUR_MAISON = 0.99;
 export const FUSEE_MULTIPLICATEUR_MAX = 100;
 /** Le multiplicateur double en ln 2 / 0,06 ≈ 11,5 s. */
 export const FUSEE_CROISSANCE = 0.06;
+/** À partir de ce risque de dépasser 21, tirer déclenche une alerte du coach (spec §10.1). */
+export const BLACKJACK_SEUIL_ALERTE_RISQUE = 0.5;
