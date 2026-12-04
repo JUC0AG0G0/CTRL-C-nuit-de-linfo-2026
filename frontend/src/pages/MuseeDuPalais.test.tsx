@@ -29,7 +29,7 @@ describe('<MuseeDuPalais />', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Le Musée du Palais' })).toBeTruthy();
     expect(screen.getByText(/Tu es dans la Porte du Méridien/)).toBeTruthy();
-    const liste = within(screen.getByRole('navigation', { name: 'Œuvres de la salle' }));
+    const liste = within(screen.getByRole('navigation', { name: 'Œuvres du musée' }));
     expect(liste.getAllByRole('button', { pressed: false })).toHaveLength(OEUVRES_PALAIS.length);
 
     fireEvent.click(liste.getByRole('button', { name: /Premier gratte-ciel/ }));

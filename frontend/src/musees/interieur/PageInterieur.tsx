@@ -39,7 +39,8 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
   const [pret, setPret] = useState(false);
   const [zone, setZone] = useState(() => zoneEn(plan, plan.depart.x, plan.depart.z)?.nom ?? '');
   const [annonce, setAnnonce] = useState('');
-  const [listeOuverte, setListeOuverte] = useState(true);
+  /** La liste des œuvres reste repliée à l'arrivée : la 3D d'abord. */
+  const [listeOuverte, setListeOuverte] = useState(false);
   const [inspectee, setInspectee] = useState<Oeuvre | null>(null);
   const [enRoute, setEnRoute] = useState<string | null>(null);
   const [stats, setStats] = useState<InfoRendu | null>(null);
@@ -182,7 +183,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       </div>
 
       <header
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-20 text-center transition-opacity md:pt-4 ${ANIMATION} ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-32 text-center transition-opacity md:pt-4 ${ANIMATION} ${
           inspectee ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -204,14 +205,16 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         >
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
-        <span className="jouet-pastille bg-[var(--creme)] text-sm">
-          <span aria-hidden="true">📍 </span>Tu es dans {zone}
-        </span>
       </div>
+
+      {/* Sous le défi Data Detective, qui occupe le coin en haut à droite. */}
+      <p className="jouet-pastille absolute top-60 right-3 z-10 m-0 bg-[var(--creme)] text-sm md:top-48 md:right-4">
+        <span aria-hidden="true">📍 </span>Tu es dans {zone}
+      </p>
 
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav
-        aria-label="Œuvres de la salle"
+        aria-label="Œuvres du musée"
         className={`absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 p-3 transition-transform md:inset-x-auto md:top-1/2 md:bottom-auto md:left-0 md:flex-row md:items-center md:p-0 md:pl-4 md:-translate-y-1/2 ${ANIMATION} ${
           listeOuverte ? 'translate-y-0 md:translate-x-0' : 'translate-y-[calc(100%-3.75rem)] md:-translate-x-[19.5rem]'
         }`}
@@ -233,7 +236,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         </button>
 
         <div id="liste-oeuvres" inert={!listeOuverte} data-panneau className="jouet-panneau w-full p-3 md:w-72">
-          <h2 className="m-0 mb-2 px-1 text-base font-bold">🖼️ Œuvres de la salle</h2>
+          <h2 className="m-0 mb-2 px-1 text-base font-bold">🖼️ Œuvres du musée</h2>
           <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1.5 md:max-h-[calc(100dvh-10rem)] md:flex-col md:overflow-y-auto">
             {oeuvres.map((oeuvre) => (
               <li key={oeuvre.slug} className="shrink-0 md:shrink">
@@ -273,7 +276,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       <p
         role="status"
         aria-live="polite"
-        className={`jouet-pastille pointer-events-none absolute top-36 left-1/2 z-10 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
+        className={`jouet-pastille pointer-events-none absolute top-72 left-1/2 z-10 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
           annonce && !inspectee ? 'opacity-100' : 'opacity-0'
         }`}
       >
