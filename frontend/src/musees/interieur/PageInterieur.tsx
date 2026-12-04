@@ -3,10 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import TransitionNuages, { type PhaseNuages, dureeNuages } from '../../components/TransitionNuages';
 import CartelOeuvre from './CartelOeuvre';
 import type { ControleMusee, InfoRendu } from './creerScene';
+import type { InterieurMusee } from './definition';
+import { zoneEn } from './deplacement';
 import type { CommandeInspection } from './inspection';
 import Joystick from './Joystick';
 import SceneMusee from './SceneMusee';
-import type { Oeuvre, PlanMusee } from './types';
+import type { Oeuvre } from './types';
 
 const ANIMATION = 'duration-300 ease-out motion-reduce:transition-none';
 /** Durée d'affichage d'une annonce (ms). */
@@ -15,13 +17,12 @@ export const DUREE_ANNONCE = 5000;
 export const ATTENTE_MAX_CHARGEMENT = 4000;
 
 interface Props {
-  nom: string;
-  idMusee: string;
-  plan: PlanMusee;
-  oeuvres: readonly Oeuvre[];
+  musee: InterieurMusee;
 }
 
-export default function VisiteMusee({ nom, idMusee, plan, oeuvres }: Props) {
+/** Page d'un intérieur de musée : scène 3D, liste des œuvres, cartel et retour vers la planète. */
+export default function PageInterieur({ musee }: Readonly<Props>) {
+  const { plan, oeuvres } = musee;
   const { search, state } = useLocation();
   /** Arrivée depuis la planète : les nuages couvrent l'écran jusqu'à ce que la scène soit prête. */
   const [rideau, setRideau] = useState<PhaseNuages | null>(() =>
@@ -30,7 +31,7 @@ export default function VisiteMusee({ nom, idMusee, plan, oeuvres }: Props) {
   const [perf] = useState(() => new URLSearchParams(search).has('perf'));
   const controle = useRef<ControleMusee | null>(null);
   const [pret, setPret] = useState(false);
-  const [zone, setZone] = useState(plan.zones[0].nom);
+  const [zone, setZone] = useState(() => zoneEn(plan, plan.depart.x, plan.depart.z)?.nom ?? '');
   const [annonce, setAnnonce] = useState('');
   const [listeOuverte, setListeOuverte] = useState(true);
   const [inspectee, setInspectee] = useState<Oeuvre | null>(null);
@@ -59,10 +60,10 @@ export default function VisiteMusee({ nom, idMusee, plan, oeuvres }: Props) {
 
   const parSlug = useCallback(
     (slug: string) => {
-      const oeuvre = oeuvres.find((item) => item.slug === slug);
+      const oeuvre = oeuvres.find((o) => o.slug === slug);
       if (oeuvre) ouvrir(oeuvre);
     },
-    [ouvrir, oeuvres],
+    [oeuvres, ouvrir],
   );
 
   const clicSurOeuvre = useCallback(
@@ -115,6 +116,8 @@ export default function VisiteMusee({ nom, idMusee, plan, oeuvres }: Props) {
       <div className="absolute inset-0 flex items-center justify-center">
         <SceneMusee
           plan={plan}
+          sculptures={musee.sculptures}
+          decor={musee.decor}
           onControle={recevoirControle}
           onOeuvre={clicSurOeuvre}
           onArrivee={parSlug}
@@ -129,14 +132,14 @@ export default function VisiteMusee({ nom, idMusee, plan, oeuvres }: Props) {
           inspectee ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <h1 className="jouet-titre m-0 text-4xl md:text-5xl">{nom}</h1>
+        <h1 className="jouet-titre m-0 text-4xl md:text-5xl">{musee.nom}</h1>
         <p className="jouet-pastille mx-auto mt-3 mb-0 hidden bg-[var(--creme)] px-4 py-1 text-sm md:inline-block">
           Marche avec ZQSD ou les flèches, et clique sur une œuvre qui brille ✨
         </p>
       </header>
 
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-        <Link to="/exploration" state={{ musee: idMusee }} className="jouet-bouton px-3 py-2 text-sm no-underline">
+        <Link to="/exploration" state={{ musee: musee.id }} className="jouet-bouton px-3 py-2 text-sm no-underline">
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
         <span className="jouet-pastille bg-[var(--creme)] text-sm">

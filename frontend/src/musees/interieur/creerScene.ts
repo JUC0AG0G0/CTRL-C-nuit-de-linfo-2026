@@ -21,6 +21,7 @@ import {
   estToucheDeplacement,
   hauteurSol,
   pointDeVue,
+  trajetLibre,
   voisines,
   zoneEn,
 } from './deplacement';
@@ -29,21 +30,18 @@ import { type CommandeInspection, creerInspection } from './inspection';
 import { type NiveauQualite, creerMesureQualite } from './qualite';
 import { ecartAngle } from '../../components/planete/orientation';
 import type { PlanMusee, Point, Zone } from './types';
+import type { DecorMusee } from './definition';
 import {
   COULEUR_DEHORS,
   MUR_BAS,
-  creerArcs,
   creerBancs,
-  creerColimacon,
   creerDecors,
   creerHalos,
   creerMurs,
-  creerPyramide,
   creerSocles,
   creerSolExterieur,
   creerSols,
   creerTableaux,
-  creerVerriere,
   creerVitrine,
   hauteurSocle,
   segmentsMurs,
@@ -58,10 +56,14 @@ import {
   geometrieTeteVisiteur,
   geometrieTorche,
 } from './modeles/personnages';
-import { creerSculpture } from './modeles/sculptures';
+import { type RegistreSculptures, creerSculpture } from './modeles/sculptures';
 
 export interface OptionsSceneMusee {
   plan: PlanMusee;
+  /** Sculptures des œuvres (par slug) ; une œuvre sans sculpture devient un cube doré. */
+  sculptures?: RegistreSculptures;
+  /** Décor propre au musée (coupoles, verrières…). */
+  decor?: DecorMusee;
   /** Clic sur une œuvre en vue spectateur. */
   onOeuvre?: (slug: string) => void;
   /** Le héros est arrivé devant l'œuvre demandée depuis la liste. */
@@ -119,6 +121,8 @@ interface Acteur extends Personnage {
   aFaitPause: boolean;
   parcouru: number;
   total: number;
+  /** Le chat file vers son perchoir et s'y assoit (au lieu de traverser la salle). */
+  perchoir?: { regard: number };
 }
 
 const SEUIL_CLIC = 6;
@@ -178,26 +182,23 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const halos = creerHalos(plan, mats);
   scene.add(halos);
   const zoneParId = new Map(plan.zones.map((z) => [z.id, z]));
-  /** Toits (pyramide, arcs, verrière) : masqués dans la salle du héros et sous la caméra, pour ne pas gêner la vue. */
+  /** Toits : affichés au-dessus des salles visibles, sauf celle du héros et sous la caméra (ils gêneraient la vue). */
   const toits: { zone: Zone; objet: THREE.Object3D }[] = [];
-  const hall = zoneParId.get('hall');
-  if (hall) {
-    toits.push({ zone: hall, objet: creerPyramide(hall, mats) });
-    const colimacon = plan.obstacles[0];
-    scene.add(creerColimacon(colimacon.x, colimacon.z, hall.hauteurMur, mats, colimacon.rayon - 0.2));
+  /** Décor rattaché à une salle : affiché seulement quand la salle est visible. */
+  const decorsDeSalle: { zone: string; objet: THREE.Object3D }[] = [];
+  for (const { objet, zone, toit } of options.decor?.(plan, mats) ?? []) {
+    scene.add(objet);
+    const salle = zone ? zoneParId.get(zone) : undefined;
+    if (toit && salle) toits.push({ zone: salle, objet });
+    else if (zone) decorsDeSalle.push({ zone, objet });
   }
-  const galerie = zoneParId.get('galerie');
-  if (galerie) toits.push({ zone: galerie, objet: creerArcs(galerie, mats) });
-  const cour = zoneParId.get('cour');
-  if (cour) toits.push({ zone: cour, objet: creerVerriere(cour, mats) });
-  for (const t of toits) scene.add(t.objet);
   const majToits = () => {
     for (const { zone, objet } of toits) {
-      // Marge de 6 m : un toit juste à côté de la caméra passerait encore devant le héros.
+      // Marge de 4 m : un toit juste à côté de la caméra passerait encore devant le héros.
       const { x0, x1, z0, z1 } = zone.rect;
       const { x, z } = camera.position;
       const sousCamera = x > x0 - 4 && x < x1 + 4 && z > z0 - 4 && z < z1 + 4;
-      objet.visible = zone !== zoneCourante && !sousCamera;
+      objet.visible = visibles.has(zone.id) && zone !== zoneCourante && !sousCamera;
     }
   };
 
@@ -206,7 +207,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const oeuvres = plan.emplacements.map((e) => {
     const sol = hauteurSol(plan, e.x, e.z);
     const socle = hauteurSocle(e, plan);
-    const groupe = creerSculpture(e.slug, mats);
+    const groupe = creerSculpture(e.slug, mats, options.sculptures ?? {});
     groupe.position.set(e.x, sol + socle, e.z);
     groupe.rotation.y = e.regard;
     groupe.scale.setScalar(ECHELLE_OEUVRE);
@@ -254,10 +255,12 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   scene.add(corps, tetes);
   const couleur = new THREE.Color();
   const pointsDeVue = plan.emplacements.map((e) => ({ e, p: pointDeVue(e) }));
+  /** Buts de promenade : devant chaque œuvre, et les points de flânerie du plan. */
+  const buts: Point[] = [...pointsDeVue.map((c) => c.p), ...(plan.flanerie ?? [])];
   const visiteurs: Visiteur[] = [];
   for (let i = 0; i < VISITEURS; i++) {
     const foule = i < plan.foule.length;
-    const depart = foule ? plan.foule[i] : pointsDeVue[Math.floor(hasard() * pointsDeVue.length)].p;
+    const depart = foule ? plan.foule[i] : buts[Math.floor(hasard() * buts.length)];
     visiteurs.push({ x: depart.x, z: depart.z, cap: 0, phase: hasard() * 6, etapes: [], attente: 1 + hasard() * 5, foule });
     corps.setColorAt(i, couleur.setHex(COULEURS_VISITEURS[i % COULEURS_VISITEURS.length]));
     tetes.setColorAt(i, couleur.setHex(PEAUX[i % PEAUX.length]));
@@ -327,12 +330,16 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const afficherOeuvres = () => {
     for (const o of oeuvres) o.groupe.visible = visibles.has(o.emplacement.zone) && o.emplacement.slug !== inspectee;
   };
+  const afficherDecors = () => {
+    for (const d of decorsDeSalle) d.objet.visible = visibles.has(d.zone);
+  };
   const majZone = () => {
     const zone = zoneEn(plan, etatHeros.x, etatHeros.z);
     if (!zone || zone === zoneCourante) return;
     zoneCourante = zone;
     visibles = new Set([zone.id, ...voisines(plan, zone.id)]);
     afficherOeuvres();
+    afficherDecors();
     options.onZone?.(zone.nom);
   };
 
@@ -572,8 +579,8 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     if (v.etapes.length > 0) return suivre(v, 1.1, dt, false);
     v.attente -= dt;
     if (v.attente <= 0) {
-      const cible = pointsDeVue[Math.floor(hasard() * pointsDeVue.length)];
-      v.etapes = chemin(plan, v, { x: cible.p.x + (hasard() - 0.5), z: cible.p.z + (hasard() - 0.5) });
+      const cible = buts[Math.floor(hasard() * buts.length)];
+      v.etapes = chemin(plan, v, { x: cible.x + (hasard() - 0.5), z: cible.z + (hasard() - 0.5) });
       v.attente = 3 + hasard() * 5;
     } else {
       const proche = pointsDeVue.find((c) => Math.hypot(c.p.x - v.x, c.p.z - v.z) < 2);
@@ -634,9 +641,21 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     return null;
   };
 
+  /** Le chat file s'asseoir à son perchoir si la salle du perchoir est à l'écran (celle du héros ou une voisine). */
+  const versPerchoir = (type: TypeEvenement) => {
+    const perchoir = plan.perchoirChat;
+    if (type !== 'chat' || !perchoir || !visibles.has(perchoir.zone)) return null;
+    const zone = zoneParId.get(perchoir.zone);
+    const bords = zone && traversee(zone);
+    // Il arrive par le côté d'où il peut rejoindre le perchoir sans jamais mettre une patte dans l'eau.
+    const de = bords && [bords.de, bords.vers].find((p) => trajetLibre(plan, p, chemin(plan, p, perchoir)));
+    return zone && de ? { zone, de, vers: perchoir as Point, perchoir } : null;
+  };
+
   const lancerEvenement = (type: TypeEvenement) => {
-    const zone = zoneEn(plan, etatHeros.x, etatHeros.z);
-    const trajet = zone && traversee(zone);
+    const perche = versPerchoir(type);
+    const zone = perche?.zone ?? zoneEn(plan, etatHeros.x, etatHeros.z);
+    const trajet = perche ?? (zone && traversee(zone));
     if (!zone || !trajet) {
       planificateur.terminer();
       return;
@@ -664,10 +683,11 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       aFaitPause: false,
       parcouru: 0,
       total,
+      perchoir: perche ? { regard: perche.perchoir.regard } : undefined,
     };
     modelesActeurs[type].visible = true;
     const annonces: Record<TypeEvenement, string> = {
-      chat: `Un chat traverse ${zone.nom} !`,
+      chat: perche?.perchoir.annonce ?? `Un chat traverse ${zone.nom} !`,
       deambulateur: `Une visiteuse avance tranquillement avec son déambulateur dans ${zone.nom}.`,
       agent: `Un agent de sécurité fait sa ronde dans ${zone.nom}.`,
     };
@@ -678,7 +698,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const peutEtreUnePause = (a: Acteur) => {
     if (a.aFaitPause) return;
     const regarderHeros = () => Math.atan2(etatHeros.x - a.x, etatHeros.z - a.z);
-    if (a.type === 'chat' && a.parcouru >= a.total / 2) {
+    if (a.type === 'chat' && !a.perchoir && a.parcouru >= a.total / 2) {
       a.aFaitPause = true;
       a.pause = 3.5;
       a.cap = regarderHeros();
@@ -703,6 +723,13 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     const cadence = a.type === 'chat' ? 16 : 7;
     if (marche) a.phase += dt * cadence;
     peutEtreUnePause(a);
+    if (!marche && a.perchoir && !a.aFaitPause) {
+      // Arrivé au perchoir : il s'assoit et regarde l'eau un moment.
+      a.aFaitPause = true;
+      a.pause = 6;
+      a.cap = a.perchoir.regard;
+      return true;
+    }
     return marche;
   };
 
@@ -734,7 +761,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     brouillard.far = recul + 20;
     // Murs entre la caméra et le héros : abaissés.
     blocMurs.ajuster(
-      murs.map((m) => (murGenant(m, etatHeros) ? MUR_BAS : m.hauteur)),
+      murs.map((m) => (murGenant(m, etatHeros) ? m.base + MUR_BAS : m.hauteur)),
       mouvementReduit ? 1 : Math.min(1, dt * 8),
     );
     majToits();

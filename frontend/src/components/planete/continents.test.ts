@@ -3,8 +3,8 @@ import { CONTINENTS, centreContinent, continentEn } from './continents';
 
 describe('continents', () => {
   it('compte exactement les sept continents', () => {
-    expect(CONTINENTS.map((c) => c.nom).sort()).toEqual(
-      ['Afrique', 'Amérique du Nord', 'Amérique du Sud', 'Asie', 'Europe', 'Océanie', 'Antarctique'].sort(),
+    expect(CONTINENTS.map((c) => c.nom).sort((a, b) => a.localeCompare(b))).toEqual(
+      ['Afrique', 'Amérique du Nord', 'Amérique du Sud', 'Asie', 'Europe', 'Océanie', 'Antarctique'].sort((a, b) => a.localeCompare(b)),
     );
   });
 

@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { webglDisponible } from './webgl';
 import { type ControleMusee, type OptionsSceneMusee, creerSceneMusee } from './creerScene';
-import type { PlanMusee } from './types';
 
-interface Props extends Omit<OptionsSceneMusee, 'plan' | 'hasard'> {
-  plan: PlanMusee;
+interface Props extends Omit<OptionsSceneMusee, 'hasard'> {
   /** Reçoit les commandes quand la scène est prête (null au démontage). */
   onControle?: (controle: ControleMusee | null) => void;
 }
 
 /** Monte la scène 3D d'un intérieur de musée ; message de repli si WebGL est indisponible. */
-export default function SceneMusee({ plan, onControle, ...rappels }: Readonly<Props>) {
+export default function SceneMusee({ plan, sculptures, decor, onControle, ...rappels }: Readonly<Props>) {
   const conteneur = useRef<HTMLDivElement>(null);
   const [indisponible, setIndisponible] = useState(false);
   // Toujours les derniers rappels, sans recréer la scène.
@@ -28,6 +26,8 @@ export default function SceneMusee({ plan, onControle, ...rappels }: Readonly<Pr
     try {
       scene = creerSceneMusee(el, {
         plan,
+        sculptures,
+        decor,
         onOeuvre: (slug) => courants.current.onOeuvre?.(slug),
         onArrivee: (slug) => courants.current.onArrivee?.(slug),
         onZone: (nom) => courants.current.onZone?.(nom),
@@ -50,7 +50,7 @@ export default function SceneMusee({ plan, onControle, ...rappels }: Readonly<Pr
       window.removeEventListener('resize', ajuster);
       scene.dispose();
     };
-  }, [plan]);
+  }, [plan, sculptures, decor]);
 
   if (indisponible) {
     return (

@@ -2,6 +2,8 @@
 const INTERIEURS: Readonly<Record<string, { chemin: string; charger: () => Promise<unknown> }>> = {
   'musee-egyptien': { chemin: '/musee/musee-egyptien', charger: () => import('../pages/MuseeEgyptien') },
   louvre: { chemin: '/musee/louvre', charger: () => import('../pages/MuseeLouvre') },
+  metropolitan: { chemin: '/musee/metropolitan', charger: () => import('../pages/MuseeMetropolitan') },
+  'musee-du-palais': { chemin: '/musee/musee-du-palais', charger: () => import('../pages/MuseeDuPalais') },
 };
 
 /** Adresse de l'intérieur d'un musée de la planète, ou undefined s'il n'est pas encore visitable. */
