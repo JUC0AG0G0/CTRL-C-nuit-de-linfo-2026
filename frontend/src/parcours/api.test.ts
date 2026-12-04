@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chargerParcours, ParcoursIntrouvable } from './api';
+import { chargerParcours, listerParcours, ParcoursIntrouvable } from './api';
 
 function repondre(status: number, corps: unknown = {}) {
   const fetchMock = vi.fn().mockResolvedValue({ ok: status < 400, status, json: () => Promise.resolve(corps) });
@@ -30,5 +30,24 @@ describe('chargerParcours', () => {
   it('signale une autre erreur HTTP', async () => {
     repondre(500);
     await expect(chargerParcours('x')).rejects.toThrow('HTTP 500');
+  });
+});
+
+describe('listerParcours', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renvoie les visites publiées', async () => {
+    const fetchMock = repondre(200, [{ slug: 'essentiel' }]);
+    const signal = new AbortController().signal;
+
+    await expect(listerParcours(signal)).resolves.toEqual([{ slug: 'essentiel' }]);
+    expect(fetchMock).toHaveBeenCalledWith('/api/parcours', { signal });
+  });
+
+  it('signale une erreur HTTP', async () => {
+    repondre(503);
+    await expect(listerParcours()).rejects.toThrow('HTTP 503');
   });
 });

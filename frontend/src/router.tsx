@@ -51,6 +51,10 @@ export const router = createBrowserRouter([
       },
       // Visite guidée publiée (par l'équipe ou par une IA via le serveur MCP).
       {
+        path: 'parcours',
+        lazy: () => import('./pages/ListeParcours').then((m) => ({ Component: m.default })),
+      },
+      {
         path: 'parcours/:slug',
         lazy: () => import('./pages/Parcours').then((m) => ({ Component: m.default })),
       },

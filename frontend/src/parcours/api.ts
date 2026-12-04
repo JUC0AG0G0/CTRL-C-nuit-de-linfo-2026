@@ -41,6 +41,22 @@ export class ParcoursIntrouvable extends Error {
   }
 }
 
+/** Une visite telle que listée par GET /api/parcours. */
+export interface ParcoursResume {
+  slug: string;
+  titre: string;
+  description: string;
+  dureeMinutes: number;
+  nbEtapes: number;
+  source?: string;
+}
+
+export async function listerParcours(signal?: AbortSignal): Promise<ParcoursResume[]> {
+  const reponse = await fetch('/api/parcours', { signal });
+  if (!reponse.ok) throw new Error(`Chargement des visites impossible (HTTP ${reponse.status})`);
+  return (await reponse.json()) as ParcoursResume[];
+}
+
 export async function chargerParcours(slug: string, signal?: AbortSignal): Promise<ParcoursDetail> {
   const reponse = await fetch(`/api/parcours/${encodeURIComponent(slug)}`, { signal });
   if (reponse.status === 404) throw new ParcoursIntrouvable(slug);
