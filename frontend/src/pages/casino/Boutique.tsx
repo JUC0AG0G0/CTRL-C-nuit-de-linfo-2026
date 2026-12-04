@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom';
 import BarreCasino from '../../components/casino/BarreCasino';
 import Carte from '../../components/casino/Carte';
 import RetourPlanete from '../../components/RetourPlanete';
 import { RARETES, remboursement } from '../../casino/boutique/boosters';
 import { type CarteOuverte, useBoutique } from '../../casino/boutique/useBoutique';
 import { pourcentage } from '../../casino/coach/messages';
+import { useFocusSurPhase } from '../../casino/commun/useFocusSurPhase';
 import { rarete } from '../../casino/commun/cartes';
 import { PRIX_BOOSTER, REMBOURSEMENT_DOUBLON, TAILLE_BOOSTER, TAUX_RARETE } from '../../casino/economie.config';
 import type { Rarete } from '../../casino/types';
@@ -61,6 +61,8 @@ function CarteBooster({ carte, doublon, retournee }: Readonly<CarteOuverte & { r
 /** Boutique du casino (spec §6.3) : affiche l'état de `useBoutique` et appelle `acheter()`, rien de plus. */
 export default function Boutique() {
   const { phase, cartes, retournees, rembourse, peutAcheter, acheter } = useBoutique();
+  // Le bouton est désactivé pendant l'ouverture : le focus y revient ensuite pour enchaîner au clavier
+  const zoneAchat = useFocusSurPhase(phase);
 
   return (
     <div className="min-h-screen bg-[#161a4d] px-4 py-6">
@@ -80,7 +82,7 @@ export default function Boutique() {
         </section>
 
         <section aria-label="Ouverture du booster" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
-          <div className="flex flex-wrap items-center gap-3">
+          <div ref={zoneAchat} className="flex flex-wrap items-center gap-3">
             <button type="button" className="jouet-bouton px-5 py-2" disabled={!peutAcheter} onClick={acheter}>
               {`Acheter un booster (${PRIX_BOOSTER} tokens)`}
             </button>
@@ -102,11 +104,6 @@ export default function Boutique() {
           <p aria-live="polite" className="m-0 min-h-6 text-lg font-bold">
             {phase === 'terminee' ? `Doublons recyclés : +${rembourse} tokens` : ''}
           </p>
-          {phase === 'terminee' && (
-            <Link to="/collection" className="jouet-bouton self-start px-4 py-2 no-underline">
-              Voir ma collection
-            </Link>
-          )}
         </section>
       </div>
     </div>

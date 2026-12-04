@@ -82,7 +82,8 @@ describe('<Boutique />', () => {
     }
     expect(screen.getByRole('img', { name: 'as de pique' })).toBeTruthy();
     expect(screen.getByText('Doublons recyclés : +0 tokens')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Voir ma collection' }).getAttribute('href')).toBe('/collection');
+    // Pas de lien vers la collection tant que sa page n'existe pas (plan 15)
+    expect(screen.queryByRole('link', { name: /collection/i })).toBeNull();
   });
 
   it('rembourse les doublons tout de suite', () => {
@@ -104,6 +105,13 @@ describe('<Boutique />', () => {
 
     toutRetourner();
     expect(screen.getAllByText(/^Doublon : /)).toHaveLength(1);
+  });
+
+  it("rend le focus au bouton d'achat une fois le booster ouvert", () => {
+    afficher(100);
+    fireEvent.click(acheter());
+    toutRetourner();
+    expect(document.activeElement).toBe(acheter());
   });
 
   it("désactive l'achat sous 30 tokens, avec la raison", () => {
