@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useEffect } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { ATTENTE_PLONGEON_MS, DUREE_ACCUMULATION_MS } from '../components/TransitionNuages';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
@@ -50,12 +51,14 @@ describe('entrer dans un musée depuis la planète', () => {
   it('plonge vers le musée, accumule les nuages, précharge, puis ouvre le musée', async () => {
     vi.useFakeTimers();
     render(
-      <MemoryRouter initialEntries={['/exploration']}>
-        <Routes>
-          <Route path="/exploration" element={<Exploration />} />
-          <Route path="/musee/louvre" element={<Musee />} />
-        </Routes>
-      </MemoryRouter>,
+      <CasinoProvider>
+        <MemoryRouter initialEntries={['/exploration']}>
+          <Routes>
+            <Route path="/exploration" element={<Exploration />} />
+            <Route path="/musee/louvre" element={<Musee />} />
+          </Routes>
+        </MemoryRouter>
+      </CasinoProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: /^Europe/ }));
     fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
