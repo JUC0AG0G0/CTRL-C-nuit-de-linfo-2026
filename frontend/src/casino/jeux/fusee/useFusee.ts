@@ -18,6 +18,8 @@ export interface ControleFusee {
   etat: EtatFusee | null;
   /** Points du vol en cours ou terminé, depuis le décollage (×1.00 à 0 s). */
   points: readonly PointVol[];
+  /** Vols terminés pendant la visite (l'historique, plafonné, ne peut pas les compter). */
+  volsTermines: number;
   decoller(mise: number): void;
   encaisser(): void;
   /** Retour à la phase « mise ». */
@@ -32,6 +34,7 @@ export function useFusee(maintenant: () => number): ControleFusee {
   const { debiter, crediter } = useCasino();
   const { etat, lire, ecrire } = useEtatJeu<EtatFusee | null>(null);
   const [points, setPoints] = useState<PointVol[]>([]);
+  const [volsTermines, setVolsTermines] = useState(0);
   const depart = useRef(0);
   const animation = useRef<number | null>(null);
 
@@ -48,6 +51,7 @@ export function useFusee(maintenant: () => number): ControleFusee {
     ecrire(suivant);
     if (suivant.statut === 'en-vol') return;
     arreterAnimation();
+    setVolsTermines((n) => n + 1);
     const decisions: DecisionsFusee = { explosion: suivant.explosion, multiplicateurEncaisse: suivant.multiplicateurEncaisse };
     crediter(suivant.gain, 'fusee', { mise: suivant.mise, gain: suivant.gain, decisions });
   }
@@ -72,6 +76,7 @@ export function useFusee(maintenant: () => number): ControleFusee {
   return {
     etat,
     points,
+    volsTermines,
     decoller(mise) {
       if (lire() !== null || !debiter(mise)) return;
       depart.current = maintenant();

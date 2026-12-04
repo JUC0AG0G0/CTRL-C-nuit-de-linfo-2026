@@ -25,6 +25,7 @@ export const REGLES_JEUX: Readonly<Record<SlugMusee, ReglesJeu>> = {
       'Choisis ta mise puis lance le décollage.',
       'Le multiplicateur grimpe pendant le vol.',
       'Clique sur « Encaisser » pour gagner ta mise multipliée. Si la fusée explose avant, la mise est perdue.',
+      'Un bot encaisse toujours à ×1.5 : tous les 10 vols, un bilan compare tes gains aux siens.',
     ],
     astuce: 'Quel que soit ton objectif, tu perds en moyenne 1 % de ta mise : inutile de chercher à te refaire.',
   },

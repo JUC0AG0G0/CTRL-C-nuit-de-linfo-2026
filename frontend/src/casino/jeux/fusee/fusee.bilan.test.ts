@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ResumeManche } from '../../types';
 import { vol } from '../../test/volsFusee';
-import { courbesBilan, gainBot, manchesFusee } from './fusee.bilan';
+import { courbesBilan, estVolDeBilan, gainBot, manchesFusee } from './fusee.bilan';
 
 describe('gainBot', () => {
   it("encaisse ×1.5 si l'explosion est au-dessus, perd sinon", () => {
@@ -42,5 +42,11 @@ describe('courbesBilan', () => {
 
   it('renvoie une liste vide sans vol', () => {
     expect(courbesBilan([])).toEqual([]);
+  });
+});
+
+describe('estVolDeBilan', () => {
+  it('vaut vrai tous les 10 vols, jamais avant le premier', () => {
+    expect([0, 1, 9, 10, 11, 20].map(estVolDeBilan)).toEqual([false, false, false, true, false, true]);
   });
 });

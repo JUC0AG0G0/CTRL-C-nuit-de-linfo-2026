@@ -1,4 +1,4 @@
-import { FUSEE_CIBLE_BOT } from '../../economie.config';
+import { FUSEE_CIBLE_BOT, FUSEE_VOLS_BILAN } from '../../economie.config';
 import { estObjet } from '../../sauvegarde/stockage';
 import type { ResumeManche } from '../../types';
 import { type DecisionsFusee, encaisser } from './fusee.regles';
@@ -27,6 +27,11 @@ export function manchesFusee(manches: readonly unknown[]): ResumeManche<Decision
 /** Ce qu'aurait gagné le bot sur ce vol : mêmes règles que le joueur, encaissement à ×1.5. */
 export function gainBot(mise: number, explosion: number): number {
   return encaisser({ mise, explosion, statut: 'en-vol', multiplicateurEncaisse: null, gain: 0 }, FUSEE_CIBLE_BOT).gain;
+}
+
+/** Vrai tous les FUSEE_VOLS_BILAN vols de la visite : c'est là que le bilan s'affiche. */
+export function estVolDeBilan(nbVols: number): boolean {
+  return nbVols > 0 && nbVols % FUSEE_VOLS_BILAN === 0;
 }
 
 export function courbesBilan(manches: readonly ResumeManche[]): PointBilan[] {

@@ -1,7 +1,7 @@
-import { formater, MESSAGES_FUSEE, pourcentage } from '../../coach/messages';
+import { avecSigne, formater, MESSAGES_FUSEE, pourcentage } from '../../coach/messages';
 import { FUSEE_CIBLE_BOT, FUSEE_FACTEUR_MAISON, FUSEE_FENETRE_REFAIRE, FUSEE_VOLS_BILAN } from '../../economie.config';
 import type { MessageCoach, ResumeManche } from '../../types';
-import { courbesBilan, manchesFusee } from './fusee.bilan';
+import { courbesBilan, estVolDeBilan, manchesFusee } from './fusee.bilan';
 
 type CodeFusee = keyof typeof MESSAGES_FUSEE;
 
@@ -10,7 +10,6 @@ function message(code: CodeFusee, variables: Record<string, string | number>): M
 }
 
 const moyenne = (valeurs: readonly number[]) => valeurs.reduce((somme, v) => somme + v, 0) / valeurs.length;
-const avecSigne = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /**
  * Sur les derniers vols, compare les objectifs encaissés juste après une perte à ceux encaissés juste après un gain.
@@ -34,7 +33,7 @@ export function coachRefaire(manches: readonly ResumeManche[]): MessageCoach | n
 
 /** Tous les FUSEE_VOLS_BILAN vols de la visite : l'espérance, et le bilan du joueur face au bot. */
 export function coachEsperance(nbVols: number, manches: readonly ResumeManche[]): MessageCoach | null {
-  if (nbVols === 0 || nbVols % FUSEE_VOLS_BILAN !== 0) return null;
+  if (!estVolDeBilan(nbVols)) return null;
   const [dernier] = courbesBilan(manches.slice(-FUSEE_VOLS_BILAN)).slice(-1);
   if (!dernier) return null;
   return message('esperance', {

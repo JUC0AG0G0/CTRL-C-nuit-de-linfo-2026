@@ -17,6 +17,11 @@ export const MESSAGES_BLACKJACK = {
   'hors-strategie': 'Avec {total} contre {croupier}, la stratégie optimale était de {conseil}, pas de {action}.',
 } as const;
 
+/** 8 → « +8 », −2 → « -2 » : le signe d'un gain ou d'une perte. */
+export function avecSigne(n: number): string {
+  return n > 0 ? `+${n}` : String(n);
+}
+
 /** Fusée (spec §10.2) : un gabarit par déclencheur, du plus prioritaire au moins prioritaire. */
 export const MESSAGES_FUSEE = {
   refaire:

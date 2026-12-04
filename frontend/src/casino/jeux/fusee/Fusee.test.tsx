@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGLES_JEUX } from '../../regles-jeux';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
+import { vol } from '../../test/volsFusee';
+import type { ResumeManche } from '../../types';
 import Fusee from './Fusee';
 import { decoller } from './fusee.regles';
 
@@ -42,6 +44,17 @@ const bouton = (nom: string) => screen.getByRole('button', { name: nom });
 
 function rendre(solde = 100) {
   return rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { solde } });
+}
+
+function rendreAvecHistorique(fusee: ResumeManche[]) {
+  return rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { solde: 1000, historique: { fusee } } });
+}
+
+/** Un vol qui explose au décollage, puis retour au choix de la mise. */
+function volPerdu() {
+  avecExplosion(1);
+  fireEvent.click(bouton('Décoller'));
+  fireEvent.click(bouton('Nouveau vol'));
 }
 
 function decollerAvec(solde = 100) {
@@ -177,6 +190,43 @@ describe('<Fusee />', () => {
 
     fireEvent.click(bouton('Décoller'));
     expect(document.activeElement).toBe(bouton('Encaisser'));
+  });
+
+  it('affiche le repère du bot pendant le vol', () => {
+    avecExplosion(3);
+    decollerAvec();
+    expect(screen.getByText('bot ×1.5')).toBeTruthy();
+  });
+
+  it('affiche le bilan et l’espérance après le 10e vol de la visite, pas au 11e', () => {
+    // historique au plafond de 50 vols : sa longueur ne bouge plus, seul le compte des vols de la visite compte
+    rendreAvecHistorique(Array.from({ length: 50 }, () => vol(2, 1.5)));
+    for (let i = 0; i < 9; i++) volPerdu();
+    avecExplosion(1);
+    fireEvent.click(bouton('Décoller'));
+
+    expect(screen.getByRole('figure', { name: 'Bilan de tes 10 derniers vols' })).toBeTruthy();
+    const coach = screen.getByRole('region', { name: 'Coach' });
+    expect(coach.textContent).toMatch(/Sur tes 10 derniers vols : -50 tokens, contre -50 pour le bot/);
+
+    fireEvent.click(bouton('Nouveau vol'));
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.queryByRole('figure')).toBeNull();
+    expect(coach.textContent).toBe('');
+  });
+
+  it('affiche le message « refaire » quand l’historique le justifie', () => {
+    // gain à ×1.5, puis gain à ×1.5, puis perte : le vol joué encaisse plus haut après la perte
+    rendreAvecHistorique([vol(10, 1.5), vol(10, 1.5), vol(1.2, null)]);
+    avecExplosion(3);
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.getByRole('region', { name: 'Coach' }).textContent).toBe('');
+
+    avancer(12000); // e^(0,06 × 12) = 2,05
+    fireEvent.click(bouton('Encaisser'));
+    expect(screen.getByRole('region', { name: 'Coach' }).textContent).toMatch(
+      /Après une perte, tu vises en moyenne ×2.05, contre ×1.50 après un gain/,
+    );
   });
 
   it('désactive Décoller si le solde ne couvre pas la mise minimale', () => {
