@@ -1,5 +1,6 @@
 /** Musées dont on peut visiter l'intérieur : adresse de leur page et chargement anticipé de son code. */
 const INTERIEURS: Readonly<Record<string, { chemin: string; charger: () => Promise<unknown> }>> = {
+  'musee-egyptien': { chemin: '/musee/musee-egyptien', charger: () => import('../pages/MuseeEgyptien') },
   louvre: { chemin: '/musee/louvre', charger: () => import('../pages/MuseeLouvre') },
 };
 
