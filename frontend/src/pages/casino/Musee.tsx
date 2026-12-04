@@ -1,5 +1,6 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import BarreCasino from '../../components/casino/BarreCasino';
+import RetourPlanete from '../../components/RetourPlanete';
 import { COMPOSANTS_JEUX } from '../../casino/jeux';
 import { museeParSlug } from '../../casino/musees';
 import { useCasino } from '../../casino/sauvegarde/CasinoContext';
@@ -22,18 +23,18 @@ export default function Musee() {
     <div className="min-h-screen bg-[#161a4d] px-4 py-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="jouet-bouton px-4 py-2 no-underline">
-            ← Planète
-          </Link>
+          <RetourPlanete />
           <BarreCasino />
         </div>
 
         <header className="jouet-apparition text-center">
-          <h1 className="jouet-titre m-0 text-4xl md:text-6xl">{musee.nom}</h1>
-          <p className="jouet-pastille mt-3 inline-block text-lg">{musee.jeu}</p>
+          <h1 className="jouet-titre m-0 text-4xl md:text-6xl">{musee.jeu}</h1>
+          <p className="jouet-pastille mt-3 inline-block bg-[var(--creme)] text-lg">
+            <span aria-hidden="true">🎲 </span>Le jeu du musée : {musee.nom}
+          </p>
         </header>
 
-        <section aria-label="Exposition" className="jouet-panneau px-5 py-4">
+        <section aria-label="Présentation du jeu" className="jouet-panneau px-5 py-4">
           <p className="m-0 text-lg leading-snug">{musee.exposition}</p>
         </section>
 

@@ -43,7 +43,7 @@ describe('<Secours />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Plus haut ou plus bas' })).toBeTruthy();
     expect(screen.getByText('Le secours est réservé aux joueurs qui ont moins de 5 tokens.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Commencer une série' })).toBeNull();
-    fireEvent.click(screen.getByRole('link', { name: '← Planète' }));
+    fireEvent.click(screen.getByRole('link', { name: /Retour à la planète/ }));
     expect(screen.getByText('planète')).toBeTruthy();
   });
 

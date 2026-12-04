@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import RetourPlanete from '../../components/RetourPlanete';
 import BarreCasino from '../../components/casino/BarreCasino';
 import Carte from '../../components/casino/Carte';
 import { pourcentage } from '../../casino/coach/messages';
@@ -36,15 +36,13 @@ export default function Secours() {
     <div className="min-h-screen bg-[#161a4d] px-4 py-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="jouet-bouton px-4 py-2 no-underline">
-            ← Planète
-          </Link>
+          <RetourPlanete />
           <BarreCasino />
         </div>
 
         <header className="jouet-apparition text-center">
           <h1 className="jouet-titre m-0 text-4xl md:text-6xl">Plus haut ou plus bas</h1>
-          <p className="jouet-pastille mt-3 inline-block text-lg">Secours</p>
+          <p className="jouet-pastille mt-3 inline-block bg-[var(--creme)] text-lg">Secours : regagne des tokens sans rien risquer</p>
         </header>
 
         <section aria-label="Table du secours" className="jouet-panneau flex flex-col gap-4 px-5 py-4">

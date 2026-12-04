@@ -35,8 +35,8 @@ describe('<Musee />', () => {
 
   it("affiche l'exposition d'un musée débloqué, le solde et « Jeu bientôt disponible »", () => {
     afficher('/musees/blackjack', ['blackjack']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Musée du Palais (Cité interdite)' })).toBeTruthy();
-    expect(screen.getByText('Le XXIe Siècle')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le XXIe Siècle' })).toBeTruthy();
+    expect(screen.getByText(/Le jeu du musée : Musée du Palais \(Cité interdite\)/)).toBeTruthy();
     expect(screen.getByText(/Approche-toi de 21/)).toBeTruthy();
     expect(screen.getByText('100 tokens')).toBeTruthy();
     expect(screen.getByText('Jeu bientôt disponible')).toBeTruthy();
@@ -48,9 +48,9 @@ describe('<Musee />', () => {
     expect(screen.queryByText('Jeu bientôt disponible')).toBeNull();
   });
 
-  it('ramène sur la planète avec le lien « ← Planète »', () => {
+  it('ramène sur la planète avec le lien « Retour à la planète »', () => {
     afficher('/musees/blackjack', ['blackjack']);
-    fireEvent.click(screen.getByRole('link', { name: '← Planète' }));
+    fireEvent.click(screen.getByRole('link', { name: /Retour à la planète/ }));
     expect(screen.getByText('planète')).toBeTruthy();
   });
 });
