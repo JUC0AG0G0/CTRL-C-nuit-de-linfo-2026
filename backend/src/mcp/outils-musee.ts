@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { MuseesService } from '../musees/musees.service';
 import { OeuvresService } from '../oeuvres/oeuvres.service';
 import { RechercheOeuvresQueryDto } from '../oeuvres/recherche-oeuvres.query.dto';
 import { ParcoursService } from '../parcours/parcours.service';
@@ -31,12 +32,35 @@ export const OEUVRES_PAR_PAGE = 10;
 @Injectable()
 export class OutilsMusee {
   constructor(
+    private readonly musees: MuseesService,
     private readonly salles: SallesService,
     private readonly oeuvres: OeuvresService,
     private readonly parcours: ParcoursService,
   ) {}
 
   enregistrer(serveur: McpServer): void {
+    serveur.registerTool(
+      'lister_musees',
+      {
+        title: 'Lister les musées',
+        description: `Liste les musées de la planète (un par continent) avec leur ville, leur pays, leur slug et leur nombre de salles. ${DONNEES_SEULEMENT}`,
+        inputSchema: {},
+        annotations: LECTURE,
+      },
+      () => executer(() => this.musees.lister()),
+    );
+
+    serveur.registerTool(
+      'voir_musee',
+      {
+        title: 'Voir un musée',
+        description: `Détail d'un musée et de ses salles thématiques, dans l'ordre du plan. ${DONNEES_SEULEMENT}`,
+        inputSchema: { slug: slug('louvre') },
+        annotations: LECTURE,
+      },
+      ({ slug: musee }) => executer(() => this.musees.parSlug(musee)),
+    );
+
     serveur.registerTool(
       'lister_salles',
       {
@@ -63,13 +87,14 @@ export class OutilsMusee {
       'chercher_oeuvre',
       {
         title: 'Chercher des œuvres',
-        description: `Recherche des réussites (œuvres) par texte, salle et période, de 2006 à 2046. Résultats paginés par ${OEUVRES_PAR_PAGE}, triés par année ; « total » indique le nombre de résultats. ${DONNEES_SEULEMENT}`,
+        description: `Recherche des réussites (œuvres) par texte, musée, salle et période, de 2006 à 2046. Résultats paginés par ${OEUVRES_PAR_PAGE}, triés par année ; « total » indique le nombre de résultats. ${DONNEES_SEULEMENT}`,
         inputSchema: {
           texte: z
             .string()
             .max(100)
             .optional()
             .describe('Mots cherchés dans le titre, le résumé et le domaine (accents ignorés)'),
+          musee: slug('masp').optional(),
           salle: slug('energie-et-climat').optional(),
           annee_min: z.number().int().optional().describe('Année minimale incluse'),
           annee_max: z.number().int().optional().describe('Année maximale incluse'),
@@ -82,6 +107,7 @@ export class OutilsMusee {
           this.oeuvres.chercher(
             Object.assign(new RechercheOeuvresQueryDto(), {
               q: args.texte,
+              musee: args.musee,
               salle: args.salle,
               de: args.annee_min,
               a: args.annee_max,
@@ -96,7 +122,7 @@ export class OutilsMusee {
       'voir_oeuvre',
       {
         title: 'Voir une œuvre',
-        description: `Fiche complète d'une œuvre : description, origine, année et salle. ${DONNEES_SEULEMENT}`,
+        description: `Fiche complète d'une œuvre : description, origine, année, salle et musée. ${DONNEES_SEULEMENT}`,
         inputSchema: { slug: slug('vaccins-arnm') },
         annotations: LECTURE,
       },
