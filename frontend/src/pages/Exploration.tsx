@@ -5,7 +5,6 @@ import BarreCasino from '../components/casino/BarreCasino';
 import PanneauMusee from '../components/casino/PanneauMusee';
 import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages } from '../components/TransitionNuages';
 import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
-import { mouvementReduit } from '../components/mouvementReduit';
 import { CONTINENTS, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
@@ -49,8 +48,6 @@ export default function Exploration() {
   const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
-  const [animations, setAnimations] = useState(true);
-  const [reduit] = useState(mouvementReduit);
   const [choisi, setChoisi] = useState<ContinentId | null>(null);
   const [listeOuverte, setListeOuverte] = useState(false);
   const [texteVisible, setTexteVisible] = useState(true);
@@ -191,21 +188,6 @@ export default function Exploration() {
         </p>
       </header>
 
-      <div className="absolute inset-x-3 top-3 flex items-center justify-end gap-2">
-        <div className="flex items-center gap-2">
-          {pret && !reduit && (
-            <button type="button" className="jouet-bouton px-3 py-2 text-sm"
-              aria-label={animations ? 'Mettre les animations en pause' : 'Reprendre les animations'}
-              onClick={() => {
-                controle.current?.animationsActives(!animations);
-                setAnimations(!animations);
-              }}>
-              {animations ? 'Pause' : 'Animer'}
-            </button>
-          )}
-        </div>
-      </div>
-
       <button type="button" aria-label="Explorer la Lune"
         className={`lune-surprise absolute top-[35%] left-[88%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:top-[65%] md:h-19 md:w-19 ${pret ? 'lune-surprise--3d' : ''}`}
         onClick={(e) => ouvrirSurprise('astronaute', e.currentTarget)} />
@@ -273,8 +255,7 @@ export default function Exploration() {
         </div>
       </nav>
 
-      {/* Sous la barre du haut (Pause). */}
-      <div className="absolute top-16 right-3">
+      <div className="absolute top-3 right-3">
         <BarreCasino />
       </div>
 
