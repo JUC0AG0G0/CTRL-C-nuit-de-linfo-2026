@@ -30,9 +30,19 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/confidentialite', /politique de confidentialité/i],
     ['/exploration', /exploration/i],
     ['/musee/louvre', /louvre/i],
+    ['/guide-ia', /brancher une ia/i],
+    ['/musee/musee-egyptien', /musée égyptien du caire/i],
   ])('%s affiche son titre', async (chemin, titre) => {
     afficher(chemin);
     expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();
+  });
+
+  it('ouvre un cartel du Caire depuis la liste sans WebGL', async () => {
+    afficher('/musee/musee-egyptien');
+    fireEvent.click(await screen.findByRole('button', { name: /matière noire/i }, ATTENTE));
+    const cartel = screen.getByRole('dialog', { name: /matière noire/i });
+    expect(cartel.textContent).toContain('physique');
+    expect(cartel.textContent).toContain('2037');
   });
 
   it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
