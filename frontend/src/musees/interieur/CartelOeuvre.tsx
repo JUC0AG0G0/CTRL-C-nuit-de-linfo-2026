@@ -1,25 +1,15 @@
 import { useEffect, useRef } from 'react';
-import type { CommandeInspection } from './inspection';
 import type { Oeuvre } from './types';
 
 interface Props {
   oeuvre: Oeuvre;
   onFermer: () => void;
-  /** Commandes de rotation et de zoom (absentes si la 3D est indisponible). */
-  onCommande?: (c: CommandeInspection) => void;
+  /** L'objet 3D est affiché (il tourne seul et se fait glisser) ; faux si la 3D est indisponible. */
+  tourne?: boolean;
 }
 
-const COMMANDES: readonly { c: CommandeInspection; texte: string; libelle: string }[] = [
-  { c: 'gauche', texte: '◀', libelle: 'Tourner vers la gauche' },
-  { c: 'haut', texte: '▲', libelle: 'Tourner vers le haut' },
-  { c: 'bas', texte: '▼', libelle: 'Tourner vers le bas' },
-  { c: 'droite', texte: '▶', libelle: 'Tourner vers la droite' },
-  { c: 'plus', texte: '+', libelle: 'Zoomer' },
-  { c: 'moins', texte: '−', libelle: 'Dézoomer' },
-];
-
-/** Cartel d'une œuvre inspectée : titre, année, domaine, résumé, description et commandes de l'objet 3D. */
-export default function CartelOeuvre({ oeuvre, onFermer, onCommande }: Readonly<Props>) {
+/** Cartel d'une œuvre inspectée : titre, année, domaine, résumé, description et aide pour l'objet 3D. */
+export default function CartelOeuvre({ oeuvre, onFermer, tourne = false }: Readonly<Props>) {
   const carte = useRef<HTMLElement>(null);
   const titreId = `cartel-${oeuvre.slug}`;
 
@@ -42,6 +32,7 @@ export default function CartelOeuvre({ oeuvre, onFermer, onCommande }: Readonly<
       role="dialog"
       aria-labelledby={titreId}
       tabIndex={-1}
+      data-panneau
       className="jouet-panneau jouet-apparition absolute inset-x-3 bottom-3 z-20 flex max-h-[46vh] flex-col outline-none md:inset-x-auto md:top-1/2 md:right-5 md:bottom-auto md:max-h-[84vh] md:w-[24rem] md:-translate-y-1/2"
     >
       <div className="flex shrink-0 items-center justify-between gap-2 rounded-t-[1.3rem] border-b-[3px] border-[var(--encre)] bg-[var(--soleil)] px-4 py-3">
@@ -68,27 +59,8 @@ export default function CartelOeuvre({ oeuvre, onFermer, onCommande }: Readonly<
         <p className="mt-3 mb-0 font-semibold">{oeuvre.resume}</p>
         <p className="mt-2 mb-0 leading-relaxed">{oeuvre.description}</p>
 
-        {onCommande && (
-          <div className="mt-4">
-            <p className="m-0 mb-2 text-sm opacity-80">Fais glisser l’œuvre pour la tourner, ou utilise ces boutons :</p>
-            <div className="flex flex-wrap gap-2">
-              {COMMANDES.map(({ c, texte, libelle }) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-label={libelle}
-                  title={libelle}
-                  onClick={() => onCommande(c)}
-                  className="jouet-bouton grid h-10 w-10 place-items-center p-0"
-                >
-                  {texte}
-                </button>
-              ))}
-              <button type="button" onClick={() => onCommande('recentrer')} className="jouet-bouton h-10 px-3 text-sm">
-                Recentrer
-              </button>
-            </div>
-          </div>
+        {tourne && (
+          <p className="mt-4 mb-0 text-sm opacity-80">L’œuvre tourne toute seule : fais-la glisser pour la regarder sous un autre angle.</p>
         )}
       </div>
     </section>
