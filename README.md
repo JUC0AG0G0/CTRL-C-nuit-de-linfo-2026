@@ -159,7 +159,7 @@ Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant 
   ```
 - Tout autre client MCP compatible Streamable HTTP : renseigner l'URL ci-dessus, et l'en-tête `Authorization: Bearer <jeton>` pour écrire.
 
-Le jeton n'est utile que pour `enregistrer_visite` ; la lecture est publique. En dev : `MCP_TOKEN=un-jeton-local docker compose up`. En prod : secret GitHub `MCP_TOKEN` (sans lui, l'écriture est désactivée).
+Le jeton n'est utile que pour `enregistrer_visite` ; la lecture est publique. En dev, le jeton vaut `dev` (en-tête `Authorization: Bearer dev`). En prod : secret GitHub `MCP_TOKEN` (sans lui, l'écriture est désactivée).
 
 Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « Prépare-moi une visite de 20 minutes sur l'espace et la santé, puis publie-la sur le site ».
 
