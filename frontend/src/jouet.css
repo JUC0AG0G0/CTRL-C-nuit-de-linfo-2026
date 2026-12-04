@@ -44,14 +44,20 @@
     box-shadow: 0 0 18px rgb(193 215 255 / 0.45);
   }
 
+  .soleil-surprise {
+    border-radius: 50%;
+    cursor: pointer;
+    background: transparent;
+  }
+
   .lune-surprise--3d {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
   }
 
-  .lune-surprise:hover,
-  .lune-surprise:focus-visible {
+  .lune-surprise:focus-visible,
+  .soleil-surprise:focus-visible {
     outline: 3px solid var(--soleil);
     outline-offset: 3px;
   }

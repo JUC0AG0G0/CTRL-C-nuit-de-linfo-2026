@@ -16,6 +16,7 @@ import { type Musee, museeDuContinent, museeParId } from '../components/planete/
 import { lirePseudo } from '../profil';
 import { cheminInterieur, prechargerInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
+import { useVeille } from '../components/planete/useVeille';
 
 const PAYSAGE_BAS = '(max-height: 420px) and (orientation: landscape)';
 
@@ -81,6 +82,12 @@ export default function Exploration() {
     setChoisi(museeRetour.continent);
     controle.current?.allerVers(...positionCarte(museeRetour));
   }, [pret, museeRetour]);
+
+  // Sans geste et sans rien d'ouvert : la planète repart, puis le message d'accueil revient.
+  useVeille(!museeOuvert && !surprise && !entree, {
+    reprendreRotation: () => controle.current?.rotationAuto(true),
+    montrerMessage: () => setTexteVisible(true),
+  });
 
   // Dès que le visiteur fait tourner la planète, le texte du haut s'efface.
   const masquerTexte = useCallback(() => setTexteVisible(false), []);
@@ -161,9 +168,10 @@ export default function Exploration() {
           texteVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <h1 className="jouet-titre m-0 text-5xl md:text-7xl">Exploration</h1>
-        <p className="jouet-pastille mx-auto mt-4 mb-0 bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
-          {pseudo && `Bonjour, ${pseudo} ! `}Choisis un continent dans la liste ou clique sur un musée sur la planète.
+        <h1 className="jouet-titre m-0 text-5xl md:text-7xl">Le tour du monde des réussites</h1>
+        <p className="jouet-pastille mx-auto mt-4 mb-0 max-w-xl bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
+          {pseudo && `Bonjour, ${pseudo} ! `}Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
+          Lune, le Soleil et les océans cachent des surprises !
         </p>
       </header>
 
@@ -186,6 +194,10 @@ export default function Exploration() {
       <button type="button" aria-label="Explorer la Lune"
         className={`lune-surprise absolute top-[35%] left-[88%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:top-[65%] md:h-19 md:w-19 ${pret ? 'lune-surprise--3d' : ''}`}
         onClick={(e) => ouvrirSurprise('astronaute', e.currentTarget)} />
+      {/* Posé sur le soleil 3D, en haut à droite (voir espace.ts). */}
+      <button type="button" aria-label="Saluer le Soleil"
+        className="soleil-surprise absolute top-[27%] left-[89%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:h-20 md:w-20"
+        onClick={(e) => ouvrirSurprise('soleil', e.currentTarget)} />
       <details className="absolute right-3 bottom-40 z-10 md:bottom-4 [@media(max-height:420px)_and_(orientation:landscape)]:bottom-16">
         <summary className="jouet-bouton px-3 py-2 text-sm">Explorer les océans</summary>
         <div className="jouet-panneau absolute right-0 bottom-full mb-2 grid w-48 gap-2 p-2 text-sm">
