@@ -22,10 +22,14 @@ export const router = createBrowserRouter([
         path: 'exploration',
         lazy: () => import('./pages/Exploration').then((m) => ({ Component: m.default })),
       },
-      // Intérieur du Louvre, chargé à la demande lui aussi.
+      // Intérieurs des musées, chargés à la demande eux aussi.
       {
         path: 'musee/louvre',
         lazy: () => import('./pages/MuseeLouvre').then((m) => ({ Component: m.default })),
+      },
+      {
+        path: 'musee/metropolitan',
+        lazy: () => import('./pages/MuseeMetropolitan').then((m) => ({ Component: m.default })),
       },
     ],
   },

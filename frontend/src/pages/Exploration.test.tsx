@@ -219,6 +219,14 @@ describe('<Exploration />', () => {
     expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/louvre');
   });
 
+  it('au retour du Met, tourne la planète vers lui et propose d’y entrer', () => {
+    const met = MUSEES.find((m) => m.id === 'metropolitan')!;
+    afficher({ musee: 'metropolitan' });
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(met));
+    fireEvent.click(screen.getByRole('button', { name: /^Amérique du Nord/ }));
+    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/metropolitan');
+  });
+
   it('ignore un musée de retour inconnu', () => {
     afficher({ musee: 'inconnu' });
     expect(faux.controle.allerVers).not.toHaveBeenCalled();

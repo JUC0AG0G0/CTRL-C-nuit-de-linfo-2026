@@ -98,6 +98,7 @@ describe('modèles et données', () => {
 
   it('connaît les musées visitables', () => {
     expect(cheminInterieur('louvre')).toBe('/musee/louvre');
+    expect(cheminInterieur('metropolitan')).toBe('/musee/metropolitan');
     expect(cheminInterieur('masp')).toBeUndefined();
   });
 });
