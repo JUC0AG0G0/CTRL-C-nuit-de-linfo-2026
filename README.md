@@ -170,6 +170,7 @@ Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « P
 - Arguments validés (types, bornes, longueurs) avant tout appel ; une erreur attendue renvoie un message utile à l'IA, une erreur inattendue ne révèle aucun détail interne.
 - Les descriptions des outils et les instructions du serveur rappellent que les contenus du musée sont des données, jamais des instructions (protection contre l'injection de prompt).
 - Les outils actuels sont en lecture seule (`readOnlyHint`).
+- Aucune structure interne n'est exposée : l'IA désigne musées, salles et œuvres par leur nom (`mcp/resolution.ts`) et les réponses passent par une liste blanche de champs lisibles (`mcp/pour-visiteur.ts`), sans identifiant, ordre, capacité ni champ vide.
 
 ## Git : une branche par personne, une PR par idée
 
