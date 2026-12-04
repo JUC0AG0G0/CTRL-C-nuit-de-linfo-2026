@@ -1,60 +1,58 @@
 import { Link } from 'react-router-dom';
+import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
 export default function MentionsLegales() {
   return (
-    <article>
-      <h1>Mentions légales</h1>
+    <PageInfo titre="Mentions légales">
+      <Section titre="Éditeur du site">
+        <p className="m-0">
+          Le site {legalInfo.siteName} ({legalInfo.siteUrl}) est édité par {legalInfo.publisherName}, à titre non
+          professionnel, dans le cadre de la Nuit de l’info 2026.
+        </p>
+        <p className="m-0">
+          Contact : <a href={`mailto:${legalInfo.publisherEmail}`} className="underline">{legalInfo.publisherEmail}</a>
+        </p>
+        <p className="m-0">
+          Pour en savoir plus sur le projet et l’équipe : <Link to="/a-propos" className="underline">À propos</Link>.
+        </p>
+      </Section>
 
-      <section>
-        <h2>Éditeur du site</h2>
-        <p>
-          Le site {legalInfo.siteName} est édité par {legalInfo.publisherName}, à titre non
-          professionnel, dans le cadre de la Nuit de l'info 2026.
-        </p>
-        <p>Adresse du site : {legalInfo.siteUrl}</p>
-        <p>
-          Contact : {legalInfo.publisherEmail} · {legalInfo.publisherPhone}
-        </p>
-        <p>
-          Pour en savoir plus sur le projet et ses contributeurs : <Link to="/a-propos">À propos</Link>.
-        </p>
-      </section>
-
-      <section>
-        <h2>Hébergeur</h2>
-        <p>
+      <Section titre="Hébergeur">
+        <p className="m-0">
           Le site est hébergé par {legalInfo.hostName}, {legalInfo.hostAddress}.
         </p>
-        <p>
-          {legalInfo.hostRcs} · Téléphone : {legalInfo.hostPhone}
-        </p>
-      </section>
+        <ul className="m-0 flex flex-col gap-1 pl-5">
+          <li>{legalInfo.hostRcs}</li>
+          <li>Téléphone : {legalInfo.hostPhone}</li>
+        </ul>
+      </Section>
 
-      <section>
-        <h2>Propriété intellectuelle</h2>
-        <p>
-          Les contenus de ce site (textes, images, code, logos) sont protégés par le droit
-          d'auteur. Toute reproduction sans autorisation de leurs auteurs est interdite, sauf
-          mention contraire.
+      <Section titre="Propriété intellectuelle">
+        <p className="m-0">
+          Les textes, images et logos du site appartiennent à leurs auteurs. Tu ne peux pas les reproduire sans
+          leur accord, sauf mention contraire. Le code source est publié sur{' '}
+          <a href={`https://github.com/${legalInfo.repo}`} target="_blank" rel="noreferrer" className="underline">
+            GitHub
+          </a>
+          . La police Fredoka est distribuée sous licence SIL Open Font License.
         </p>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Responsabilité</h2>
-        <p>
-          Ce site est réalisé dans le cadre d'un événement et peut contenir des erreurs ou être
-          indisponible à tout moment. L'éditeur ne peut être tenu responsable d'un usage des
-          informations qu'il contient.
+      <Section titre="Responsabilité">
+        <p className="m-0">
+          Ce site a été réalisé pendant un événement : il peut contenir des erreurs ou être indisponible à tout
+          moment. Les « réussites » datées après aujourd’hui sont imaginées pour le musée. L’éditeur ne peut être
+          tenu responsable de l’usage des informations qu’il contient.
         </p>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Données personnelles</h2>
-        <p>
-          Voir la <Link to="/confidentialite">politique de confidentialité</Link>.
+      <Section titre="Données personnelles">
+        <p className="m-0">
+          Tout est expliqué dans la <Link to="/confidentialite" className="underline">politique de
+          confidentialité</Link>.
         </p>
-      </section>
-    </article>
+      </Section>
+    </PageInfo>
   );
 }

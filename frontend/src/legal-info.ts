@@ -6,7 +6,6 @@ export const legalInfo = {
   // Éditeur du site
   publisherName: "L'équipe CTRL+C, représentée par Jules Corneille",
   publisherEmail: 'jules.corneill3@gmail.com',
-  publisherPhone: '06 95 95 48 86',
 
   // Hébergeur (OVH)
   hostName: 'OVH SAS',
