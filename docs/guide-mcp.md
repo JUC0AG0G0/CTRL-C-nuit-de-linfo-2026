@@ -85,10 +85,16 @@ Dans `.cursor/mcp.json` (ne le commite pas s'il contient le jeton) :
 3. Pour l'écriture, ajoute l'en-tête `Authorization` = `Bearer <jeton>` dans **Custom Headers**.
 4. Connecte-le, puis ouvre l'onglet **Tools** et lance `lister_musees` pour vérifier que le serveur répond réellement.
 
+## Les visites publiées
+
+Quand l'utilisateur confirme, `enregistrer_visite` crée la visite et renvoie son lien, de la forme `https://ctrlc-ndi-2026.julescorneille.fr/parcours/<slug>`. La page affiche les étapes, la durée et le badge **« Composée par une IA »**.
+
+Pour éviter le spam, ces visites ne sont pas listées sur `/parcours`, qui ne montre que les visites préparées par l'équipe du musée : on y accède par leur lien.
+
 ## Le jeton
 
 - **En local** : il vaut `dev` (en-tête `Authorization: Bearer dev`).
-- **En ligne** : le secret `MCP_TOKEN` est configuré par la personne chargée du déploiement. Elle peut vérifier sa présence côté serveur. Si tu as besoin de publier une visite depuis un client MCP, demande-lui comment obtenir un accès ; ne partage jamais le jeton publiquement.
+- **En ligne** : le back lit `MCP_TOKEN` dans les variables d'environnement du serveur (fichier `.env` à côté de `docker-compose.prod.yml`), pas dans le secret GitHub, qui ne sert qu'à la CI. Après un changement, il faut recréer le conteneur du back : `docker compose -f docker-compose.prod.yml up -d backend`. La personne chargée du déploiement peut vérifier sa présence avec `docker compose -f docker-compose.prod.yml exec backend printenv MCP_TOKEN`. Si tu as besoin de publier une visite depuis un client MCP, demande-lui comment obtenir un accès ; ne partage jamais le jeton publiquement.
 
 Le jeton MCP n'est pas le mot de passe du VPS. Sans jeton, tous les outils de lecture marchent ; seul `enregistrer_visite` est refusé. Si aucun `MCP_TOKEN` n'est configuré côté serveur, la publication reste désactivée.
 
@@ -103,5 +109,5 @@ Le jeton MCP n'est pas le mot de passe du VPS. Sans jeton, tous les outils de le
 ## En cas de problème
 
 - **L'adresse `/api/mcp` affiche 405 « utilisez POST » dans le navigateur** : c'est attendu, car le navigateur envoie `GET`. Cela confirme que la route répond, mais ne teste ni les outils ni le jeton. Pour tester la lecture, connecte un client MCP et lance `lister_musees`.
-- **« Écriture refusée »** : le client n'envoie pas un jeton valide, ou aucun `MCP_TOKEN` n'est configuré côté serveur. La personne chargée du déploiement peut vérifier le secret côté serveur.
+- **« Écriture refusée »** : le client n'envoie pas un jeton valide, ou le back n'a pas reçu `MCP_TOKEN` (absent du `.env` du serveur, ou conteneur non recréé depuis l'ajout). Vérifie aussi que tu as collé la valeur seule, sans `MCP_TOKEN=` ni guillemets.
 - **Claude ou ChatGPT n'arrivent pas à se connecter** : vérifie que tu as donné l'adresse en ligne, pas `localhost`.

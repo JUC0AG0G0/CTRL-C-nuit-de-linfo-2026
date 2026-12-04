@@ -36,8 +36,10 @@ export default function ListeParcours() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="jouet-panneau jouet-apparition flex flex-col gap-3 p-6 md:p-8">
           <h1 className="m-0 text-3xl font-bold md:text-4xl">Visites guidées</h1>
-          <p className="m-0 text-lg">
-            Des parcours prêts à suivre, composés par l’équipe du musée ou par un assistant IA.
+          <p className="m-0 text-lg">Des parcours prêts à suivre, préparés par l’équipe du musée.</p>
+          <p className="m-0">
+            Les visites composées par un assistant IA ont chacune leur propre lien, que l’IA te donne : elles ne sont
+            pas listées ici.
           </p>
           <p className="m-0">
             <Link to="/guide-ia" className="font-semibold underline">
