@@ -6,6 +6,8 @@ export class ParcoursResumeDto {
   description: string;
   dureeMinutes: number;
   nbEtapes: number;
+  /** 'musee' : visite du musée ; 'mcp' : visite créée par un assistant IA. */
+  source: string;
 }
 
 export class EtapeDto {
@@ -30,4 +32,9 @@ export class ParcoursProposeDto {
   themes: string[];
   /** Étapes dans l'ordre de passage. */
   etapes: EtapeDto[];
+}
+
+/** Visite créée par un assistant IA, avec son adresse publique sur le site. */
+export class ParcoursCreeDto extends ParcoursDetailDto {
+  url: string;
 }

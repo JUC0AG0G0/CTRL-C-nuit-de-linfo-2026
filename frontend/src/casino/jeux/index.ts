@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { SlugMusee } from '../types';
 import Blackjack from './blackjack/Blackjack';
 import Bonneteau from './bonneteau/Bonneteau';
+import Bluff from './bluff/Bluff';
 import Fusee from './fusee/Fusee';
 
 /**
@@ -12,4 +13,5 @@ export const COMPOSANTS_JEUX: Partial<Record<SlugMusee, ComponentType>> = {
   blackjack: Blackjack,
   fusee: Fusee,
   bonneteau: Bonneteau,
+  bluff: Bluff,
 };

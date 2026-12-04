@@ -7,6 +7,7 @@ export const SYMBOLES: Record<Couleur, string> = { pique: '♠', coeur: '♥', c
 
 const NOMS_COULEURS: Record<Couleur, string> = { pique: 'pique', coeur: 'cœur', carreau: 'carreau', trefle: 'trèfle' };
 const FIGURES: readonly Valeur[] = ['valet', 'dame', 'roi'];
+const VALEURS_COURTES: Partial<Record<Valeur, string>> = { valet: 'V', dame: 'D', roi: 'R', as: 'A' };
 
 function creerCarte(valeur: Valeur, couleur: Couleur): Carte {
   return { valeur, couleur, code: `${valeur}-${couleur}` };
@@ -40,4 +41,9 @@ export function rarete(valeur: Valeur): Rarete {
 /** Nom lisible, pour les lecteurs d'écran : « as de pique », « 10 de cœur ». */
 export function nomCarte(carte: Carte): string {
   return `${carte.valeur} de ${NOMS_COULEURS[carte.couleur]}`;
+}
+
+/** Valeur affichée sur la carte : « R » pour le roi, « 10 » pour le 10. */
+export function valeurCourte(valeur: Valeur): string {
+  return VALEURS_COURTES[valeur] ?? valeur;
 }

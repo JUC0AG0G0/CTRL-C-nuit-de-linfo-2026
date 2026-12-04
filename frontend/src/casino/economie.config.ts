@@ -52,3 +52,18 @@ export const BONNETEAU_COACH_FREQUENCE = 5;
 export const BONNETEAU_GARDES_ALERTE = 4;
 /** Nombre de parties jouées par le bouton de simulation. */
 export const BONNETEAU_SIMULATIONS = 1000;
+
+// Bluff (spec §10.3) : poker de Kuhn, chaque mise vaut une unité
+export const BLUFF_UNITE = 5;
+/** Paramètre de l'équilibre de Kuhn, compris entre 0 et 1/3 : bluff du valet quand l'IA ouvre. */
+export const BLUFF_ALPHA = 1 / 6;
+/** Réponses du joueur aux mises de l'IA à observer avant qu'elle adapte son jeu. */
+export const BLUFF_ECHANTILLON_MIN = 10;
+/** Au-delà de cette part de couches face à ses mises (seuil strict), l'IA bluffe plus. */
+export const BLUFF_SEUIL_COUCHE = 0.6;
+/** Au-delà de cette part de suivis face à ses mises (seuil strict), l'IA ne bluffe plus. */
+export const BLUFF_SEUIL_SUIVI = 0.8;
+/** Probabilité de miser avec le valet quand l'IA bluffe plus. */
+export const BLUFF_BLUFF_MAX = 0.8;
+/** Le coach du Bluff parle toutes les N manches de la visite. */
+export const BLUFF_COACH_FREQUENCE = 5;

@@ -37,3 +37,16 @@ export const MESSAGES_BONNETEAU = {
   bilan:
     "En changeant : {changer}. En gardant : {garder}. Pourquoi changer gagne 2 fois sur 3 : ton premier choix est faux 2 fois sur 3, et dans ce cas le jeu soulève l'autre gobelet vide, donc changer tombe forcément sur la carte.",
 } as const;
+
+/** Bluff (spec §10.3) : ce que l'IA a observé, puis ce qu'elle a changé ; `tes-bluffs` complète le message. */
+export const MESSAGES_BLUFF = {
+  observation:
+    "J'ai vu {observations} réponses à mes mises. Encore {reste} avant que j'adapte mon jeu au tien : en attendant, je joue l'équilibre de Kuhn.",
+  equilibre:
+    "Tu te couches {couche} du temps quand je mise. Je reste à l'équilibre : quand j'ouvre la manche, je bluffe avec le valet {bluff} du temps, ce qui rend tes choix indifférents à long terme.",
+  'bluff-plus':
+    'Tu te couches {couche} du temps quand je mise, alors je bluffe plus : avec le valet, je mise maintenant {bluff} du temps.',
+  'bluff-jamais':
+    "Tu suis {suivi} du temps quand je mise, alors je ne bluffe plus : quand je mise, j'ai forcément le roi.",
+  'tes-bluffs': 'De ton côté, tu bluffes avec le valet {bluffs} du temps.',
+} as const;

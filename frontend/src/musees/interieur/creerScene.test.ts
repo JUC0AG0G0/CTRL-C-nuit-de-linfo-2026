@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MUSEE_LOUVRE } from '../louvre/musee';
+import { MUSEE_METROPOLITAN } from '../metropolitan/musee';
 import { PLAN_LOUVRE } from '../louvre/plan';
 import { MUR_BAS, segmentsMurs } from './modeles/decor';
 
@@ -83,10 +85,11 @@ function surEcran(p: THREE.Vector3): { x: number; y: number } {
 
 describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
   let conteneur: HTMLDivElement;
-  let rappels: Required<Omit<OptionsSceneMusee, 'plan' | 'hasard'>>;
+  let rappels: Required<Omit<OptionsSceneMusee, 'plan' | 'hasard' | 'sculptures' | 'decor'>>;
 
   function creer(options: Partial<OptionsSceneMusee> = {}) {
-    const scene = creerSceneMusee(conteneur, { plan: PLAN_LOUVRE, ...rappels, hasard: () => 0.5, ...options });
+    const { sculptures, decor } = MUSEE_LOUVRE;
+    const scene = creerSceneMusee(conteneur, { plan: PLAN_LOUVRE, sculptures, decor, ...rappels, hasard: () => 0.5, ...options });
     const canvas = conteneur.querySelector('canvas') as HTMLCanvasElement;
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 800, height: 600 } as DOMRect);
     scene.redimensionner(800, 600);
@@ -285,6 +288,60 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     expect(annonces.mock.calls.some(([t]) => String(t).includes('agent de sécurité fait sa ronde'))).toBe(true);
     images(200);
     expect(annonces).toHaveBeenCalledWith('L’agent de sécurité te fait un petit signe.');
+    scene.dispose();
+  });
+
+  it('monte à l’étage du Met par le grand escalier, et y affiche le décor de la salle', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor });
+    expect(rappels.onZone).toHaveBeenCalledWith('le Great Hall');
+    expect(objet('caissons').visible).toBe(true); // toit d'une salle voisine
+    expect(objet('puits-europe').visible).toBe(false); // l'étage est loin : masqué
+    scene.allerVersOeuvre('bibliotheque-numerique-oeuvres-humanite');
+    images(150);
+    expect(rappels.onArrivee).toHaveBeenCalledWith('bibliotheque-numerique-oeuvres-humanite');
+    expect(heros().position.y).toBeGreaterThan(3);
+    expect(objet('urnes').visible).toBe(false); // le Great Hall n'est plus voisin
+    scene.dispose();
+  });
+
+  it('revient exactement à la vue d’avant après l’inspection d’une œuvre du Met en vitrine', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor });
+    images(30); // la caméra se pose
+    const camera = rendu.camera as THREE.PerspectiveCamera;
+    const avant = camera.position.clone();
+    const regardAvant = camera.quaternion.clone();
+    scene.inspecter('supraconducteur-temperature-ambiante');
+    images(12);
+    expect(camera.position.distanceTo(avant)).toBeGreaterThan(1); // la caméra est partie vers l'œuvre
+    scene.quitterInspection();
+    images(12);
+    expect(camera.position.distanceTo(avant)).toBeLessThan(1e-6);
+    expect(camera.quaternion.angleTo(regardAvant)).toBeLessThan(1e-6);
+    scene.dispose();
+  });
+
+  it('au Met, le chat file s’asseoir au bord du bassin du temple de Dendour', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor, hasard: () => 0 });
+    scene.allerVersOeuvre('supraconducteur-temperature-ambiante');
+    const annonces = rappels.onAnnonce as ReturnType<typeof vi.fn>;
+    const [, bassin] = plan.blocs ?? [];
+    const perchoir = plan.perchoirChat ?? { x: 0, z: 0 };
+    let dansLEau = false;
+    let assis = 0; // images passées assis au perchoir
+    for (let i = 0; i < 400; i++) {
+      images(1);
+      const chat = objet('acteur-chat');
+      const { x, z } = chat.position;
+      if (chat.visible && x > bassin.x0 && x < bassin.x1 && z > bassin.z0 && z < bassin.z1) dansLEau = true;
+      if (chat.visible && Math.hypot(x - perchoir.x, z - perchoir.z) < 0.1) assis++;
+    }
+    expect(annonces).toHaveBeenCalledWith('Un chat s’assoit au bord du bassin du temple de Dendour.');
+    expect(dansLEau).toBe(false);
+    expect(assis).toBeGreaterThan(40); // il reste assis plusieurs secondes à regarder l'eau
+    expect(objet('acteur-chat').visible).toBe(false); // puis l'événement se termine
     scene.dispose();
   });
 

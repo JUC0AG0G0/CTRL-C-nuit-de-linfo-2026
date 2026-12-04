@@ -1,9 +1,7 @@
-import VisiteMusee from '../musees/interieur/VisiteMusee';
-import { OEUVRES_LOUVRE } from '../musees/louvre/oeuvres';
-import { PLAN_LOUVRE } from '../musees/louvre/plan';
+import PageInterieur from '../musees/interieur/PageInterieur';
+import { MUSEE_LOUVRE } from '../musees/louvre/musee';
 
-export { ATTENTE_MAX_CHARGEMENT, DUREE_ANNONCE } from '../musees/interieur/VisiteMusee';
-
+/** Intérieur du Louvre : la page générique, avec les données du Louvre. */
 export default function MuseeLouvre() {
-  return <VisiteMusee nom="Le Louvre" idMusee="louvre" plan={PLAN_LOUVRE} oeuvres={OEUVRES_LOUVRE} />;
+  return <PageInterieur musee={MUSEE_LOUVRE} />;
 }

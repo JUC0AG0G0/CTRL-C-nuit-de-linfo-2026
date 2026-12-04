@@ -88,7 +88,7 @@ Dans `.cursor/mcp.json` (ne le commite pas s'il contient le jeton) :
 - **En local** : il vaut `dev` (en-tête `Authorization: Bearer dev`).
 - **En ligne** : c'est le secret GitHub `MCP_TOKEN`. Demande-le à l'équipe et ne le partage jamais publiquement.
 
-Sans jeton, les cinq outils de lecture marchent ; seul `enregistrer_visite` est refusé.
+Sans jeton, tous les outils de lecture marchent ; seul `enregistrer_visite` est refusé.
 
 ## Exemples de demandes
 

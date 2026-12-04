@@ -59,7 +59,8 @@ vi.mock('../musees/interieur/SceneMusee', () => ({
 }));
 
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
-import MuseeLouvre, { ATTENTE_MAX_CHARGEMENT, DUREE_ANNONCE } from './MuseeLouvre';
+import { ATTENTE_MAX_CHARGEMENT, DUREE_ANNONCE } from '../musees/interieur/PageInterieur';
+import MuseeLouvre from './MuseeLouvre';
 
 function afficher(chemin = '/musee/louvre', state?: unknown) {
   return render(

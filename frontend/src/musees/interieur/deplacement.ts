@@ -33,6 +33,7 @@ export function estLibre(plan: PlanMusee, x: number, z: number, rayon = RAYON_PE
   const auSol =
     plan.zones.some((zone) => dedans(zone.rect, x, z, rayon)) || plan.portes.some((p) => dedans(p.rect, x, z, rayon));
   if (!auSol) return false;
+  if (plan.blocs?.some((b) => dedans({ x0: b.x0 - rayon, z0: b.z0 - rayon, x1: b.x1 + rayon, z1: b.z1 + rayon }, x, z))) return false;
   return obstacles(plan).every((o) => Math.hypot(x - o.x, z - o.z) >= o.rayon + rayon);
 }
 
@@ -74,12 +75,14 @@ export function deplacer(plan: PlanMusee, depuis: Point, dx: number, dz: number,
   return { ...depuis };
 }
 
-/** Hauteur du sol (la rampe de l'escalier monte doucement). */
+/** Hauteur du sol : altitude de la salle, plus la pente de sa rampe s'il y en a une. */
 export function hauteurSol(plan: PlanMusee, x: number, z: number): number {
-  const rampe = zoneEn(plan, x, z)?.rampe;
-  if (!rampe) return 0;
-  const t = (z - rampe.de) / (rampe.a - rampe.de);
-  return Math.min(1, Math.max(0, t)) * rampe.hauteur;
+  const zone = zoneEn(plan, x, z);
+  const base = zone?.altitude ?? 0;
+  const rampe = zone?.rampe;
+  if (!rampe) return base;
+  const t = ((rampe.axe === 'x' ? x : z) - rampe.de) / (rampe.a - rampe.de);
+  return base + Math.min(1, Math.max(0, t)) * rampe.hauteur;
 }
 
 const centre = (r: Rect): Point => ({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 });
@@ -149,6 +152,20 @@ export function chemin(plan: PlanMusee, de: Point, vers: Point): Point[] {
     courant = etape;
   }
   return resultat;
+}
+
+/** Vrai si le trajet (départ puis étapes) ne passe jamais dans un mur, un bassin ou un obstacle (vérifié tous les 25 cm). */
+export function trajetLibre(plan: PlanMusee, de: Point, etapes: readonly Point[], rayon = 0.1): boolean {
+  let courant = de;
+  for (const etape of etapes) {
+    const n = Math.max(1, Math.ceil(Math.hypot(etape.x - courant.x, etape.z - courant.z) / 0.25));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (!estLibre(plan, courant.x + (etape.x - courant.x) * t, courant.z + (etape.z - courant.z) * t, rayon)) return false;
+    }
+    courant = etape;
+  }
+  return true;
 }
 
 /** Salles voisines (reliées par une porte), utilisées pour n'afficher que les salles proches. */

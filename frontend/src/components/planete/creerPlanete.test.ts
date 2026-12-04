@@ -15,8 +15,8 @@ describe('géométrie de la planète', () => {
   it('affiche les sept continents, en relief, entourés d’océan', () => {
     const { geometrie, facesParContinent } = creerGeometriePlanete(12);
     const presents = new Set(facesParContinent.filter((c) => c !== null));
-    expect([...presents].sort()).toEqual(
-      ['afrique', 'amerique-nord', 'amerique-sud', 'asie', 'europe', 'oceanie', 'antarctique'].sort(),
+    expect([...presents].sort((a, b) => a.localeCompare(b))).toEqual(
+      ['afrique', 'amerique-nord', 'amerique-sud', 'asie', 'europe', 'oceanie', 'antarctique'].sort((a, b) => a.localeCompare(b)),
     );
     expect(facesParContinent).toContain(null);
 

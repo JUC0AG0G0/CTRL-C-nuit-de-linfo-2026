@@ -122,7 +122,7 @@ export default function GuideIa() {
 
       <Section titre="Le jeton">
         <p className="m-0">
-          Sans jeton, les cinq outils de lecture marchent. Seule la publication de visites le demande : en local il
+          Sans jeton, tous les outils de lecture marchent. Seule la publication de visites le demande : en local il
           vaut <code>dev</code>, en ligne demande-le à l’équipe et ne le partage jamais publiquement.
         </p>
       </Section>
