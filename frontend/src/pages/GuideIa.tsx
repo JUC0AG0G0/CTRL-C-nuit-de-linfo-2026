@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
@@ -58,6 +58,7 @@ export default function GuideIa() {
           </p>
           <p className="m-0">Adresse du serveur :</p>
           <Code>{URL_MCP}</Code>
+          <BoutonCopier texte={URL_MCP} />
           <p className="m-0 text-sm">
             Cette adresse sert aux clients MCP. Pour visiter le musée dans ton navigateur,{' '}
             <Link to="/">ouvre l’accueil du site</Link>.
@@ -79,6 +80,13 @@ export default function GuideIa() {
             </li>
           ))}
         </ul>
+        <Remarque>
+          Les visites publiées par une IA apparaissent sur la page{' '}
+          <Link to="/parcours" className="underline">
+            Visites guidées
+          </Link>
+          .
+        </Remarque>
       </Section>
 
       <Section titre="Claude">
@@ -171,6 +179,35 @@ function Etapes({ children }: Readonly<{ children: ReactNode }>) {
 
 function Remarque({ children }: Readonly<{ children: ReactNode }>) {
   return <p className="m-0 text-sm font-semibold">{children}</p>;
+}
+
+/** Copie l'adresse du serveur : le presse-papiers peut être refusé (http, permissions). */
+function BoutonCopier({ texte }: Readonly<{ texte: string }>) {
+  const [etat, setEtat] = useState<'repos' | 'copie' | 'echec'>('repos');
+
+  const copier = () => {
+    const presse = navigator.clipboard as Clipboard | undefined;
+    if (!presse) {
+      setEtat('echec');
+      return;
+    }
+    presse.writeText(texte).then(
+      () => setEtat('copie'),
+      () => setEtat('echec'),
+    );
+  };
+
+  const libelles = { copie: 'Adresse copiée', echec: 'Copie impossible : sélectionne l’adresse' };
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" className="jouet-bouton px-4 py-1 text-sm" onClick={copier}>
+        Copier l’adresse
+      </button>
+      <span className="text-sm" role="status">
+        {etat === 'repos' ? '' : libelles[etat]}
+      </span>
+    </div>
+  );
 }
 
 function Code({ children }: Readonly<{ children: string }>) {

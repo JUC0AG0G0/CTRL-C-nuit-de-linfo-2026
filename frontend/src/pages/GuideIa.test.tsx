@@ -1,10 +1,21 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import GuideIa, { URL_MCP } from './GuideIa';
 
+function afficher() {
+  render(
+    <MemoryRouter>
+      <GuideIa />
+    </MemoryRouter>,
+  );
+}
+
 describe('page Guide IA', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it('donne l’adresse en ligne du serveur MCP et les huit outils', () => {
     render(
@@ -43,5 +54,36 @@ describe('page Guide IA', () => {
     ]);
     expect(screen.getByText(/\$\{input:jeton-musee\}/)).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Retour à la planète' })[0].getAttribute('href')).toBe('/');
+  });
+
+  it('renvoie vers la liste des visites publiées', () => {
+    afficher();
+    expect(screen.getByRole('link', { name: 'Visites guidées' }).getAttribute('href')).toBe('/parcours');
+  });
+
+  it('copie l’adresse du serveur', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    afficher();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copier l’adresse' }));
+    expect(await screen.findByText('Adresse copiée')).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(URL_MCP);
+  });
+
+  it('prévient quand le presse-papiers refuse', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('refus')) } });
+    afficher();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copier l’adresse' }));
+    expect(await screen.findByText('Copie impossible : sélectionne l’adresse')).toBeTruthy();
+  });
+
+  it('prévient quand le presse-papiers est absent', () => {
+    vi.stubGlobal('navigator', {});
+    afficher();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copier l’adresse' }));
+    expect(screen.getByText('Copie impossible : sélectionne l’adresse')).toBeTruthy();
   });
 });
