@@ -1,6 +1,7 @@
 # PROD : images buildées, sans Swagger ni pgAdmin, base non exposée.
 # Les valeurs viennent des secrets GitHub (injectés par la CI) :
 #   APP_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (+ DB_SYNC facultatif, true par défaut)
+#   MCP_TOKEN facultatif : sans lui, l'écriture via le serveur MCP est désactivée
 # En local : APP_PORT=24817 POSTGRES_USER=ctrlc POSTGRES_PASSWORD=test POSTGRES_DB=ctrlc \
 #            docker compose -f docker-compose.prod.yml up -d --build
 name: ctrlc
@@ -33,6 +34,10 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?secret POSTGRES_PASSWORD manquant}
       DB_NAME: ${POSTGRES_DB:?secret POSTGRES_DB manquant}
       DB_SYNC: ${DB_SYNC:-true}
+      # Jeton d'écriture du serveur MCP (secret GitHub) ; vide : écriture désactivée
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      # Adresse publique du site, utilisée dans les liens renvoyés par le MCP
+      SITE_URL: ${SITE_URL:-https://ctrlc-ndi-2026.julescorneille.fr}
     depends_on:
       db:
         condition: service_healthy

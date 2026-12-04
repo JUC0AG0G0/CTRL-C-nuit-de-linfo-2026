@@ -45,6 +45,10 @@ services:
       DB_USER: ctrlc
       DB_NAME: ctrlc
       DB_SYNC: "true"
+      # Jeton d'écriture MCP de dev (« dev » par défaut, back joignable seulement depuis ta machine).
+      # La prod utilise le secret GitHub MCP_TOKEN, jamais cette valeur.
+      MCP_TOKEN: ${MCP_TOKEN:-dev}
+      SITE_URL: http://localhost:5173
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
