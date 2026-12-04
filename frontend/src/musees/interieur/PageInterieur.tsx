@@ -139,7 +139,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       </header>
 
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-        <Link to="/exploration" state={{ musee: musee.id }} className="jouet-bouton px-3 py-2 text-sm no-underline">
+        <Link to="/" state={{ musee: musee.id }} className="jouet-bouton px-3 py-2 text-sm no-underline">
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
         <span className="jouet-pastille bg-[var(--creme)] text-sm">

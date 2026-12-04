@@ -26,6 +26,6 @@ describe('<PiedDePage />', () => {
   it('reste visible partout, sauf sur petit écran pendant l’exploration de la planète', () => {
     expect(afficherSur('/a-propos').className).toMatch(/^flex /);
     cleanup();
-    expect(afficherSur('/exploration').className).toMatch(/^hidden md:flex /);
+    expect(afficherSur('/').className).toMatch(/^hidden md:flex /);
   });
 });

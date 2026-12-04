@@ -12,7 +12,7 @@ function afficher(chemin: string, museesDebloques: SlugMusee[] = []) {
   return rendreAvecCasino(
     <Routes>
       <Route path="/musees/:slug" element={<Musee />} />
-      <Route path="/exploration" element={<p>planète</p>} />
+      <Route path="/" element={<p>planète</p>} />
     </Routes>,
     { chemin, sauvegarde: { museesDebloques } },
   );
@@ -22,12 +22,12 @@ describe('<Musee />', () => {
   beforeEach(() => localStorage.clear());
   afterEach(cleanup);
 
-  it('redirige un slug inconnu vers /exploration', () => {
+  it('redirige un slug inconnu vers l’accueil', () => {
     afficher('/musees/nimporte-quoi');
     expect(screen.getByText('planète')).toBeTruthy();
   });
 
-  it('redirige un musée non débloqué vers /exploration', () => {
+  it('redirige un musée non débloqué vers l’accueil', () => {
     afficher('/musees/blackjack', ['fusee']);
     expect(screen.getByText('planète')).toBeTruthy();
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();

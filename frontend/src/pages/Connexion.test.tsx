@@ -15,7 +15,7 @@ function afficher() {
     <MemoryRouter initialEntries={['/connexion']}>
       <Routes>
         <Route path="/connexion" element={<Connexion />} />
-        <Route path="/exploration" element={<h1>Exploration</h1>} />
+        <Route path="/" element={<h1>Exploration</h1>} />
       </Routes>
     </MemoryRouter>,
   );
