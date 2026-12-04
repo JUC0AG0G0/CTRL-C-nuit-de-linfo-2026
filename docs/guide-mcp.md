@@ -26,6 +26,8 @@ Claude et ChatGPT se connectent depuis leurs propres serveurs : ils ont besoin d
 | `proposer_visite` | Compose une visite guidée selon des thèmes et une durée | Non |
 | `enregistrer_visite` | Publie une visite sur le site et renvoie son lien | Oui |
 
+L'IA désigne les musées, les salles et les œuvres par leur nom (« Le Louvre », « Physique », « Les vaccins à ARN messager »), accents et majuscules ignorés. Les réponses ne contiennent que le contenu du musée : aucun identifiant ni champ technique de notre base.
+
 ## Claude
 
 1. Ouvre **Customize > Connectors** et clique sur **Add custom connector**.
