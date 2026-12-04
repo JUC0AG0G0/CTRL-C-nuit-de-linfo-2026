@@ -53,6 +53,7 @@ function afficher(slug = visite.slug) {
       <Routes>
         <Route path="/parcours/:slug" element={<Parcours />} />
         <Route path="/" element={<h1>Accueil</h1>} />
+        <Route path="/parcours" element={<h1>Toutes</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -115,6 +116,15 @@ describe('page Parcours', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Visite introuvable' })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('link', { name: 'Retour à la planète' })[0]);
     expect(await screen.findByRole('heading', { level: 1, name: 'Accueil' })).toBeTruthy();
+  });
+
+  it('mène à la liste de toutes les visites', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(reponse(200, visite)));
+    afficher();
+
+    await screen.findByRole('heading', { level: 1, name: 'Espace et santé pour Léo' });
+    fireEvent.click(screen.getByRole('link', { name: 'Toutes les visites' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Toutes' })).toBeTruthy();
   });
 
   it('signale une erreur et recharge la visite à la demande', async () => {
