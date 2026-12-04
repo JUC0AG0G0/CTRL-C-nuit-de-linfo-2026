@@ -23,7 +23,7 @@ export default function Confidentialite() {
 
       <Section titre="Progression du casino">
         <p className="m-0">
-          Ta progression dans le casino (solde de jetons, musées débloqués, collection de cartes et historique des
+          Ta progression dans le casino (solde de tokens, jeux débloqués, collection de cartes et historique des
           parties) est enregistrée uniquement dans ton navigateur, avec le stockage local (
           <code>localStorage</code>). Elle n’est jamais envoyée au serveur.
         </p>
