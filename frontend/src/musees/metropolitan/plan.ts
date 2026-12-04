@@ -6,6 +6,8 @@ const CREME = 0xf8efda;
 const SAUGE = 0x9db59a;
 const BORDEAUX = 0x8c2f3c;
 const PARQUET = 0xc98b4e;
+/** Altitude de l'étage des galeries européennes (m). */
+export const ETAGE = 3.5;
 
 const TOILES = [0x4f8ef7, 0xef6f8e, 0x6bbf73, 0xf2c14e, 0x9b6cf0, 0x2f6fb3, 0xff9f1c];
 
@@ -31,6 +33,8 @@ export const PLAN_METROPOLITAN: PlanMusee = {
       hauteurMur: 8,
       couleurMur: CALCAIRE,
       couleurSol: 0xf3e6cf,
+      // Large escalier droit vers l'étage, palier en haut.
+      rampe: { de: -8, a: -16, hauteur: ETAGE },
     },
     {
       id: 'europe',
@@ -39,6 +43,7 @@ export const PLAN_METROPOLITAN: PlanMusee = {
       hauteurMur: 4.5,
       couleurMur: SAUGE,
       couleurSol: PARQUET,
+      altitude: ETAGE,
       parquet: true,
     },
     {
@@ -48,9 +53,20 @@ export const PLAN_METROPOLITAN: PlanMusee = {
       hauteurMur: 4.5,
       couleurMur: BORDEAUX,
       couleurSol: PARQUET,
+      altitude: ETAGE,
       parquet: true,
     },
-    { id: 'rampe', nom: 'la rampe du temple', rect: { x0: 30, z0: -22, x1: 36, z1: -4 }, hauteurMur: 4.5, couleurMur: 0xf3e6cf, couleurSol: CALCAIRE },
+    {
+      id: 'rampe',
+      nom: 'la rampe du temple',
+      rect: { x0: 30, z0: -22, x1: 36, z1: -4 },
+      hauteurMur: 4.5,
+      couleurMur: 0xf3e6cf,
+      couleurSol: CALCAIRE,
+      // Rampe douce qui redescend de l'étage vers l'aile du temple.
+      altitude: ETAGE,
+      rampe: { de: -18, a: -8, hauteur: -ETAGE },
+    },
     {
       id: 'dendour',
       nom: 'l’aile du temple de Dendour',
