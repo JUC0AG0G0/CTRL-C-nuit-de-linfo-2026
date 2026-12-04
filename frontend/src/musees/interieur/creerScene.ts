@@ -28,19 +28,15 @@ import { type TypeEvenement, creerHasard, creerPlanificateur } from './evenement
 import { type CommandeInspection, creerInspection } from './inspection';
 import { type NiveauQualite, creerMesureQualite } from './qualite';
 import type { PlanMusee, Point, Zone } from './types';
+import type { DecorMusee } from './definition';
 import {
   MUR_BAS,
-  creerArcs,
   creerBancs,
-  creerColimacon,
   creerHalos,
-  creerMassifs,
   creerMurs,
-  creerPyramide,
   creerSocles,
   creerSols,
   creerTableaux,
-  creerVerriere,
   creerVitrine,
   hauteurSocle,
   segmentsMurs,
@@ -55,10 +51,14 @@ import {
   geometrieTeteVisiteur,
   geometrieTorche,
 } from './modeles/personnages';
-import { creerSculpture } from './modeles/sculptures';
+import { type RegistreSculptures, creerSculpture } from './modeles/sculptures';
 
 export interface OptionsSceneMusee {
   plan: PlanMusee;
+  /** Sculptures des œuvres (par slug) ; une œuvre sans sculpture devient un cube doré. */
+  sculptures?: RegistreSculptures;
+  /** Décor propre au musée (coupoles, verrières…). */
+  decor?: DecorMusee;
   /** Clic sur une œuvre en vue spectateur. */
   onOeuvre?: (slug: string) => void;
   /** Le héros est arrivé devant l'œuvre demandée depuis la liste. */
@@ -160,22 +160,16 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const halos = creerHalos(plan, mats);
   scene.add(halos);
   const zoneParId = new Map(plan.zones.map((z) => [z.id, z]));
-  /** Toits (pyramide, arcs, verrière) : masqués dans la salle du héros et sous la caméra, pour ne pas gêner la vue. */
+  /** Toits : masqués dans la salle du héros et sous la caméra, pour ne pas gêner la vue. */
   const toits: { zone: Zone; objet: THREE.Object3D }[] = [];
-  const hall = zoneParId.get('hall');
-  if (hall) {
-    toits.push({ zone: hall, objet: creerPyramide(hall, mats) });
-    const colimacon = plan.obstacles[0];
-    scene.add(creerColimacon(colimacon.x, colimacon.z, hall.hauteurMur, mats));
+  /** Décor rattaché à une salle : affiché seulement quand la salle est visible. */
+  const decorsDeSalle: { zone: string; objet: THREE.Object3D }[] = [];
+  for (const { objet, zone, toit } of options.decor?.(plan, mats) ?? []) {
+    scene.add(objet);
+    const salle = zone ? zoneParId.get(zone) : undefined;
+    if (toit && salle) toits.push({ zone: salle, objet });
+    else if (zone) decorsDeSalle.push({ zone, objet });
   }
-  const galerie = zoneParId.get('galerie');
-  if (galerie) toits.push({ zone: galerie, objet: creerArcs(galerie, mats) });
-  const cour = zoneParId.get('cour');
-  if (cour) {
-    toits.push({ zone: cour, objet: creerVerriere(cour, mats) });
-    scene.add(creerMassifs(plan.obstacles.filter((o) => zoneEn(plan, o.x, o.z)?.id === 'cour'), mats));
-  }
-  for (const t of toits) scene.add(t.objet);
   const majToits = () => {
     for (const { zone, objet } of toits) {
       // Marge de 6 m : un toit juste à côté de la caméra passerait encore devant le héros.
@@ -191,7 +185,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const oeuvres = plan.emplacements.map((e) => {
     const sol = hauteurSol(plan, e.x, e.z);
     const socle = hauteurSocle(e, plan);
-    const groupe = creerSculpture(e.slug, mats);
+    const groupe = creerSculpture(e.slug, mats, options.sculptures ?? {});
     groupe.position.set(e.x, sol + socle, e.z);
     groupe.rotation.y = e.regard;
     scene.add(groupe);
@@ -310,12 +304,16 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const afficherOeuvres = () => {
     for (const o of oeuvres) o.groupe.visible = visibles.has(o.emplacement.zone) && o.emplacement.slug !== inspectee;
   };
+  const afficherDecors = () => {
+    for (const d of decorsDeSalle) d.objet.visible = visibles.has(d.zone);
+  };
   const majZone = () => {
     const zone = zoneEn(plan, etatHeros.x, etatHeros.z);
     if (!zone || zone === zoneCourante) return;
     zoneCourante = zone;
     visibles = new Set([zone.id, ...voisines(plan, zone.id)]);
     afficherOeuvres();
+    afficherDecors();
     options.onZone?.(zone.nom);
   };
 

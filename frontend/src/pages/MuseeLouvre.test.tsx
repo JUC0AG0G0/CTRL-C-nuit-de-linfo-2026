@@ -58,7 +58,8 @@ vi.mock('../musees/interieur/SceneMusee', () => ({
   },
 }));
 
-import MuseeLouvre, { DUREE_ANNONCE } from './MuseeLouvre';
+import { DUREE_ANNONCE } from '../musees/interieur/PageInterieur';
+import MuseeLouvre from './MuseeLouvre';
 
 function afficher(chemin = '/musee/louvre') {
   return render(

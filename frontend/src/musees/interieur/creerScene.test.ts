@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MUSEE_LOUVRE } from '../louvre/musee';
 import { PLAN_LOUVRE } from '../louvre/plan';
 import { MUR_BAS, segmentsMurs } from './modeles/decor';
 
@@ -83,10 +84,11 @@ function surEcran(p: THREE.Vector3): { x: number; y: number } {
 
 describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
   let conteneur: HTMLDivElement;
-  let rappels: Required<Omit<OptionsSceneMusee, 'plan' | 'hasard'>>;
+  let rappels: Required<Omit<OptionsSceneMusee, 'plan' | 'hasard' | 'sculptures' | 'decor'>>;
 
   function creer(options: Partial<OptionsSceneMusee> = {}) {
-    const scene = creerSceneMusee(conteneur, { plan: PLAN_LOUVRE, ...rappels, hasard: () => 0.5, ...options });
+    const { sculptures, decor } = MUSEE_LOUVRE;
+    const scene = creerSceneMusee(conteneur, { plan: PLAN_LOUVRE, sculptures, decor, ...rappels, hasard: () => 0.5, ...options });
     const canvas = conteneur.querySelector('canvas') as HTMLCanvasElement;
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 800, height: 600 } as DOMRect);
     scene.redimensionner(800, 600);

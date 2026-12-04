@@ -6,6 +6,7 @@ import CartelOeuvre from './CartelOeuvre';
 import Joystick from './Joystick';
 import { creerMateriaux, fusionner } from './modeles/fusion';
 import { aUneSculpture, creerSculpture } from './modeles/sculptures';
+import { SCULPTURES_LOUVRE } from '../louvre/sculptures';
 import { segmentsMurs } from './modeles/decor';
 import { PLAN_LOUVRE } from '../louvre/plan';
 
@@ -70,13 +71,13 @@ describe('modèles et données', () => {
   it('a une sculpture pour chaque œuvre, en au plus deux maillages', () => {
     const mats = creerMateriaux();
     for (const o of OEUVRES_LOUVRE) {
-      expect(aUneSculpture(o.slug)).toBe(true);
-      const groupe = creerSculpture(o.slug, mats);
+      expect(aUneSculpture(o.slug, SCULPTURES_LOUVRE)).toBe(true);
+      const groupe = creerSculpture(o.slug, mats, SCULPTURES_LOUVRE);
       expect(groupe.children.length).toBeGreaterThanOrEqual(1);
       expect(groupe.children.length).toBeLessThanOrEqual(2);
     }
-    expect(aUneSculpture('inconnue')).toBe(false);
-    expect(creerSculpture('inconnue', mats).children).toHaveLength(1); // repli : un cube doré
+    expect(aUneSculpture('inconnue', SCULPTURES_LOUVRE)).toBe(false);
+    expect(creerSculpture('inconnue', mats, SCULPTURES_LOUVRE).children).toHaveLength(1); // repli : un cube doré
     expect(fusionner([]).getAttribute('position')).toBeUndefined();
   });
 
