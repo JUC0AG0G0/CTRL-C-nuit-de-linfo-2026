@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
+import BoutonRegles from '../../commun/BoutonRegles';
 import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
 import { MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
@@ -68,6 +69,9 @@ export default function Fusee({ maintenant = () => performance.now() }: Readonly
 
   return (
     <section aria-label="Pas de tir de la fusée" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
+      <div className="flex justify-end">
+        <BoutonRegles slug="fusee" />
+      </div>
       {etat === null ? (
         <>
           <p className="m-0 text-lg">

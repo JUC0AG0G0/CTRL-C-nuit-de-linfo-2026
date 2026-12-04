@@ -164,7 +164,7 @@ it('crie « Menteur ! » quand aucune surenchère n\'est possible', () => { /* a
 - Modifier `frontend/src/casino/musees.ts` : `des-menteurs`, `disponible: true`
 
 **Interfaces :**
-- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `SelecteurMise`, les tâches 1 et 2.
+- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `BoutonRegles`, `SelecteurMise`, les tâches 1 et 2.
 - Produit :
   - `export default function De(props: { valeur?: number; cache?: boolean }): JSX.Element` : `role="img"`, `aria-label` « Dé : 5 » ou « Dé caché », points dessinés en CSS ou en SVG ;
   - `export default function DesMenteurs()`.
@@ -176,6 +176,8 @@ Déroulé :
 4. Révélation : tous les dés, le compte (« 2 dés montrent 3 : l'annonce était fausse »), qui perd un dé, puis « Manche suivante » (`mancheSuivante`, et l'IA ouvre si c'est à elle).
 5. Fin : gagnant, gain, `crediter(gainDes(etat), 'des-menteurs', …)`, puis « Nouvelle partie ». Le nombre de dés restants de chacun reste visible pendant toute la partie.
 
+Bouton des règles : en haut du panneau, `<div className="flex justify-end"><BoutonRegles slug="des-menteurs" /></div>`, comme dans `Blackjack.tsx` et `Fusee.tsx`. Il reste hors de la zone d'actions, pour que le focus de phase n'y aille pas. Les textes existent déjà dans `REGLES_JEUX['des-menteurs']` (`casino/regles-jeux.ts`) : les relire et les corriger si l'implémentation diffère.
+
 - [ ] **Étape 1 : écrire les tests** (mock de `nouvellePartie` et de `decisionIa` pour fixer les dés et les réponses)
 
 ```ts
@@ -185,6 +187,11 @@ it('l\'IA répond dans le même clic que l\'annonce du joueur');
 it('désactive « Annoncer » pour une annonce qui n\'est pas une surenchère');
 it('n\'expose pas les dés de l\'IA pendant la manche', () => { /* 5 « Dé caché », aucun « Dé : » pour l'IA */ });
 it('un double clic sur « Menteur ! » ne joue qu\'une fois');
+it('propose les règles du jeu', () => {
+  // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
+  expect(screen.getByRole('button', { name: 'Règles' })).toBeTruthy();
+  expect(screen.getByText(REGLES_JEUX['des-menteurs'].but)).toBeTruthy();
+});
 ```
 
 - [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**

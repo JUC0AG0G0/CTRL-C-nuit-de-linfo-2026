@@ -100,10 +100,12 @@ it('changer gagne environ 2 fois sur 3', () => {
 - Test : `frontend/src/casino/musees.test.ts` (ajout)
 
 **Interfaces :**
-- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `SelecteurMise`, le composant `Carte`, la tâche 1.
+- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `BoutonRegles`, `SelecteurMise`, le composant `Carte`, la tâche 1.
 - Produit : `export default function Bonneteau()`.
 
 Phases du composant : `mise` → « Jouer » (`debiter`, `placer`) → `montre` (la carte est visible) → « Éteindre la lumière » → `noir` (scène sombre, gobelets désactivés, minuteur de `BONNETEAU_DUREE_NOIR_MS`) → `choix` (3 boutons « Gobelet N ») → `decision` (le gobelet soulevé est vide ; boutons « Garder », « Changer » et « Doubler la mise ») → `terminee` (tous les gobelets sont révélés, puis `crediter(gain, 'bonneteau', { mise, gain, decisions: { decision, gagne, aDouble } })`).
+
+Bouton des règles : en haut du panneau, `<div className="flex justify-end"><BoutonRegles slug="bonneteau" /></div>`, comme dans `Blackjack.tsx` et `Fusee.tsx`. Il reste hors de la zone d'actions, pour que le focus de phase n'y aille pas. Les textes existent déjà dans `REGLES_JEUX.bonneteau` (`casino/regles-jeux.ts`) : les relire et les corriger si l'implémentation diffère.
 
 - [ ] **Étape 1 : écrire les tests** (`vi.useFakeTimers()`, mock de `placer` pour fixer la position)
 
@@ -116,6 +118,11 @@ it('ne montre ni la carte ni la position pendant le choix', () => {
 it('désactive les gobelets pendant le noir');
 it('annule le minuteur du noir au démontage', () => { unmount(); vi.runAllTimers(); /* aucune erreur, aucun setState */ });
 it('désactive « Doubler la mise » si le solde ne couvre pas une seconde mise');
+it('propose les règles du jeu', () => {
+  // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
+  expect(screen.getByRole('button', { name: 'Règles' })).toBeTruthy();
+  expect(screen.getByText(REGLES_JEUX.bonneteau.but)).toBeTruthy();
+});
 // musees.test.ts (ajout)
 it('au moins un musée disponible est gratuit', () =>
   expect(MUSEES.some(m => m.disponible && PRIX_ENTREE_MUSEE[m.slug] === 0)).toBe(true));

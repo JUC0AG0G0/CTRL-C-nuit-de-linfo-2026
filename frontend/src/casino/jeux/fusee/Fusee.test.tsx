@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REGLES_JEUX } from '../../regles-jeux';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
 import Fusee from './Fusee';
@@ -165,6 +166,17 @@ describe('<Fusee />', () => {
     decollerAvec();
     fireEvent.click(bouton('Nouveau vol'));
     expect(document.activeElement).toBe(bouton('Décoller'));
+  });
+
+  it('propose les règles de la Fusée sans prendre le focus au décollage', () => {
+    avecExplosion(3);
+    rendre();
+    // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
+    expect(bouton('Règles')).toBeTruthy();
+    expect(screen.getByText(REGLES_JEUX.fusee.but)).toBeTruthy();
+
+    fireEvent.click(bouton('Décoller'));
+    expect(document.activeElement).toBe(bouton('Encaisser'));
   });
 
   it('désactive Décoller si le solde ne couvre pas la mise minimale', () => {
