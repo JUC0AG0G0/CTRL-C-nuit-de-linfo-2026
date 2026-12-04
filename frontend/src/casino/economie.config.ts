@@ -18,7 +18,7 @@ export const HISTORIQUE_MAX = 50;
 export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
   bonneteau: 0,
   fusee: 50,
-  blackjack: 0,
+  blackjack: 100,
   bluff: 150,
   'des-menteurs': 250,
 };

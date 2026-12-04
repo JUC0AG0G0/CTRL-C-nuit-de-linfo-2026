@@ -34,6 +34,11 @@ const NOMBRE_CARTES = 52;
 /** Somme des numéros des 3 gobelets : le troisième vaut 3 − les deux autres. */
 const SOMME_GOBELETS = 3;
 
+/** Le gobelet qui n'est ni `a` ni `b` (deux gobelets différents). */
+export function gobeletRestant(a: Gobelet, b: Gobelet): Gobelet {
+  return (SOMME_GOBELETS - a - b) as Gobelet;
+}
+
 /** Tire la carte puis le gobelet qui la cache. */
 export function placer(mise: number, hasard: Hasard): EtatBonneteau {
   const carte = paquetComplet()[hasard.entier(NOMBRE_CARTES)];
@@ -75,7 +80,7 @@ export function doubler(etat: EtatBonneteau): EtatBonneteau {
 /** Garder le premier choix ou changer pour le dernier gobelet fermé, puis révéler la carte. */
 export function decider(etat: EtatBonneteau, decision: ChoixFinal): EtatBonneteau {
   if (etat.statut !== 'decision' || etat.choix === null || etat.souleve === null) return etat;
-  const final = decision === 'garder' ? etat.choix : SOMME_GOBELETS - etat.choix - etat.souleve;
+  const final = decision === 'garder' ? etat.choix : gobeletRestant(etat.choix, etat.souleve);
   const gagne = final === etat.position;
   return {
     ...etat,

@@ -29,7 +29,7 @@ export const MUSEES: readonly Musee[] = [
     slug: 'bonneteau',
     jeu: 'Le Bonneteau',
     ordre: 1,
-    disponible: false,
+    disponible: true,
     continent: 'europe',
     exposition: 'Une carte se cache sous trois gobelets : faut-il garder son choix ou changer d’avis ?',
   }),
