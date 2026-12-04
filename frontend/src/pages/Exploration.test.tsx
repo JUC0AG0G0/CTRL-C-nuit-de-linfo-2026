@@ -58,7 +58,7 @@ import Exploration from './Exploration';
 
 function afficher(state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[{ pathname: '/exploration', state }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/', state }]}>
       <CasinoProvider>
         <Exploration />
       </CasinoProvider>

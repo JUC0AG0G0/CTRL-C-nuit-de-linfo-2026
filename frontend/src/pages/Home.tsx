@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
+import { retenirIntroVue } from '../intro';
 import './Home.css';
 
 const ATTENTE_DEPART_MS = 2500;
@@ -25,7 +26,10 @@ export default function Home() {
   useEffect(() => {
     if (!depart) return;
     const minuteur = setTimeout(
-      () => navigate('/exploration', { replace: true, state: { arriveeVitesse: true } }),
+      () => {
+        retenirIntroVue();
+        navigate('/', { replace: true, state: { arriveeVitesse: true } });
+      },
       dureeTransition('depart'),
     );
     return () => clearTimeout(minuteur);
