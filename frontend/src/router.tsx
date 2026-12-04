@@ -43,6 +43,10 @@ export const router = createBrowserRouter([
         lazy: () => import('./pages/MuseeDuPalais').then((m) => ({ Component: m.default })),
       },
       { path: 'guide-ia', element: <GuideIa /> },
+      {
+        path: 'musee/masp',
+        lazy: () => import('./pages/MuseeMASP').then((m) => ({ Component: m.default })),
+      },
       // Visite guidée publiée (par l'équipe ou par une IA via le serveur MCP).
       {
         path: 'parcours/:slug',

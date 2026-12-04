@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MUSEE_LOUVRE } from '../louvre/musee';
 import { MUSEE_METROPOLITAN } from '../metropolitan/musee';
 import { PLAN_LOUVRE } from '../louvre/plan';
+import { PLAN_MASP } from '../masp/plan';
+import { MUSEE_MASP } from '../masp/musee';
 import { MUR_BAS, segmentsMurs } from './modeles/decor';
 
 // jsdom n'a pas WebGL : on remplace uniquement le moteur de rendu.
@@ -133,6 +135,30 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     scene.dispose();
     expect(conteneur.querySelector('canvas')).toBeNull();
     expect(rendu.dispose).toHaveBeenCalled();
+  });
+
+  it('monte la scène MASP avec le moteur commun, sans escalier du Louvre', () => {
+    const { scene } = creer({ plan: PLAN_MASP, sculptures: MUSEE_MASP.sculptures, decor: MUSEE_MASP.decor });
+    expect(rappels.onZone).toHaveBeenCalledWith('la praça couverte');
+    expect(sceneMusee().getObjectByName('oeuvre-nouveau-genre-musical-mondial')).toBeTruthy();
+    expect(sceneMusee().getObjectByName('volume-suspendu-masp')?.visible).toBe(false);
+    const ombres = objet('ombres') as THREE.InstancedMesh;
+    const visiteurs = objet('visiteurs') as THREE.InstancedMesh;
+    expect(ombres.frustumCulled).toBe(false);
+    expect(visiteurs.frustumCulled).toBe(false);
+    expect((ombres.material as THREE.MeshBasicMaterial).polygonOffset).toBe(true);
+    expect(rendu.camera?.position.distanceTo(new THREE.Vector3(0, 1, 0))).toBeCloseTo(14);
+    images(20);
+    const position = new THREE.Vector3();
+    const matrice = new THREE.Matrix4();
+    expect(visiteurs.count).toBe(4);
+    PLAN_MASP.foule.forEach((point, index) => {
+      visiteurs.getMatrixAt(index, matrice);
+      matrice.decompose(position, new THREE.Quaternion(), new THREE.Vector3());
+      expect(position.x).toBeCloseTo(point.x);
+      expect(position.z).toBeCloseTo(point.z);
+    });
+    scene.dispose();
   });
 
   it('marche au clavier (ZQSD / WASD / flèches), sauf dans un champ de saisie', () => {

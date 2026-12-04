@@ -16,6 +16,7 @@ const faux = vi.hoisted(() => ({
     animationsActives: vi.fn(),
     revelerSurprise: vi.fn(),
     plongerVers: vi.fn(),
+    emergerDe: vi.fn(),
   },
   precharger: vi.fn(() => Promise.resolve()),
 }));
@@ -75,6 +76,31 @@ describe('entrer dans un musée depuis la planète', () => {
     expect(screen.queryByText(/Dans le musée/)).toBeNull();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(20);
+    });
+    expect(screen.getByText(/Dans le musée/).textContent).toContain('"nuages":true');
+  });
+
+  it('permet d’entrer dans le MASP depuis la fiche de l’Amérique du Sud', async () => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    render(
+      <CasinoProvider>
+        <MemoryRouter initialEntries={['/exploration']}>
+          <Routes>
+            <Route path="/exploration" element={<Exploration />} />
+            <Route path="/musee/masp" element={<Musee />} />
+          </Routes>
+        </MemoryRouter>
+      </CasinoProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Amérique du Sud/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+
+    const masp = MUSEES.find((m) => m.id === 'masp')!;
+    expect(faux.controle.plongerVers).toHaveBeenCalledWith(...positionCarte(masp));
+    expect(faux.precharger).toHaveBeenCalledWith('/musee/masp');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ATTENTE_PLONGEON_MS + DUREE_ACCUMULATION_MS + 10);
     });
     expect(screen.getByText(/Dans le musée/).textContent).toContain('"nuages":true');
   });

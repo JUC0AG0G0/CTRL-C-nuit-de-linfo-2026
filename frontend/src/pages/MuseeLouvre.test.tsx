@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ControleMusee } from '../musees/interieur/creerScene';
 import { OEUVRES_LOUVRE } from '../musees/louvre/oeuvres';
@@ -58,7 +58,12 @@ vi.mock('../musees/interieur/SceneMusee', () => ({
   },
 }));
 
-import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
+vi.mock('../musees/interieurs', async (original) => ({
+  ...(await original<typeof import('../musees/interieurs')>()),
+  prechargerPlanete: () => Promise.resolve(),
+}));
+
+import { DUREE_ACCUMULATION_MS, DUREE_NUAGES_MS } from '../components/TransitionNuages';
 import { ATTENTE_MAX_CHARGEMENT, DUREE_ANNONCE } from '../musees/interieur/PageInterieur';
 import MuseeLouvre from './MuseeLouvre';
 
@@ -177,6 +182,34 @@ describe('<MuseeLouvre />', () => {
     expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
     act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
     expect(screen.queryByTestId('nuages')).toBeNull();
+  });
+
+  it('retour à la planète : les nuages s’accumulent, puis on part sous leur couverture', async () => {
+    vi.useFakeTimers();
+    function Planete() {
+      const { state } = useLocation();
+      return <p>Sur la planète {JSON.stringify(state)}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/musee/louvre']}>
+        <Routes>
+          <Route path="/musee/louvre" element={<MuseeLouvre />} />
+          <Route path="/" element={<Planete />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('link', { name: /planète/ }));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--accumulation');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DUREE_ACCUMULATION_MS - 10);
+    });
+    expect(screen.queryByText(/Sur la planète/)).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20);
+    });
+    const arrivee = screen.getByText(/Sur la planète/).textContent;
+    expect(arrivee).toContain('"musee":"louvre"');
+    expect(arrivee).toContain('"nuages":true');
   });
 
   it('sans 3D, les nuages s’écartent quand même au bout d’un moment', () => {

@@ -252,11 +252,16 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     VISITEURS + 4,
   );
   ombres.name = 'ombres';
+  // Les matrices des ombres changent à chaque image ; leur sphère de culling initiale devient vite fausse.
+  ombres.frustumCulled = false;
   scene.add(ombres);
 
   const corps = new THREE.InstancedMesh(geometrieCorpsVisiteur(), mats.teinte, VISITEURS);
   const tetes = new THREE.InstancedMesh(geometrieTeteVisiteur(), mats.teinte, VISITEURS);
   corps.name = 'visiteurs';
+  // Les visiteurs circulent entre les salles : ne pas culler leur maillage sur une borne calculée au départ.
+  corps.frustumCulled = false;
+  tetes.frustumCulled = false;
   scene.add(corps, tetes);
   const couleur = new THREE.Color();
   const pointsDeVue = plan.emplacements.map((e) => ({ e, p: pointDeVue(e) }));
@@ -293,7 +298,8 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const planificateur = creerPlanificateur(hasard);
 
   // --- État de la caméra et des modes -----------------------------------------
-  let distance = DISTANCE_DEFAUT;
+  const distanceInitiale = plan.decors.some((decor) => decor.type === 'volume-masp') ? 14 : DISTANCE_DEFAUT;
+  let distance = distanceInitiale;
   let cibleLisse: Vec3 = { x: etatHeros.x, y: 1, z: etatHeros.z };
   let mode: Mode = 'libre';
   const transition = { de: { position: cibleLisse, cible: cibleLisse }, vers: { position: cibleLisse, cible: cibleLisse }, t: 0 };
@@ -588,9 +594,14 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
 
   /** Un visiteur : foule immobile, marche vers une œuvre, ou pause devant elle. Renvoie vrai s'il marche. */
   const majVisiteur = (v: Visiteur, dt: number): boolean => {
-    if (v.foule && etoile) {
-      // La petite foule reste devant l'œuvre star et se dandine.
-      v.cap = Math.atan2(etoile.x - v.x, etoile.z - v.z);
+    if (v.foule) {
+      // Les visiteurs déclarés dans la foule restent dans le champ et regardent une œuvre proche.
+      const oeuvre = etoile ?? pointsDeVue.reduce<(typeof pointsDeVue)[number] | undefined>((proche, candidate) =>
+        !proche || Math.hypot(candidate.p.x - v.x, candidate.p.z - v.z) < Math.hypot(proche.p.x - v.x, proche.p.z - v.z)
+          ? candidate
+          : proche,
+      undefined)?.e;
+      if (oeuvre) v.cap = Math.atan2(oeuvre.x - v.x, oeuvre.z - v.z);
       v.phase += dt * 2;
       return false;
     }
