@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import RetourPlanete from '../components/RetourPlanete';
 import { chargerParcours, type Etape, ParcoursIntrouvable, type ParcoursDetail } from '../parcours/api';
 
@@ -49,7 +49,12 @@ export default function Parcours() {
           </Message>
         )}
         {etat.statut === 'pret' && <Visite parcours={etat.parcours} />}
-        <RetourPlanete className="self-center" />
+        <nav aria-label="Suite de la visite" className="flex flex-wrap justify-center gap-3">
+          <Link to="/parcours" className="jouet-bouton px-4 py-2 font-semibold no-underline">
+            Toutes les visites
+          </Link>
+          <RetourPlanete />
+        </nav>
       </div>
     </div>
   );
