@@ -110,7 +110,7 @@ describe('déplacements', () => {
   });
 
   it('connaît les salles voisines', () => {
-    expect(voisines(plan, 'hall').sort()).toEqual(['cour', 'daru', 'galerie']);
+    expect(voisines(plan, 'hall').sort((a, b) => a.localeCompare(b))).toEqual(['cour', 'daru', 'galerie']);
     expect(voisines(plan, 'daru')).toEqual(['hall']);
   });
 
