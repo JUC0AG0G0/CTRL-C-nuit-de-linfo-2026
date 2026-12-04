@@ -38,7 +38,7 @@ function AccesMusee({ musee }: Readonly<{ musee: Musee }>) {
   const prix = PRIX_ENTREE_MUSEE[musee.slug];
   const manque = prix - solde;
   const entrer = () => {
-    if (debloquerMusee(musee.slug)) navigate(chemin);
+    if (debloquerMusee(musee.slug)) void navigate(chemin);
   };
 
   return (

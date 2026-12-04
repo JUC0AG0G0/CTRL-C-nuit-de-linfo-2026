@@ -56,6 +56,14 @@ describe('<PanneauMusee />', () => {
     expect(screen.getByText('page du musée')).toBeTruthy();
   });
 
+  it('reste sur place si le déblocage est refusé', () => {
+    // Le panneau croit le musée ouvert, mais le catalogue (relu par CasinoContext) le garde fermé.
+    afficher({ ...museeParSlug('blackjack')!, disponible: true });
+    fireEvent.click(screen.getByRole('button', { name: /^Entrer/ }));
+    expect(lireSauvegarde().solde).toBe(SOLDE_DEPART);
+    expect(screen.queryByText('page du musée')).toBeNull();
+  });
+
   it('annonce une entrée gratuite quand le prix est nul', () => {
     afficher(bonneteau);
     expect(screen.getByRole('button', { name: 'Entrer (gratuit)' })).toBeTruthy();
