@@ -61,7 +61,7 @@ export const MUSEES: readonly Musee[] = [
     slug: 'des-menteurs',
     jeu: 'Les Dés menteurs',
     ordre: 5,
-    disponible: false,
+    disponible: true,
     continent: 'amerique-sud',
     exposition: 'Des dés cachés sous des gobelets : annonce, bluffe, et calcule tes chances.',
   }),
