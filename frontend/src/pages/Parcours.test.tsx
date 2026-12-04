@@ -113,7 +113,7 @@ describe('page Parcours', () => {
     afficher('inconnue');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Visite introuvable' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: 'Retour au musée' }));
+    fireEvent.click(screen.getAllByRole('link', { name: 'Retour à la planète' })[0]);
     expect(await screen.findByRole('heading', { level: 1, name: 'Accueil' })).toBeTruthy();
   });
 

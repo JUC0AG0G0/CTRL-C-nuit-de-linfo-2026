@@ -22,7 +22,7 @@ function afficher(solde: number) {
   return rendreAvecCasino(
     <Routes>
       <Route path="/secours" element={<Secours />} />
-      <Route path="/exploration" element={<p>planète</p>} />
+      <Route path="/" element={<p>planète</p>} />
     </Routes>,
     { chemin: '/secours', sauvegarde: { solde } },
   );

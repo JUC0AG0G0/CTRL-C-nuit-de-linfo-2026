@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import RetourPlanete from '../components/RetourPlanete';
 import { CLE_PROFIL, LIMITE_PSEUDO, lirePseudo, pseudoValide } from '../profil';
 
 export default function Connexion() {
@@ -44,7 +45,7 @@ export default function Connexion() {
   return (
     <div className="grid min-h-dvh place-items-center bg-[#161a4d] px-4 py-8">
       <section className="jouet-panneau jouet-apparition w-full max-w-md p-5 sm:p-8">
-        <Link to="/" className="font-semibold underline">← Accueil</Link>
+        <RetourPlanete />
         <h1 className="mt-4 text-3xl font-bold">Ton profil de visite</h1>
         <p className="mt-2">Choisis le pseudo qui t’accompagnera pendant ta visite.</p>
         <form className="mt-5 grid gap-3" onSubmit={enregistrer} noValidate>

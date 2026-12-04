@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
@@ -143,9 +142,6 @@ export default function GuideIa() {
         </ul>
       </Section>
 
-      <Link to="/" className="jouet-bouton self-center px-5 py-2 no-underline">
-        Retour au musée
-      </Link>
     </PageInfo>
   );
 }
