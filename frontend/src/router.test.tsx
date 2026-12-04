@@ -31,6 +31,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/exploration', /exploration/i],
     ['/musee/louvre', /louvre/i],
     ['/musee/metropolitan', /le met/i],
+    ['/musee/musee-du-palais', /le musée du palais/i],
   ])('%s affiche son titre', async (chemin, titre) => {
     afficher(chemin);
     expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();

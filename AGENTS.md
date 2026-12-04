@@ -155,7 +155,7 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Intérieurs de musées (`frontend/src/musees/`)
 
-Le Louvre (`/musee/louvre`) et le Met (`/musee/metropolitan`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse). Le moteur et la page sont communs à tous les musées : pour en ajouter un, on n'écrit que ses données.
+Le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`) et le Musée du Palais (`/musee/musee-du-palais`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse). Le moteur et la page sont communs à tous les musées : pour en ajouter un, on n'écrit que ses données.
 
 - **Données** (`musees/<musee>/`) : `oeuvres.ts` (slug, année, domaine, titre, résumé, description), `plan.ts` (salles, portes, emplacements des œuvres, obstacles ronds, `blocs` rectangulaires, bancs, tableaux, foule, `flanerie`, `perchoirChat`, point de départ), `sculptures.ts` (registre slug → modèle), `decor.ts` (décor propre au musée, optionnel) et `musee.ts`, qui réunit le tout dans un `InterieurMusee` (`interieur/definition.ts`). Les œuvres sont les réussites imaginées du tableur « Brainstorming contenus musées », avec les mêmes slugs, titres et années que le seed du backend. **Ne jamais publier les notes de l'équipe** (« à préciser », « devra être », « Il faudra ») : un test le vérifie.
 - **Page** : `pages/Musee<Nom>.tsx` n'est qu'une enveloppe de `interieur/PageInterieur.tsx` (`<PageInterieur musee={MUSEE_…} />`), plus une route chargée à la demande dans `router.tsx`. Ne jamais copier une page de musée : tout se règle par les données.
