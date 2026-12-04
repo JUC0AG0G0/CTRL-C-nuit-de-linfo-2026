@@ -1,5 +1,5 @@
 import { formater, MESSAGES_BONNETEAU, pourcentage } from '../../coach/messages';
-import { BONNETEAU_GARDES_ALERTE } from '../../economie.config';
+import { BONNETEAU_COACH_FREQUENCE, BONNETEAU_GARDES_ALERTE } from '../../economie.config';
 import { estObjet } from '../../sauvegarde/stockage';
 import type { MessageCoach, ResumeManche } from '../../types';
 import type { ChoixFinal, DecisionsBonneteau } from './bonneteau.regles';
@@ -59,4 +59,11 @@ function formaterTaux({ parties, victoires }: Taux): string {
 export function coachBilan(manches: readonly ResumeManche[]): MessageCoach {
   const taux = tauxVictoire(manches);
   return message('bilan', { changer: formaterTaux(taux.changer), garder: formaterTaux(taux.garder) });
+}
+
+/** Après une manche : l'alerte d'abord, sinon le bilan toutes les BONNETEAU_COACH_FREQUENCE manches de la visite. */
+export function coachApresManche(manches: readonly ResumeManche[], manchesVisite: number): MessageCoach | null {
+  const alerte = coachGardeRepetee(manches);
+  if (alerte) return alerte;
+  return manchesVisite % BONNETEAU_COACH_FREQUENCE === 0 ? coachBilan(manches) : null;
 }

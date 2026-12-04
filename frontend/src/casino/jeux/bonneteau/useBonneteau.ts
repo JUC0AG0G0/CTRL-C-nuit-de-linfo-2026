@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hasardCrypto } from '../../commun/hasard';
 import { useEtatJeu } from '../../commun/useEtatJeu';
 import { BONNETEAU_DUREE_NOIR_MS } from '../../economie.config';
@@ -17,6 +17,8 @@ export interface PartieBonneteau {
 export interface ControleBonneteau {
   /** `null` : phase « mise », aucune partie en cours. */
   partie: PartieBonneteau | null;
+  /** Manches terminées pendant la visite (l'historique, plafonné, ne peut pas les compter). */
+  manchesTerminees: number;
   /** La règle l'autorise ET le solde couvre une seconde mise. */
   peutDoubler: boolean;
   jouer(mise: number): void;
@@ -36,6 +38,7 @@ export function useBonneteau(): ControleBonneteau {
   const { solde, debiter, crediter } = useCasino();
   const { etat: partie, lire, ecrire } = useEtatJeu<PartieBonneteau | null>(null);
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [manchesTerminees, setManchesTerminees] = useState(0);
 
   // Quitter la page pendant le noir : le minuteur ne doit plus écrire dans un composant démonté
   useEffect(
@@ -53,6 +56,7 @@ export function useBonneteau(): ControleBonneteau {
 
   return {
     partie,
+    manchesTerminees,
     peutDoubler: partie !== null && regles.peutDoubler(partie.regles) && solde >= partie.regles.mise,
     jouer(mise) {
       if (lire() !== null || !debiter(mise)) return;
@@ -81,6 +85,7 @@ export function useBonneteau(): ControleBonneteau {
       // Seul endroit qui crédite : decider ne passe qu'une fois à « terminee »
       if (suivant === courante.regles) return;
       ecrire({ ...courante, regles: suivant });
+      setManchesTerminees((n) => n + 1);
       crediter(suivant.gain, 'bonneteau', {
         mise: suivant.mise,
         gain: suivant.gain,

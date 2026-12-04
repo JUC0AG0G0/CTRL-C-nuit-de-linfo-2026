@@ -1,18 +1,24 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nomCarte, paquetComplet } from '../../commun/cartes';
-import { BONNETEAU_DUREE_NOIR_MS } from '../../economie.config';
+import { hasardCrypto } from '../../commun/hasard';
+import { BONNETEAU_DUREE_NOIR_MS, BONNETEAU_SIMULATIONS } from '../../economie.config';
 import { REGLES_JEUX } from '../../regles-jeux';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
+import type { ResumeManche } from '../../types';
 import Bonneteau from './Bonneteau';
 import { type Gobelet, placer } from './bonneteau.regles';
+import { simuler } from './bonneteau.simulation';
 
 // La position de la carte est choisie par chaque test : seul le placement (qui tire au hasard) est remplacé
 vi.mock('./bonneteau.regles', async (importOriginal) => {
   const original = await importOriginal<typeof import('./bonneteau.regles')>();
   return { ...original, placer: vi.fn() };
 });
+
+// Les chiffres de la simulation sont choisis par chaque test
+vi.mock('./bonneteau.simulation', () => ({ simuler: vi.fn() }));
 
 const CARTE = paquetComplet()[0];
 const NOM_CARTE = new RegExp(nomCarte(CARTE));
@@ -49,6 +55,30 @@ function jusquAuChoix(solde = 100) {
   act(() => vi.advanceTimersByTime(BONNETEAU_DUREE_NOIR_MS));
   return rendu;
 }
+
+const mancheBonneteau = (decision: 'garder' | 'changer', gagne: boolean): ResumeManche => ({
+  mise: 5,
+  gain: gagne ? 10 : 0,
+  decisions: { decision, gagne, aDouble: false },
+  termineeLe: '2026-12-04T20:00:00.000Z',
+});
+
+function rendreAvecHistorique(bonneteau: ResumeManche[]) {
+  avecCarteSous(2);
+  return rendreAvecCasino(<Bonneteau />, { sauvegarde: { solde: 100, historique: { bonneteau } } });
+}
+
+/** Une manche complète : gobelet 1 choisi (la carte est sous le 3), puis « Garder » (perdu) ou « Changer » (gagné). */
+function jouerManche(decision: 'Garder' | 'Changer') {
+  fireEvent.click(bouton('Jouer'));
+  fireEvent.click(bouton('Éteindre la lumière'));
+  act(() => vi.advanceTimersByTime(BONNETEAU_DUREE_NOIR_MS));
+  fireEvent.click(bouton('Gobelet 1'));
+  fireEvent.click(bouton(decision));
+}
+
+const coach = () => screen.getByRole('region', { name: 'Coach' });
+const boutonSimuler = () => screen.getByRole<HTMLButtonElement>('button', { name: /^Simuler 1\s000 parties$/ });
 
 describe('<Bonneteau />', () => {
   beforeEach(() => {
@@ -194,5 +224,51 @@ describe('<Bonneteau />', () => {
     // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
     expect(bouton('Règles')).toBeTruthy();
     expect(screen.getByText(REGLES_JEUX.bonneteau.but)).toBeTruthy();
+  });
+
+  it("affiche l'alerte après 4 « garder » de suite", () => {
+    rendreAvecHistorique([
+      mancheBonneteau('garder', false),
+      mancheBonneteau('garder', true),
+      mancheBonneteau('garder', false),
+    ]);
+    jouerManche('Garder');
+    expect(coach().textContent).toMatch(/Tu as gardé ton gobelet 4 fois de suite\. Garder ne gagne qu'une fois sur 3/);
+
+    fireEvent.click(bouton('Nouvelle partie'));
+    expect(coach().textContent).toBe('');
+  });
+
+  it('affiche le bilan après la 5e manche de la visite', () => {
+    // historique au plafond de 50 manches : seul le compte des manches de la visite déclenche le bilan
+    rendreAvecHistorique(Array.from({ length: 50 }, () => mancheBonneteau('changer', true)));
+    for (let i = 0; i < 4; i++) {
+      jouerManche('Changer');
+      expect(coach().textContent).toBe('');
+      fireEvent.click(bouton('Nouvelle partie'));
+    }
+    jouerManche('Changer');
+    expect(coach().textContent).toMatch(
+      /En changeant : 50 victoires sur 50 \(100\u00a0%\)\. En gardant : pas encore joué\./,
+    );
+  });
+
+  it("affiche l'histogramme après « Simuler 1 000 parties », et le remplace au second clic", () => {
+    vi.mocked(simuler)
+      .mockReturnValueOnce({ parties: 1000, victoiresGarder: 334, victoiresChanger: 666 })
+      .mockReturnValueOnce({ parties: 1000, victoiresGarder: 320, victoiresChanger: 680 });
+    jusquAuChoix();
+    expect(screen.queryByRole('figure')).toBeNull();
+
+    // disponible pendant une partie, gratuit, et sans voler le focus des gobelets
+    fireEvent.click(boutonSimuler());
+    expect(simuler).toHaveBeenCalledWith(BONNETEAU_SIMULATIONS, hasardCrypto);
+    expect(screen.getByRole('figure').textContent).toMatch(/Victoires : 666 \(67\u00a0%\)/);
+    expect(lireSauvegarde().solde).toBe(95);
+
+    fireEvent.click(boutonSimuler());
+    expect(screen.getAllByRole('figure')).toHaveLength(1);
+    expect(screen.getByRole('figure').textContent).toMatch(/Victoires : 680 \(68\u00a0%\)/);
+    expect(screen.getByRole('figure').textContent).not.toContain('666');
   });
 });

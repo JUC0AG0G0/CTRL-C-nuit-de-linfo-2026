@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { ResumeManche } from '../../types';
-import { coachBilan, coachGardeRepetee, lireDecisionsBonneteau, tauxVictoire } from './bonneteau.coach';
+import {
+  coachApresManche,
+  coachBilan,
+  coachGardeRepetee,
+  lireDecisionsBonneteau,
+  tauxVictoire,
+} from './bonneteau.coach';
 
 const manche = (decisions: unknown): ResumeManche => ({
   mise: 5,
@@ -75,5 +81,18 @@ describe('coachBilan', () => {
     const { message } = coachBilan([changerGagne]);
     expect(message).toContain('En changeant : 1 victoire sur 1 (100\u00a0%). En gardant : pas encore joué.');
     expect(message).not.toContain('NaN');
+  });
+});
+
+describe('coachApresManche', () => {
+  it('donne le bilan toutes les 5 manches de la visite seulement', () => {
+    expect(coachApresManche([changerGagne], 4)).toBeNull();
+    expect(coachApresManche([changerGagne], 5)?.code).toBe('bilan');
+    expect(coachApresManche([changerGagne], 10)?.code).toBe('bilan');
+  });
+
+  it("l'alerte passe avant le bilan", () => {
+    expect(coachApresManche(gardes(4), 5)?.code).toBe('garde-repetee');
+    expect(coachApresManche(gardes(4), 3)?.code).toBe('garde-repetee');
   });
 });
