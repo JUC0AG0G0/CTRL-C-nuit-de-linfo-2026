@@ -53,12 +53,14 @@ export function deplacer(plan: PlanMusee, depuis: Point, dx: number, dz: number,
   return { ...depuis };
 }
 
-/** Hauteur du sol (la rampe de l'escalier monte doucement). */
+/** Hauteur du sol : altitude de la salle, plus la pente de sa rampe s'il y en a une. */
 export function hauteurSol(plan: PlanMusee, x: number, z: number): number {
-  const rampe = zoneEn(plan, x, z)?.rampe;
-  if (!rampe) return 0;
-  const t = (z - rampe.de) / (rampe.a - rampe.de);
-  return Math.min(1, Math.max(0, t)) * rampe.hauteur;
+  const zone = zoneEn(plan, x, z);
+  const base = zone?.altitude ?? 0;
+  const rampe = zone?.rampe;
+  if (!rampe) return base;
+  const t = ((rampe.axe === 'x' ? x : z) - rampe.de) / (rampe.a - rampe.de);
+  return base + Math.min(1, Math.max(0, t)) * rampe.hauteur;
 }
 
 const centre = (r: Rect): Point => ({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 });

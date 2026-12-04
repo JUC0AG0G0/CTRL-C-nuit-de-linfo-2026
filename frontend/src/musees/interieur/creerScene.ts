@@ -706,7 +706,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     placerCamera(positionSpectateur(cibleLisse, distance * reculPortrait(camera.aspect)), cibleLisse);
     // Murs entre la caméra et le héros : abaissés.
     blocMurs.ajuster(
-      murs.map((m) => (murGenant(m, etatHeros) ? MUR_BAS : m.hauteur)),
+      murs.map((m) => (murGenant(m, etatHeros) ? m.base + MUR_BAS : m.hauteur)),
       mouvementReduit ? 1 : Math.min(1, dt * 8),
     );
     majToits();

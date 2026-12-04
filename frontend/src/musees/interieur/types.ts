@@ -22,11 +22,15 @@ export interface Point {
   z: number;
 }
 
-/** Pente douce (escalier) : le sol monte de 0 à `hauteur` entre `de` et `a` sur l'axe z. */
+/**
+ * Pente douce (escalier, rampe) : le sol passe de l'altitude de la salle à `altitude + hauteur`
+ * entre `de` et `a`, le long de l'axe z (par défaut) ou x. `hauteur` négative : la pente descend.
+ */
 export interface Rampe {
   de: number;
   a: number;
   hauteur: number;
+  axe?: 'x' | 'z';
 }
 
 /** Côté d'une salle. */
@@ -41,6 +45,8 @@ export interface Zone {
   couleurMur: number;
   couleurSol: number;
   parquet?: boolean;
+  /** Altitude du sol de la salle (0 au rez-de-chaussée, plus haut à l'étage). */
+  altitude?: number;
   rampe?: Rampe;
   /** Côté sans mur opaque (le décor y pose une verrière) : on ne le traverse pas pour autant. */
   murVitre?: Cote;

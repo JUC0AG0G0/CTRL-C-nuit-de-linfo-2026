@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { zoneEn } from '../deplacement';
+import { hauteurSol, zoneEn } from '../deplacement';
 import type { Mur } from '../camera';
-import type { Cote, PlanMusee, Rect, Zone } from '../types';
+import type { Cote, PlanMusee, Rampe, Rect, Zone } from '../types';
 import { type Materiaux, type Piece, anneau, boite, cone, cylindre, fusionner, piece } from './fusion';
 
 /** Décor commun généré depuis le plan : sols, murs, arcs, verrière, socles, bancs, tableaux, massifs. */
@@ -11,7 +11,10 @@ export const EPAISSEUR_MUR = 0.3;
 export const MUR_BAS = 0.6;
 
 export interface SegmentMur extends Mur {
+  /** Hauteur du haut du mur, depuis le rez-de-chaussée (altitude de la salle comprise). */
   hauteur: number;
+  /** Altitude du sol au pied du mur : un mur abaissé descend jusqu'à `base + MUR_BAS`. */
+  base: number;
   couleur: number;
 }
 
@@ -40,13 +43,22 @@ function soustraire(a: number, b: number, trous: readonly [number, number][]): [
 
 /** Murs de toutes les salles, troués par les portes, sans doublons. */
 export function segmentsMurs(plan: PlanMusee): SegmentMur[] {
-  const vus = new Set<string>();
+  const vus = new Map<string, SegmentMur>();
   const murs: SegmentMur[] = [];
   const ajouter = (zone: Zone, mur: Mur) => {
     const cle = [mur.x0, mur.z0, mur.x1, mur.z1].map((n) => n.toFixed(2)).join(',');
-    if (vus.has(cle)) return;
-    vus.add(cle);
-    murs.push({ ...mur, hauteur: zone.hauteurMur, couleur: zone.couleurMur });
+    const base = zone.altitude ?? 0;
+    const hauteur = base + zone.hauteurMur;
+    const deja = vus.get(cle);
+    if (deja) {
+      // Mur commun à deux salles de niveaux différents : il monte jusqu'au plus haut des deux.
+      deja.hauteur = Math.max(deja.hauteur, hauteur);
+      deja.base = Math.max(deja.base, base);
+      return;
+    }
+    const segment = { ...mur, hauteur, base, couleur: zone.couleurMur };
+    vus.set(cle, segment);
+    murs.push(segment);
   };
   for (const zone of plan.zones) {
     const { x0, z0, x1, z1 } = zone.rect;
@@ -139,41 +151,56 @@ function textureParquet(): THREE.DataTexture {
   return t;
 }
 
-const dalle = (r: Rect, couleur: number, y = 0): Piece =>
-  piece(boite(r.x1 - r.x0, 0.2, r.z1 - r.z0), couleur, [(r.x0 + r.x1) / 2, y - 0.1, (r.z0 + r.z1) / 2]);
+/** Bloc de sol plein : du dessous du rez-de-chaussée jusqu'à `haut` (une salle à l'étage repose sur un socle). */
+const dalle = (r: Rect, couleur: number, haut = 0): Piece =>
+  piece(boite(r.x1 - r.x0, haut + 0.2, r.z1 - r.z0), couleur, [(r.x0 + r.x1) / 2, (haut - 0.2) / 2, (r.z0 + r.z1) / 2]);
 
-/** Sols : pierre (avec les marches de l'escalier) et parquet texturé. Deux appels de dessin. */
+/** Sol d'une salle à rampe : palier de départ, marches, palier d'arrivée, le long de l'axe de la rampe. */
+function solRampe(zone: Zone & { rampe: Rampe }): Piece[] {
+  const { de, a, hauteur, axe } = zone.rampe;
+  const base = zone.altitude ?? 0;
+  const { x0, x1, z0, z1 } = zone.rect;
+  const [u0, u1] = axe === 'x' ? [x0, x1] : [z0, z1];
+  /** Tranche de la salle entre u = p et u = q, de hauteur `haut`. */
+  const tranche = (p: number, q: number, haut: number, couleur: number): Piece[] => {
+    const [lo, hi] = [Math.min(p, q), Math.max(p, q)];
+    if (hi - lo < 0.01) return [];
+    return [dalle(axe === 'x' ? { x0: lo, x1: hi, z0, z1 } : { x0, x1, z0: lo, z1: hi }, couleur, haut)];
+  };
+  const montee = a > de;
+  const pieces = [
+    ...tranche(montee ? u0 : u1, de, base, zone.couleurSol),
+    ...tranche(a, montee ? u1 : u0, base + hauteur, zone.couleurSol),
+  ];
+  const marches = 10;
+  for (let i = 0; i < marches; i++) {
+    const haut = base + Math.max(hauteur * i, hauteur * (i + 1)) / marches;
+    const p = de + ((a - de) * i) / marches;
+    const q = de + ((a - de) * (i + 1)) / marches;
+    pieces.push(...tranche(p, q, haut, i % 2 ? zone.couleurSol : 0xd6c5a5));
+  }
+  return pieces;
+}
+
+/** Sols : pierre (avec les marches des escaliers et les rampes) et parquet texturé. Deux appels de dessin. */
 export function creerSols(plan: PlanMusee, mats: Materiaux) {
   const pierre: Piece[] = [];
   const parquet: Piece[] = [];
   for (const zone of plan.zones) {
-    const cible = zone.parquet ? parquet : pierre;
-    if (!zone.rampe) {
-      cible.push(dalle(zone.rect, zone.couleurSol));
-      continue;
-    }
-    const { x0, x1, z0, z1 } = zone.rect;
-    const { de, a, hauteur } = zone.rampe;
-    const largeur = x1 - x0;
-    const cx = (x0 + x1) / 2;
-    pierre.push(dalle({ x0, x1, z0: de, z1 }, zone.couleurSol));
-    const marches = 10;
-    const pas = (de - a) / marches;
-    for (let i = 0; i < marches; i++) {
-      const haut = ((i + 1) / marches) * hauteur;
-      pierre.push(piece(boite(largeur, haut, pas), i % 2 ? zone.couleurSol : 0xd6c5a5, [cx, haut / 2, de - pas * (i + 0.5)]));
-    }
-    pierre.push(piece(boite(largeur, hauteur, a - z0), zone.couleurSol, [cx, hauteur / 2, (a + z0) / 2]));
+    if (zone.rampe) pierre.push(...solRampe({ ...zone, rampe: zone.rampe }));
+    else (zone.parquet ? parquet : pierre).push(dalle(zone.rect, zone.couleurSol, zone.altitude ?? 0));
   }
-  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, -0.01));
+  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, hauteurSol(plan, (p.rect.x0 + p.rect.x1) / 2, (p.rect.z0 + p.rect.z1) / 2) - 0.01));
 
   const solPierre = new THREE.Mesh(fusionner(pierre), mats.jouet);
   solPierre.name = 'sol-pierre';
 
   const geoParquet = fusionner(parquet);
-  const positions = geoParquet.getAttribute('position');
-  const uv = new Float32Array(positions.count * 2);
-  for (let i = 0; i < positions.count; i++) uv.set([positions.getX(i) / 3, positions.getZ(i) / 3], i * 2);
+  // Un musée sans parquet a une géométrie vide (sans attribut de position).
+  const positions = geoParquet.getAttribute('position') as THREE.BufferAttribute | undefined;
+  const n = positions?.count ?? 0;
+  const uv = new Float32Array(n * 2);
+  for (let i = 0; positions && i < n; i++) uv.set([positions.getX(i) / 3, positions.getZ(i) / 3], i * 2);
   geoParquet.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const matParquet = new THREE.MeshStandardMaterial({ vertexColors: true, map: textureParquet(), roughness: 0.6 });
   const solParquet = new THREE.Mesh(geoParquet, matParquet);
@@ -214,7 +241,7 @@ export function creerSocles(plan: PlanMusee, mats: Materiaux): THREE.InstancedMe
   const mesh = new THREE.InstancedMesh(fusionner([piece(cylindre(0.62, 0.7, 1, 8), 0xfff4df, [0, 0.5, 0])]), mats.jouet, plan.emplacements.length);
   plan.emplacements.forEach((e, i) => {
     const h = hauteurSocle(e, plan);
-    const sol = zoneEn(plan, e.x, e.z)?.rampe?.hauteur ?? 0;
+    const sol = hauteurSol(plan, e.x, e.z);
     const large = e.vitrine ? 1.15 : 1;
     mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol, e.z), quat.identity(), ech.set(large, h, large)));
   });
@@ -228,7 +255,7 @@ export function creerHalos(plan: PlanMusee, mats: Materiaux): THREE.InstancedMes
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.InstancedMesh(geo, mats.halo, plan.emplacements.length);
   plan.emplacements.forEach((e, i) => {
-    const sol = zoneEn(plan, e.x, e.z)?.rampe?.hauteur ?? 0;
+    const sol = hauteurSol(plan, e.x, e.z);
     const r = e.vitrine ? 1.4 : 1;
     mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol + 0.03, e.z), quat.identity(), ech.set(r, 1, r)));
   });
@@ -244,7 +271,7 @@ export function creerBancs(plan: PlanMusee, mats: Materiaux): THREE.InstancedMes
     piece(boite(0.12, 0.38, 0.45), 0x5a3a2a, [0.65, 0.19, 0]),
   ]);
   const mesh = new THREE.InstancedMesh(geo, mats.jouet, plan.bancs.length);
-  plan.bancs.forEach((b, i) => mesh.setMatrixAt(i, matrice.compose(pos.set(b.x, 0, b.z), quat.identity(), ech.set(1, 1, 1))));
+  plan.bancs.forEach((b, i) => mesh.setMatrixAt(i, matrice.compose(pos.set(b.x, hauteurSol(plan, b.x, b.z), b.z), quat.identity(), ech.set(1, 1, 1))));
   mesh.name = 'bancs';
   return mesh;
 }
@@ -266,8 +293,9 @@ export function creerTableaux(plan: PlanMusee, mats: Materiaux): THREE.Group {
   plan.tableaux.forEach((t, i) => {
     const [dx, dz] = versInterieur(plan, t);
     const rot = t.surMurX ? Math.PI / 2 : 0;
-    placerBoite(cadres, i, t.x + dx * 0.2, 2.3, t.z + dz * 0.2, 1, 1, 1, rot);
-    placerBoite(toiles, i, t.x + dx * 0.22, 2.3, t.z + dz * 0.22, 1, 1, 1, rot);
+    const y = hauteurSol(plan, t.x + dx, t.z + dz) + 2.3;
+    placerBoite(cadres, i, t.x + dx * 0.2, y, t.z + dz * 0.2, 1, 1, 1, rot);
+    placerBoite(toiles, i, t.x + dx * 0.22, y, t.z + dz * 0.22, 1, 1, 1, rot);
     toiles.setColorAt(i, couleur.setHex(t.couleur));
   });
   groupe.add(cadres, toiles);
