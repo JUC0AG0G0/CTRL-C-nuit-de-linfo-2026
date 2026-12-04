@@ -46,6 +46,7 @@ export function decisionIa(etat: EtatDes, hasard: Hasard): ActionIa {
   }
 
   const notees = candidates.map((c) => ({ annonce: c, proba: probaAnnonceVraie(c, desIa, nbDesJoueur) }));
-  const choisie = notees.reduce((retenue, c) => (meilleure(c, retenue) ? c : retenue));
+  // `candidates` n'est pas vide ici (sinon l'IA a crié « Menteur ! ») : partir de la première est sûr
+  const choisie = notees.reduce((retenue, c) => (meilleure(c, retenue) ? c : retenue), notees[0]);
   return { type: 'annoncer', annonce: choisie.annonce };
 }
