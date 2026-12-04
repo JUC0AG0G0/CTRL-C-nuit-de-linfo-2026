@@ -53,7 +53,7 @@ export const MUSEES: readonly Musee[] = [
     slug: 'bluff',
     jeu: 'Le Bluff',
     ordre: 4,
-    disponible: false,
+    disponible: true,
     continent: 'afrique',
     exposition: 'Une carte chacun, un adversaire, et l’art de faire croire que tu as la meilleure.',
   }),
