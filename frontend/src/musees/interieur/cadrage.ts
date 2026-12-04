@@ -44,7 +44,7 @@ export function encombrement(largeur: number, hauteur: number, panneaux: readonl
       ['haut', r.bottom, (hauteur - r.bottom) * largeur],
       ['bas', hauteur - r.top, r.top * largeur],
     ];
-    const [cote, place] = coupes.reduce((meilleure, c) => (c[2] > meilleure[2] ? c : meilleure));
+    const [cote, place] = coupes.reduce((meilleure, c) => (c[2] > meilleure[2] ? c : meilleure), coupes[0]);
     resultat[cote] = Math.max(resultat[cote], place);
   }
   return resultat;
