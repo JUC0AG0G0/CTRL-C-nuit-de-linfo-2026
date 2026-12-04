@@ -89,8 +89,8 @@ export function creerEspace() {
     animer(temps: number) {
       couronne.material.uniforms.temps.value = temps;
       reliefSolaire.rotation.y = temps * 0.24;
-      placer(satellite, temps * 0.32 - 0.30, RAYON + 0.42, 0.58);
-      placer(fusee, temps * 0.43 + 2.92, RAYON + 0.47, -0.85);
+      placer(satellite, temps * 0.22 - 0.30, RAYON + 0.42, 0.58);
+      placer(fusee, temps * 0.29 + 2.92, RAYON + 0.47, -0.85);
     },
     cadrer(camera: THREE.PerspectiveCamera) {
       camera.updateMatrixWorld();
