@@ -1,5 +1,5 @@
 import BarreCasino from '../../components/casino/BarreCasino';
-import Carte from '../../components/casino/Carte';
+import CarteIllustree from '../../components/casino/CarteIllustree';
 import RetourPlanete from '../../components/RetourPlanete';
 import { RARETES, remboursement } from '../../casino/boutique/boosters';
 import { type CarteOuverte, useBoutique } from '../../casino/boutique/useBoutique';
@@ -48,10 +48,10 @@ function TableauTaux() {
 }
 
 function CarteBooster({ carte, doublon, retournee }: Readonly<CarteOuverte & { retournee: boolean }>) {
-  if (!retournee) return <Carte cachee />;
+  if (!retournee) return <CarteIllustree cachee />;
   return (
     <span className="flex flex-col items-center gap-1 motion-safe:animate-[casino-retournement_400ms_ease-out]">
-      <Carte carte={carte} />
+      <CarteIllustree carte={carte} />
       <span className="jouet-pastille text-sm">{NOMS_RARETES[rarete(carte.valeur)].court}</span>
       {doublon && <span className="text-sm font-bold">{`Doublon : +${remboursement([carte.code])} tokens`}</span>}
     </span>
