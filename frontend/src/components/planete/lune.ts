@@ -4,6 +4,9 @@ import { creerAstronaute } from './creerAstronaute';
 export function creerLune() {
   const groupe = new THREE.Group();
   groupe.name = 'lune';
+  /** Corps de la Lune (surface + astronaute) : flotte et se balance doucement. */
+  const corps = new THREE.Group();
+  corps.name = 'corps-lunaire';
   const surface = new THREE.Group();
   const forme = new THREE.IcosahedronGeometry(1, 1);
   const gris = new THREE.MeshStandardMaterial({ color: 0xc3cae0, flatShading: true, roughness: 1 });
@@ -32,7 +35,8 @@ export function creerLune() {
   astronaute.position.set(0.27, 0.918, 0.285);
   astronaute.rotation.z = -0.27;
   astronaute.visible = false;
-  groupe.add(surface, astronaute);
+  corps.add(surface, astronaute);
+  groupe.add(corps);
 
   return {
     groupe,
@@ -48,6 +52,12 @@ export function creerLune() {
       groupe.quaternion.copy(camera.quaternion);
       const taille = bureau ? 37 : 24;
       groupe.scale.setScalar(taille * 2 * profondeur * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / hauteur);
+    },
+    /** Lune vivante : elle flotte, se balance et ses cratères tournent lentement. */
+    animer(temps: number) {
+      corps.position.y = 0.07 * Math.sin(temps * 1.1);
+      corps.rotation.z = 0.09 * Math.sin(temps * 0.6);
+      surface.rotation.y = temps * 0.18;
     },
     afficherAstronaute(visible: boolean) {
       astronaute.visible = visible;

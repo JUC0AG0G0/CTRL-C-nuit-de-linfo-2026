@@ -10,7 +10,7 @@ import { CONTINENTS, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
 import CarteSurprise from '../components/planete/CarteSurprise';
-import type { Surprise } from '../components/planete/surprises';
+import type { Surprise, SurpriseMarine } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
 import { lirePseudo } from '../profil';
@@ -160,13 +160,20 @@ export default function Exploration() {
     declencheur.current?.focus();
   }, []);
 
-  const ouvrirSurprise = useCallback((id: Surprise, depuis: HTMLElement | null = null) => {
+  const ouvrirSurprise = useCallback((id: Surprise, depuis: HTMLElement | null = null, ou?: [number, number]) => {
     origineSurprise.current = depuis;
     setMuseeOuvert(null);
     setSurprise(id);
     setTexteVisible(false);
-    controle.current?.revelerSurprise(id);
+    if (ou) controle.current?.revelerSurprise(id, ou);
+    else controle.current?.revelerSurprise(id);
   }, []);
+
+  /** Clic dans un océan : la créature sort à l'endroit touché. */
+  const auClicOcean = useCallback(
+    (id: SurpriseMarine, ou: [number, number]) => ouvrirSurprise(id, null, ou),
+    [ouvrirSurprise],
+  );
 
   const fermerSurprise = useCallback(() => {
     setSurprise(null);
@@ -177,7 +184,7 @@ export default function Exploration() {
   return (
     <div className="ciel-exploration fixed inset-0 overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
-        <Planete onControle={recevoirControle} onRotationManuelle={masquerTexte} onMusee={auClicMusee} onSurprise={ouvrirSurprise} />
+        <Planete onControle={recevoirControle} onRotationManuelle={masquerTexte} onMusee={auClicMusee} onSurprise={auClicOcean} />
       </div>
 
       <header
@@ -216,15 +223,6 @@ export default function Exploration() {
       <button type="button" aria-label="Saluer le Soleil"
         className="soleil-surprise absolute top-[27%] left-[89%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:h-20 md:w-20"
         onClick={(e) => ouvrirSurprise('soleil', e.currentTarget)} />
-      <details className="absolute right-3 bottom-40 z-10 md:bottom-4 [@media(max-height:420px)_and_(orientation:landscape)]:bottom-16">
-        <summary className="jouet-bouton px-3 py-2 text-sm">Explorer les océans</summary>
-        <div className="jouet-panneau absolute right-0 bottom-full mb-2 grid w-48 gap-2 p-2 text-sm">
-          <button type="button" className="jouet-bouton px-2 py-2"
-            onClick={(e) => ouvrirSurprise('kraken', e.currentTarget)}>Océan Pacifique</button>
-          <button type="button" className="jouet-bouton px-2 py-2"
-            onClick={(e) => ouvrirSurprise('baleine', e.currentTarget)}>Océan Atlantique</button>
-        </div>
-      </details>
 
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav

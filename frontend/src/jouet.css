@@ -45,6 +45,7 @@
   }
 
   .soleil-surprise {
+    border: 0;
     border-radius: 50%;
     cursor: pointer;
     background: transparent;
