@@ -84,7 +84,7 @@ describe('<Exploration />', () => {
 
   it('affiche la planète plein écran, un titre et la liste des continents, sans pad de déplacement', () => {
     afficher();
-    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde des réussites' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
     expect(screen.getByTestId('planete')).toBeTruthy();
     expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(MUSEES.length);
     // Chaque continent annonce son musée.
@@ -232,7 +232,7 @@ describe('<Exploration />', () => {
     fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
     expect(texteHaut().className).toContain('opacity-0');
     // Le titre reste dans la page pour les lecteurs d'écran.
-    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde des réussites' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
   });
 
   it('efface aussi le texte quand on choisit un continent', () => {

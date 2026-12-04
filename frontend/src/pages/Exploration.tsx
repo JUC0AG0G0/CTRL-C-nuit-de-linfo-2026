@@ -164,11 +164,11 @@ export default function Exploration() {
 
       <header
         data-testid="texte-haut"
-        className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-16 text-center transition-opacity md:pt-16 xl:pt-6 [@media(max-height:420px)_and_(orientation:landscape)]:sr-only ${ANIMATION} ${
+        className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-32 text-center transition-opacity md:pt-16 xl:pt-6 [@media(max-height:420px)_and_(orientation:landscape)]:sr-only ${ANIMATION} ${
           texteVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <h1 className="jouet-titre m-0 text-5xl md:text-7xl">Le tour du monde des réussites</h1>
+        <h1 className="jouet-titre m-0 text-4xl md:text-6xl xl:text-7xl">Le tour du monde</h1>
         <p className="jouet-pastille mx-auto mt-4 mb-0 max-w-xl bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
           {pseudo && `Bonjour, ${pseudo} ! `}Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
           Lune, le Soleil et les océans cachent des surprises !
