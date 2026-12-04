@@ -207,7 +207,7 @@ describe('<Fusee />', () => {
   it('affiche le repère du bot pendant le vol', () => {
     avecExplosion(3);
     decollerAvec();
-    expect(screen.getByText('bot ×1.5')).toBeTruthy();
+    expect(screen.getByText('bot de référence ×1.5')).toBeTruthy();
   });
 
   it('affiche le bilan et l’espérance après le 10e vol de la visite, pas au 11e', () => {

@@ -14,7 +14,7 @@ describe('<BilanFusee />', () => {
     render(<BilanFusee points={points} />);
     expect(screen.getByRole('figure', { name: 'Bilan de tes 2 derniers vols' })).toBeTruthy();
     expect(screen.getByText(/Toi \(trait jaune\) : -2 tokens/)).toBeTruthy();
-    expect(screen.getByText(/Le bot à ×1.5 \(pointillés blancs\) : -5 tokens/)).toBeTruthy();
+    expect(screen.getByText(/Le bot de référence à ×1.5 \(pointillés blancs\) : -5 tokens/)).toBeTruthy();
   });
 
   it('reprend chaque vol dans un tableau pour les lecteurs d’écran', () => {
