@@ -31,6 +31,12 @@ const CHAMPS_VISIBLES: ReadonlyMap<string, string> = new Map(
     nbOeuvres: 'nombre_d_oeuvres',
     nbEtapes: 'nombre_d_etapes',
     dureeMinutes: 'duree_minutes',
+    // Réponses de enregistrer_visite.
+    message: 'message',
+    lien: 'lien',
+    enregistre: 'enregistre',
+    consigne: 'consigne',
+    recapitulatif: 'recapitulatif',
   }),
 );
 
