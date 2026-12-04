@@ -21,7 +21,7 @@ export default function SelecteurMise({ valeur, onChange, solde, desactive = fal
   if (solde < MISE_MIN) {
     return (
       <p className="m-0 font-semibold">
-        Solde insuffisant pour miser.{' '}
+        Il te faut au moins {MISE_MIN} tokens pour miser.{' '}
         <Link to="/secours" className="underline">
           Regagne des tokens au secours
         </Link>

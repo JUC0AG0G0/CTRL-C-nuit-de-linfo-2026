@@ -19,13 +19,14 @@ export default function BarreCasino() {
       <span className="font-bold">{`${solde} tokens`}</span>
       {solde < SEUIL_SECOURS && (
         <Link to="/secours" className="jouet-bouton px-3 py-1 no-underline">
-          Secours
+          Regagner des tokens
         </Link>
       )}
       {confirmation ? (
         <>
+          <span className="w-full text-right font-semibold">Tokens et jeux débloqués seront effacés.</span>
           <button type="button" onClick={confirmer} className="jouet-bouton px-3 py-1">
-            Confirmer la remise à zéro
+            Tout effacer
           </button>
           <button type="button" onClick={() => setConfirmation(false)} className="jouet-bouton px-3 py-1">
             Annuler
@@ -33,7 +34,7 @@ export default function BarreCasino() {
         </>
       ) : (
         <button type="button" onClick={() => setConfirmation(true)} className="jouet-bouton px-3 py-1">
-          Recommencer
+          Remettre à zéro
         </button>
       )}
     </div>
