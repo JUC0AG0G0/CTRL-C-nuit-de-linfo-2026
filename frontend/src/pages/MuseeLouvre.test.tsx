@@ -194,7 +194,7 @@ describe('<MuseeLouvre />', () => {
       <MemoryRouter initialEntries={['/musee/louvre']}>
         <Routes>
           <Route path="/musee/louvre" element={<MuseeLouvre />} />
-          <Route path="/exploration" element={<Planete />} />
+          <Route path="/" element={<Planete />} />
         </Routes>
       </MemoryRouter>,
     );
