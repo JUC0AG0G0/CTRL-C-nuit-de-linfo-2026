@@ -322,6 +322,29 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     scene.dispose();
   });
 
+  it('au Met, le chat file s’asseoir au bord du bassin du temple de Dendour', () => {
+    const { plan, sculptures, decor } = MUSEE_METROPOLITAN;
+    const { scene } = creer({ plan, sculptures, decor, hasard: () => 0 });
+    scene.allerVersOeuvre('supraconducteur-temperature-ambiante');
+    const annonces = rappels.onAnnonce as ReturnType<typeof vi.fn>;
+    const [, bassin] = plan.blocs ?? [];
+    const perchoir = plan.perchoirChat ?? { x: 0, z: 0 };
+    let dansLEau = false;
+    let assis = 0; // images passées assis au perchoir
+    for (let i = 0; i < 400; i++) {
+      images(1);
+      const chat = objet('acteur-chat');
+      const { x, z } = chat.position;
+      if (chat.visible && x > bassin.x0 && x < bassin.x1 && z > bassin.z0 && z < bassin.z1) dansLEau = true;
+      if (chat.visible && Math.hypot(x - perchoir.x, z - perchoir.z) < 0.1) assis++;
+    }
+    expect(annonces).toHaveBeenCalledWith('Un chat s’assoit au bord du bassin du temple de Dendour.');
+    expect(dansLEau).toBe(false);
+    expect(assis).toBeGreaterThan(40); // il reste assis plusieurs secondes à regarder l'eau
+    expect(objet('acteur-chat').visible).toBe(false); // puis l'événement se termine
+    scene.dispose();
+  });
+
   it('se met en pause quand l’onglet est caché', () => {
     const { scene } = creer();
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });

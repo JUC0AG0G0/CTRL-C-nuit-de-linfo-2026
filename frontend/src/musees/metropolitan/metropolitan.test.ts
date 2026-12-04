@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chemin, estLibre, hauteurSol, voisines } from '../interieur/deplacement';
+import { chemin, estLibre, hauteurSol, trajetLibre, voisines, zoneEn } from '../interieur/deplacement';
 import { creerMateriaux } from '../interieur/modeles/fusion';
 import { segmentsMurs } from '../interieur/modeles/decor';
 import * as THREE from 'three';
@@ -77,6 +77,32 @@ describe('étage du Metropolitan Museum', () => {
   it('fait tout le tour de la boucle à pied sans franchir de mur', () => {
     const etapes = chemin(plan, plan.depart, { x: 28, z: 10 });
     for (const e of etapes) expect(estLibre(plan, e.x, e.z), JSON.stringify(e)).toBe(true);
+  });
+});
+
+describe('vie du Met', () => {
+  const plan = PLAN_METROPOLITAN;
+
+  it('fait asseoir le chat au bord du bassin, jamais dedans', () => {
+    const perchoir = plan.perchoirChat!;
+    expect(zoneEn(plan, perchoir.x, perchoir.z)?.id).toBe(perchoir.zone);
+    expect(estLibre(plan, perchoir.x, perchoir.z)).toBe(true);
+    const [, bassin] = plan.blocs!;
+    expect(perchoir.x).toBeGreaterThan(bassin.x0 - 1); // tout au bord
+    expect(perchoir.annonce).toMatch(/bassin du temple de Dendour/);
+    // Depuis l'entrée ouest de l'aile, le trajet évite l'eau.
+    const de = { x: 24.8, z: 6 };
+    expect(trajetLibre(plan, de, chemin(plan, de, perchoir))).toBe(true);
+    // Depuis l'est, la ligne droite traverserait le bassin.
+    expect(trajetLibre(plan, { x: 49.2, z: 12 }, [perchoir])).toBe(false);
+  });
+
+  it('attire davantage de flâneurs dans l’aile Dendour', () => {
+    for (const p of plan.flanerie!) {
+      expect(zoneEn(plan, p.x, p.z)?.id).toBe('dendour');
+      expect(estLibre(plan, p.x, p.z)).toBe(true);
+    }
+    expect(plan.foule.every((p) => zoneEn(plan, p.x, p.z)?.id === 'dendour')).toBe(true);
   });
 });
 

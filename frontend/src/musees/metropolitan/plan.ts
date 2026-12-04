@@ -130,5 +130,19 @@ export const PLAN_METROPOLITAN: PlanMusee = {
     { x: 38.8, z: 12.4 },
     { x: 39.6, z: 13.6 },
   ],
+  // Plus de monde dans l'aile du temple : les visiteurs viennent aussi y flâner.
+  flanerie: [
+    { x: 28, z: 1 },
+    { x: 29, z: 12.5 },
+    { x: 33, z: 6 },
+    { x: 43, z: 13.5 },
+  ],
+  perchoirChat: {
+    zone: 'dendour',
+    x: 38.4,
+    z: 4.2,
+    regard: Math.PI / 2,
+    annonce: 'Un chat s’assoit au bord du bassin du temple de Dendour.',
+  },
   depart: { x: 0, z: 3.5 },
 };
