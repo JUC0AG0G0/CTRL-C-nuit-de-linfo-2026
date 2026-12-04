@@ -16,7 +16,7 @@ export default function CarteSurprise({ id, fermer }: Readonly<{ id: Surprise; f
 
   return (
     <section ref={carte} tabIndex={-1} role="dialog" aria-labelledby="titre-surprise" aria-describedby="message-surprise"
-      className="jouet-panneau jouet-apparition absolute inset-x-3 bottom-3 z-30 mx-auto w-auto max-w-sm p-4 text-center">
+      className="jouet-panneau jouet-apparition absolute inset-x-3 bottom-24 z-30 mx-auto w-auto max-w-sm p-4 text-center md:bottom-16">
       <button type="button" className="jouet-bouton absolute top-2 right-2 h-10 w-10"
         onClick={fermer} aria-label="Fermer la surprise">✕</button>
       <span className="block text-5xl" aria-hidden="true">{surprise.emoji}</span>
