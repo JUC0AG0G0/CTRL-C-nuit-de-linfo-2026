@@ -1,4 +1,13 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { Musee } from '../musees/musee.entity';
 import { Oeuvre } from '../oeuvres/oeuvre.entity';
 
 /** Salle thématique permanente du musée (joue aussi le rôle de collection). */
@@ -28,6 +37,18 @@ export class Salle {
 
   @Column({ type: 'varchar', length: 300, nullable: true })
   imageAlt: string | null;
+
+  /** Musée qui abrite la salle (les salles historiques n'en ont pas). */
+  @Index()
+  @Column({ type: 'uuid', nullable: true })
+  museeId: string | null;
+
+  @ManyToOne(() => Musee, (musee) => musee.salles, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'museeId' })
+  musee: Musee | null;
 
   @OneToMany(() => Oeuvre, (oeuvre) => oeuvre.salle)
   oeuvres: Oeuvre[];
