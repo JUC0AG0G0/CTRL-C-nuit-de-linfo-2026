@@ -1,0 +1,109 @@
+@layer components {
+  .vitesse {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+    --ciel-transition: #121633;
+  }
+
+  .vitesse__ciel,
+  .vitesse__voile {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .vitesse__ciel {
+    background: radial-gradient(ellipse at center, #272157, #141632 38%, #090b22 80%);
+  }
+
+  .vitesse__voile {
+    background: var(--ciel-transition);
+  }
+
+  .vitesse--depart .vitesse__ciel {
+    animation: vitesse-ciel calc(var(--duree) - var(--amorce-vitesse)) linear var(--amorce-vitesse) both;
+  }
+
+  .vitesse--depart .vitesse__voile {
+    animation: vitesse-fermeture var(--duree) linear both;
+  }
+
+  .vitesse--arrivee .vitesse__voile {
+    animation: vitesse-revelation var(--duree) ease-out both;
+  }
+
+  .vitesse__rayon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    color: #b6dfff;
+  }
+
+  .vitesse__rayon:nth-of-type(3n) {
+    color: #d3b6ff;
+  }
+
+  .vitesse__rayon:nth-of-type(7n) {
+    color: #fff3cb;
+  }
+
+  .vitesse__rayon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--longueur);
+    height: clamp(1px, 0.23vmin, 2.5px);
+    border-radius: 100%;
+    background: linear-gradient(90deg, transparent, currentColor 91%, #fff);
+    box-shadow: 0 0 5px currentColor;
+    transform-origin: right center;
+    animation: vitesse-filer calc(var(--duree) - var(--amorce-vitesse) - 240ms)
+      cubic-bezier(0.55, 0, 0.66, 0.4) calc(var(--amorce-vitesse) + var(--decalage)) both;
+  }
+
+  @keyframes vitesse-ciel {
+    from { opacity: 0; }
+    40% { opacity: 0.3; }
+    70%, to { opacity: 1; }
+  }
+
+  @keyframes vitesse-filer {
+    0% {
+      opacity: 0;
+      transform: translateX(calc(var(--distance) - var(--longueur))) scaleX(0.01);
+    }
+    22% { opacity: 0.9; }
+    100% {
+      opacity: 1;
+      transform: translateX(76vmax) scaleX(1);
+    }
+  }
+
+  @keyframes vitesse-fermeture {
+    0%, 77% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes vitesse-revelation {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vitesse__rayon,
+    .vitesse__ciel {
+      display: none;
+    }
+
+    .vitesse--depart .vitesse__voile {
+      animation-name: vitesse-revelation;
+      animation-direction: reverse;
+    }
+  }
+}

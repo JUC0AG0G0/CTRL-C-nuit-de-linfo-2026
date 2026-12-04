@@ -45,9 +45,9 @@ describe('routes du site', { timeout: 20_000 }, () => {
     expect(cartel.textContent).toContain('2037');
   });
 
-  it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
+  it("l'accueil ouvre automatiquement la page d'exploration", async () => {
     afficher('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Explorer' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /musée des réussites/i }, ATTENTE)).toBeTruthy();
     expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
     // jsdom n'a pas WebGL : la page affiche le message de repli.
     expect(await screen.findByRole('alert', {}, ATTENTE)).toBeTruthy();

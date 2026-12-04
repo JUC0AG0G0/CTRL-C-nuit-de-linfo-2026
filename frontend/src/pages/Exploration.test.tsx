@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
+import { DUREE_ARRIVEE_MS } from '../components/TransitionVitesse';
 import { CONTINENTS, centreContinent } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
@@ -90,6 +91,7 @@ describe('<Exploration />', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: /^aller |rotation auto/i })).toBeNull();
     expect(screen.getByRole('link', { name: /accueil/i }).getAttribute('href')).toBe('/');
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
 
@@ -229,10 +231,20 @@ describe('<Exploration />', () => {
     expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(true);
   });
 
-  it('écarte les nuages en arrivant depuis l’accueil', () => {
+  it('dévoile la planète par un fondu en arrivant depuis l’accueil', () => {
+    vi.useFakeTimers();
+    afficher({ arriveeVitesse: true });
+    expect(screen.getByTestId('transition-vitesse').className).toContain('vitesse--arrivee');
+    expect(screen.queryByTestId('nuages')).toBeNull();
+    act(() => vi.advanceTimersByTime(DUREE_ARRIVEE_MS));
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
+  });
+
+  it('écarte les nuages si un rideau est demandé à l’arrivée', () => {
     vi.useFakeTimers();
     afficher({ nuages: true });
     expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
