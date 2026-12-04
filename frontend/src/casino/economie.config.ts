@@ -68,6 +68,9 @@ export const BLUFF_BLUFF_MAX = 0.8;
 /** Le coach du Bluff parle toutes les N manches de la visite. */
 export const BLUFF_COACH_FREQUENCE = 5;
 
+// Boutique (spec §6.3)
+/** Délai entre deux cartes retournées à l'ouverture d'un booster. */
+export const BOOSTER_DELAI_RETOURNEMENT_MS = 400;
 // Dés menteurs (spec §10.5) : une partie = une mise ; gain = mise × DES_GAIN en cas de victoire
 export const DES_GAIN = 2;
 export const DES_NOMBRE = 5;
