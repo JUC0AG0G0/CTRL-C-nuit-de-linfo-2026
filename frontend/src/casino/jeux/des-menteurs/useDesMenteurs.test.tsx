@@ -31,8 +31,11 @@ describe('useDesMenteurs', () => {
       des.current.accuser();
       des.current.mancheSuivante();
       des.current.nouvellePartie();
+      des.current.payerIndice();
     });
     expect(des.current.etat).toBeNull();
+    expect(des.current.indice).toBeNull();
+    expect(lireSauvegarde().solde).toBe(100);
     expect(des.current.premiereSurenchere).toBeNull();
     expect(des.current.annonceValide({ quantite: 1, valeur: 2 })).toBe(false);
 

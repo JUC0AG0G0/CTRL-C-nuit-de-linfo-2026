@@ -1,12 +1,14 @@
 import { useId, useState } from 'react';
 import De from '../../../components/casino/De';
+import PanneauCoach from '../../../components/casino/PanneauCoach';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
 import BoutonRegles from '../../commun/BoutonRegles';
 import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
-import { DES_FACES, DES_GAIN, MISE_MIN } from '../../economie.config';
+import { pourcentage } from '../../coach/messages';
+import { DES_FACES, DES_GAIN, DES_PRIX_INDICE, MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
 import type { Annonce, EtatDes, ResultatManche } from './des.regles';
-import { useDesMenteurs } from './useDesMenteurs';
+import { type ControleDesMenteurs, type RaisonSansIndice, useDesMenteurs } from './useDesMenteurs';
 
 const VALEURS = Array.from({ length: DES_FACES }, (_, i) => i + 1);
 
@@ -47,6 +49,44 @@ function texteFin({ gagnant, mise }: EtatDes, gain: number): string {
 function texteTour({ annonce, auteurAnnonce }: EtatDes): string {
   if (annonce === null) return "À toi d'ouvrir : fais la première annonce.";
   return `${auteurAnnonce === 'joueur' ? 'Tu annonces' : "L'IA annonce"} : ${texteAnnonce(annonce)}`;
+}
+
+const PRIX_INDICE = `${DES_PRIX_INDICE} token${pluriel(DES_PRIX_INDICE)}`;
+
+const RAISONS_SANS_INDICE: Record<RaisonSansIndice, string> = {
+  'sans-annonce': "Il faut une annonce de l'IA pour demander un indice.",
+  'deja-paye': 'Indice déjà payé pour cette annonce.',
+  solde: `Il te faut ${PRIX_INDICE} pour l'indice.`,
+};
+
+type PropsIndice = Pick<ControleDesMenteurs, 'indice' | 'raisonSansIndice' | 'payerIndice'>;
+
+/** Bouton « Indice », la raison s'il est désactivé, et la probabilité achetée (annoncée aux lecteurs d'écran). */
+function Indice({ indice, raisonSansIndice, payerIndice }: Readonly<PropsIndice>) {
+  const idRaison = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="jouet-bouton px-5 py-2"
+          disabled={raisonSansIndice !== null}
+          aria-describedby={raisonSansIndice === null ? undefined : idRaison}
+          onClick={payerIndice}
+        >
+          Indice ({PRIX_INDICE})
+        </button>
+        {raisonSansIndice !== null && (
+          <span id={idRaison} className="text-sm font-semibold">
+            {RAISONS_SANS_INDICE[raisonSansIndice]}
+          </span>
+        )}
+      </div>
+      <p aria-live="polite" className="m-0 min-h-6 font-semibold">
+        {indice !== null && `Probabilité que l'annonce soit vraie, vu tes dés : ${pourcentage(indice)}`}
+      </p>
+    </div>
+  );
 }
 
 interface PropsGobelet {
@@ -147,72 +187,80 @@ export default function DesMenteurs() {
   const nbJoueur = etat?.desJoueur.length ?? 0;
 
   return (
-    <section aria-label="Table des Dés menteurs" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
-      <div className="flex justify-end">
-        <BoutonRegles slug="des-menteurs" />
-      </div>
-      {etat === null ? (
-        <>
-          <p className="m-0 text-lg">
-            Cinq dés chacun, cachés sous ton gobelet. Annonce, bluffe, ou crie « Menteur ! ». Gagne la partie et
-            ta mise est multipliée par {DES_GAIN} !
-          </p>
-          <SelecteurMise valeur={mise} onChange={setMise} solde={solde} />
-        </>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap justify-center gap-8">
-            <Gobelet
-              titre="Tes dés"
-              des={revele?.desJoueur ?? etat.desJoueur}
-              caches={false}
-              restants={`Il te reste ${nbJoueur} dé${pluriel(nbJoueur)}.`}
-            />
-            <Gobelet
-              titre="Dés de l'IA"
-              des={revele?.desIa ?? etat.desIa}
-              caches={etat.statut === 'en-cours'}
-              restants={`Il reste ${nbIa} dé${pluriel(nbIa)} à l'IA.`}
-            />
-          </div>
-          <p className="m-0">Mise engagée : {etat.mise} tokens</p>
-          {etat.statut === 'en-cours' && <p className="m-0 text-lg font-semibold">{texteTour(etat)}</p>}
+    <>
+      <section aria-label="Table des Dés menteurs" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
+        <div className="flex justify-end">
+          <BoutonRegles slug="des-menteurs" />
         </div>
-      )}
+        {etat === null ? (
+          <>
+            <p className="m-0 text-lg">
+              Cinq dés chacun, cachés sous ton gobelet. Annonce, bluffe, ou crie « Menteur ! ». Gagne la partie et
+              ta mise est multipliée par {DES_GAIN} !
+            </p>
+            <SelecteurMise valeur={mise} onChange={setMise} solde={solde} />
+          </>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap justify-center gap-8">
+              <Gobelet
+                titre="Tes dés"
+                des={revele?.desJoueur ?? etat.desJoueur}
+                caches={false}
+                restants={`Il te reste ${nbJoueur} dé${pluriel(nbJoueur)}.`}
+              />
+              <Gobelet
+                titre="Dés de l'IA"
+                des={revele?.desIa ?? etat.desIa}
+                caches={etat.statut === 'en-cours'}
+                restants={`Il reste ${nbIa} dé${pluriel(nbIa)} à l'IA.`}
+              />
+            </div>
+            <p className="m-0">Mise engagée : {etat.mise} tokens</p>
+            {etat.statut === 'en-cours' && (
+              <>
+                <p className="m-0 text-lg font-semibold">{texteTour(etat)}</p>
+                <Indice indice={controle.indice} raisonSansIndice={controle.raisonSansIndice} payerIndice={controle.payerIndice} />
+              </>
+            )}
+          </div>
+        )}
 
-      <p aria-live="polite" className="m-0 min-h-6 text-lg font-bold">
-        {revele && texteResultat(revele)}
-        {etat && gain !== null && ` ${texteFin(etat, gain)}`}
-      </p>
+        <p aria-live="polite" className="m-0 min-h-6 text-lg font-bold">
+          {revele && texteResultat(revele)}
+          {etat && gain !== null && ` ${texteFin(etat, gain)}`}
+        </p>
 
-      <div ref={zoneActions} className="flex flex-wrap items-center gap-3">
-        {etat === null && (
-          <button type="button" className="jouet-bouton px-5 py-2" disabled={mise > solde} onClick={() => controle.jouer(mise)}>
-            Jouer
-          </button>
-        )}
-        {etat?.statut === 'en-cours' && premiereSurenchere !== null && (
-          <ChoixAnnonce
-            key={phase}
-            proposition={premiereSurenchere}
-            total={nbJoueur + nbIa}
-            annonceValide={controle.annonceValide}
-            peutAccuser={etat.annonce !== null}
-            annoncer={controle.annoncer}
-            accuser={controle.accuser}
-          />
-        )}
-        {etat?.statut === 'revelation' && (
-          <button type="button" className="jouet-bouton px-5 py-2" onClick={controle.mancheSuivante}>
-            Manche suivante
-          </button>
-        )}
-        {etat?.statut === 'terminee' && (
-          <button type="button" className="jouet-bouton px-5 py-2" onClick={controle.nouvellePartie}>
-            Nouvelle partie
-          </button>
-        )}
-      </div>
-    </section>
+        <div ref={zoneActions} className="flex flex-wrap items-center gap-3">
+          {etat === null && (
+            <button type="button" className="jouet-bouton px-5 py-2" disabled={mise > solde} onClick={() => controle.jouer(mise)}>
+              Jouer
+            </button>
+          )}
+          {etat?.statut === 'en-cours' && premiereSurenchere !== null && (
+            <ChoixAnnonce
+              key={phase}
+              proposition={premiereSurenchere}
+              total={nbJoueur + nbIa}
+              annonceValide={controle.annonceValide}
+              peutAccuser={etat.annonce !== null}
+              annoncer={controle.annoncer}
+              accuser={controle.accuser}
+            />
+          )}
+          {etat?.statut === 'revelation' && (
+            <button type="button" className="jouet-bouton px-5 py-2" onClick={controle.mancheSuivante}>
+              Manche suivante
+            </button>
+          )}
+          {etat?.statut === 'terminee' && (
+            <button type="button" className="jouet-bouton px-5 py-2" onClick={controle.nouvellePartie}>
+              Nouvelle partie
+            </button>
+          )}
+        </div>
+      </section>
+      <PanneauCoach message={controle.coach} />
+    </>
   );
 }
