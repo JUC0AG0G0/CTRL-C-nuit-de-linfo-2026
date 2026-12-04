@@ -1,58 +1,64 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import TransitionNuages, { dureeNuages } from '../components/TransitionNuages';
+import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
 import './Home.css';
 
-// Étoiles du ciel : [gauche %, haut %, taille px].
-const ETOILES: ReadonlyArray<readonly [number, number, number]> = [
-  [12, 18, 2],
-  [28, 72, 3],
-  [44, 30, 2],
-  [63, 14, 4],
-  [78, 46, 2],
-  [90, 24, 3],
-  [8, 58, 2],
-  [54, 56, 2],
-  [35, 8, 2],
-  [70, 34, 2],
-];
+const ATTENTE_DEPART_MS = 2500;
+const AstronauteAccueil = lazy(() => import('../components/planete/AstronauteAccueil'));
+
+const ETOILES = Array.from({ length: 68 }, (_, index) => ({
+  id: index,
+  gauche: (7 + index * (73.37 + index * 1.37)) % 100,
+  haut: (13 + index * 31.71) % 100,
+  taille: index % 17 === 0 ? 3 : 1 + (index % 3) / 2,
+}));
 
 export default function Home() {
   const navigate = useNavigate();
   const [depart, setDepart] = useState(false);
 
-  // Les nuages couvrent l'écran, puis on change de page derrière eux.
+  useEffect(() => {
+    const minuteur = setTimeout(() => setDepart(true), ATTENTE_DEPART_MS);
+    return () => clearTimeout(minuteur);
+  }, []);
+
   useEffect(() => {
     if (!depart) return;
-    const minuteur = setTimeout(() => navigate('/exploration', { state: { nuages: true } }), dureeNuages());
+    const minuteur = setTimeout(
+      () => navigate('/exploration', { replace: true, state: { arriveeVitesse: true } }),
+      dureeTransition('depart'),
+    );
     return () => clearTimeout(minuteur);
   }, [depart, navigate]);
 
   return (
-    <div className="accueil fixed inset-0 flex items-center justify-center overflow-hidden">
-      <h1 className="sr-only">CTRL+C : le musée des réussites de l'Humanité</h1>
-      <div aria-hidden="true">
-        {ETOILES.map(([gauche, haut, taille]) => (
+    <div className={`accueil ${depart ? 'accueil--depart' : ''}`}>
+      <div className="accueil__ciel" aria-hidden="true">
+        {ETOILES.map(({ id, gauche, haut, taille }) => (
           <span
-            key={`${gauche}-${haut}`}
+            key={id}
             className="accueil__etoile"
             style={{ left: `${gauche}%`, top: `${haut}%`, width: taille, height: taille }}
           />
         ))}
-        <div className="accueil__planete" />
+        <div className="accueil__horizon" />
       </div>
-      <button
-        type="button"
-        onClick={() => setDepart(true)}
-        disabled={depart}
-        className="accueil__bouton relative rounded-full px-16 py-7 text-4xl font-extrabold tracking-wide text-indigo-950 md:px-24 md:py-9 md:text-6xl"
-      >
-        Explorer
-      </button>
-      <Link to="/connexion" className="jouet-bouton absolute top-3 right-3 px-4 py-2 no-underline">
+      <Link to="/connexion" className="jouet-bouton accueil__profil px-4 py-2 no-underline">
         Mon profil
       </Link>
-      {depart && <TransitionNuages phase="entree" />}
+      <div className="accueil__contenu">
+        <h1 className="jouet-titre accueil__titre">Le musée des réussites de l’Humanité</h1>
+        <div className="accueil__flottaison" role="img" aria-label="Un astronaute flotte dans l’espace">
+          <div className="accueil__envol">
+            <div className="accueil__astronaute">
+              <Suspense fallback={null}>
+                <AstronauteAccueil depart={depart} />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </div>
+      {depart && <TransitionVitesse phase="depart" />}
     </div>
   );
 }

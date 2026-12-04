@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mouvementReduit } from './mouvementReduit';
 import TransitionNuages, {
   DUREE_ACCUMULATION_MS,
   DUREE_NUAGES_MS,
@@ -7,7 +8,6 @@ import TransitionNuages, {
   attentePlongeon,
   dureeAccumulation,
   dureeNuages,
-  mouvementReduit,
 } from './TransitionNuages';
 
 describe('<TransitionNuages />', () => {
