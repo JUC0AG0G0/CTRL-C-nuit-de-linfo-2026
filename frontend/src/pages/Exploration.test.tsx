@@ -90,7 +90,7 @@ describe('<Exploration />', () => {
     expect(barreContinents().getByRole('button', { name: /Europe.*Louvre/ })).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: /^aller |rotation auto/i })).toBeNull();
-    expect(screen.getByRole('link', { name: /accueil/i }).getAttribute('href')).toBe('/');
+    expect(screen.queryByRole('link', { name: /accueil/i })).toBeNull();
     expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
