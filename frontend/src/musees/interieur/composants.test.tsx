@@ -104,5 +104,6 @@ describe('modèles et données', () => {
     await expect(prechargerInterieur('/musee/louvre')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/metropolitan')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/musee-egyptien')).resolves.toBeTruthy();
+    await expect(prechargerInterieur('/musee/musee-du-palais')).resolves.toBeTruthy();
   });
 });

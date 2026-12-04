@@ -155,7 +155,7 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Intérieurs de musées (`frontend/src/musees/`)
 
-Le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`) et le Musée égyptien du Caire (`/musee/musee-egyptien`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse et précharge son code). L'entrée se fait en trois temps :
+Le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`), le Musée du Palais (`/musee/musee-du-palais`) et le Musée égyptien du Caire (`/musee/musee-egyptien`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse et précharge son code). L'entrée se fait en trois temps :
 1. la planète plonge sur le musée (`plongerVers`) ;
 2. des nuages s'accumulent pendant que le code du musée se charge (`prechargerInterieur`) ;
 3. le musée s'ouvre sous les nuages, qui s'écartent dès que la 3D est prête.

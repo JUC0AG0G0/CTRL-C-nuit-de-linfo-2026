@@ -38,6 +38,10 @@ export const router = createBrowserRouter([
         path: 'musee/metropolitan',
         lazy: () => import('./pages/MuseeMetropolitan').then((m) => ({ Component: m.default })),
       },
+      {
+        path: 'musee/musee-du-palais',
+        lazy: () => import('./pages/MuseeDuPalais').then((m) => ({ Component: m.default })),
+      },
       { path: 'guide-ia', element: <GuideIa /> },
     ],
   },
