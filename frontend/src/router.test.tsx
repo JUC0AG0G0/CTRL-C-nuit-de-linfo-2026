@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from './router';
@@ -80,5 +80,17 @@ describe('routes du site', { timeout: 20_000 }, () => {
     const memoire = createMemoryRouter(router.routes, { initialEntries: [chemin] });
     render(<RouterProvider router={memoire} />);
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/'));
+  });
+
+  it('ouvre chaque nouvelle page en haut, même si on avait défilé', async () => {
+    const defiler = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const memoire = createMemoryRouter(router.routes, { initialEntries: ['/a-propos'] });
+    render(<RouterProvider router={memoire} />);
+    await screen.findByRole('heading', { level: 1, name: /à propos/i }, ATTENTE);
+    defiler.mockClear();
+    await act(() => memoire.navigate('/mentions-legales'));
+    await screen.findByRole('heading', { level: 1, name: /mentions légales/i }, ATTENTE);
+    expect(defiler).toHaveBeenCalledWith(0, 0);
+    defiler.mockRestore();
   });
 });
