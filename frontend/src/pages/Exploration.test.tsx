@@ -210,4 +210,17 @@ describe('<Exploration />', () => {
     act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
+
+  it('au retour du Louvre, tourne la planète vers lui et propose d’y entrer depuis sa fiche', () => {
+    const louvre = MUSEES.find((m) => m.id === 'louvre')!;
+    afficher({ musee: 'louvre' });
+    expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(louvre));
+    fireEvent.click(screen.getByRole('button', { name: /^Europe/ }));
+    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/louvre');
+  });
+
+  it('ignore un musée de retour inconnu', () => {
+    afficher({ musee: 'inconnu' });
+    expect(faux.controle.allerVers).not.toHaveBeenCalled();
+  });
 });

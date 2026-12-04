@@ -9,6 +9,7 @@ import type { Surprise } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
 import { lirePseudo } from '../profil';
+import { cheminInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
 
 const PAYSAGE_BAS = '(max-height: 420px) and (orientation: landscape)';
@@ -24,7 +25,10 @@ const DESTINATIONS = CONTINENTS.map((continent) => ({
 
 export default function Exploration() {
   const location = useLocation();
-  const arriveeEnNuages = Boolean((location.state as { nuages?: boolean } | null)?.nuages);
+  const etat = location.state as { nuages?: boolean; musee?: string } | null;
+  const arriveeEnNuages = Boolean(etat?.nuages);
+  /** Retour depuis l'intérieur d'un musée : la planète se tourne vers lui. */
+  const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
   const [nuages, setNuages] = useState(arriveeEnNuages);
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
@@ -58,6 +62,12 @@ export default function Exploration() {
     controle.current = c;
     setPret(c !== null);
   }, []);
+
+  useEffect(() => {
+    if (!pret || !museeRetour) return;
+    setChoisi(museeRetour.continent);
+    controle.current?.allerVers(...positionCarte(museeRetour));
+  }, [pret, museeRetour]);
 
   // Dès que le visiteur fait tourner la planète, le texte du haut s'efface.
   const masquerTexte = useCallback(() => setTexteVisible(false), []);
@@ -210,7 +220,9 @@ export default function Exploration() {
       </nav>
 
       {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
-      {museeOuvert && <FicheMusee musee={museeOuvert} onFermer={fermerMusee} />}
+      {museeOuvert && (
+        <FicheMusee musee={museeOuvert} onFermer={fermerMusee} lienEntree={cheminInterieur(museeOuvert.id)} />
+      )}
 
       {nuages && <TransitionNuages phase="sortie" />}
     </div>
