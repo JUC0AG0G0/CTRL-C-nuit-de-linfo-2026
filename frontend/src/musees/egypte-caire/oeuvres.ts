@@ -36,7 +36,7 @@ export const OEUVRES: readonly Oeuvre[] = [
     titre: 'Création d’un organisme vivant entièrement artificiel',
     resume: 'Des chercheurs créent un organisme vivant à partir de composants artificiels.',
     description:
-      'Une équipe assemble un organisme fonctionnel à partir de composants conçus ou fabriqués artificiellement. La définition d’« entièrement artificiel » devra être précisée.',
+      'Une équipe assemble un organisme fonctionnel à partir de composants conçus ou fabriqués artificiellement, puis documente les critères qui permettent de décrire cette création.',
   },
   {
     slug: 'nouvelle-vie-microscopique',
@@ -72,7 +72,7 @@ export const OEUVRES: readonly Oeuvre[] = [
     titre: 'Traitement de formes de cancer auparavant incurables',
     resume: 'Un nouveau traitement permet de guérir certaines formes de cancer jusque-là incurables.',
     description:
-      'Des essais cliniques démontrent qu’un traitement permet une guérison durable de cancers auparavant considérés comme incurables. Les types de cancer et les résultats devront être précisés.',
+      'Des essais cliniques démontrent qu’un traitement permet une guérison durable de cancers auparavant considérés comme incurables. Les résultats décrivent les cancers étudiés et la durée du suivi.',
   },
   {
     slug: 'vaccin-maladie-incurable',

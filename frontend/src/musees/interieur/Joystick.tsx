@@ -34,7 +34,7 @@ export default function Joystick({ onDirection }: Readonly<Props>) {
       ref={base}
       aria-hidden="true"
       data-testid="joystick"
-      className="absolute bottom-44 left-4 hidden h-28 w-28 touch-none rounded-full border-[3px] border-[var(--encre)] bg-[var(--creme)]/80 shadow-[0_5px_0_var(--encre)] select-none [@media(pointer:coarse)]:block md:bottom-6"
+      className="absolute bottom-44 left-4 z-10 hidden h-28 w-28 touch-none rounded-full border-[3px] border-[var(--encre)] bg-[var(--creme)]/80 shadow-[0_5px_0_var(--encre)] select-none [@media(pointer:coarse)]:block md:bottom-6"
       onPointerDown={(e) => {
         doigt.current = e.pointerId;
         e.currentTarget.setPointerCapture?.(e.pointerId);
