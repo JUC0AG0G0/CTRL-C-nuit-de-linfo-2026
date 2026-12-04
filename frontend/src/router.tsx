@@ -7,6 +7,7 @@ import Connexion from './pages/Connexion';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import MentionsLegales from './pages/MentionsLegales';
 import Musee from './pages/casino/Musee';
+import Secours from './pages/casino/Secours';
 
 // Une ligne par page : ajoute ta route ici.
 export const router = createBrowserRouter([
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
       { path: 'musees/:slug', element: <Musee /> },
+      { path: 'secours', element: <Secours /> },
       // Ancienne adresse de la planète, devenue la page d'accueil.
       { path: 'exploration', element: <VersAccueil /> },
       // Intérieurs des musées, chargés à la demande eux aussi.

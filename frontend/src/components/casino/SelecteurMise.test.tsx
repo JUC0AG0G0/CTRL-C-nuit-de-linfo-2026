@@ -1,11 +1,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MISE_MAX, MISE_MIN } from '../../casino/economie.config';
 import SelecteurMise from './SelecteurMise';
 
 function afficher(props: { valeur?: number; solde?: number; desactive?: boolean } = {}) {
   const onChange = vi.fn();
-  render(<SelecteurMise valeur={props.valeur ?? MISE_MIN} solde={props.solde ?? 100} desactive={props.desactive} onChange={onChange} />);
+  render(
+    <MemoryRouter>
+      <SelecteurMise valeur={props.valeur ?? MISE_MIN} solde={props.solde ?? 100} desactive={props.desactive} onChange={onChange} />
+    </MemoryRouter>,
+  );
   return { onChange, champ: screen.queryByRole('spinbutton', { name: 'Mise' }) as HTMLInputElement | null };
 }
 
@@ -78,6 +83,11 @@ describe('<SelecteurMise />', () => {
     const { champ } = afficher({ solde: MISE_MIN - 1 });
     expect(champ).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByText('Solde insuffisant pour miser')).toBeTruthy();
+    expect(screen.getByText(/Solde insuffisant pour miser/)).toBeTruthy();
+  });
+
+  it('le message de solde insuffisant mène au secours', () => {
+    afficher({ solde: MISE_MIN - 1 });
+    expect(screen.getByRole('link', { name: /secours/i }).getAttribute('href')).toBe('/secours');
   });
 });

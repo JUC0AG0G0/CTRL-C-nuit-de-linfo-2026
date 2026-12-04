@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { SEUIL_SECOURS } from '../../casino/economie.config';
 import { useCasino } from '../../casino/sauvegarde/CasinoContext';
 
-/** Solde du joueur et remise à zéro en deux temps, pour éviter un clic malheureux. */
+/** Solde du joueur, lien vers le secours quand il est bas, et remise à zéro en deux temps (contre un clic malheureux). */
 export default function BarreCasino() {
   const { solde, recommencer } = useCasino();
   const [confirmation, setConfirmation] = useState(false);
@@ -15,6 +17,11 @@ export default function BarreCasino() {
     <div className="jouet-panneau flex flex-wrap items-center justify-end gap-2 px-3 py-2 text-sm">
       <span aria-hidden="true">🪙</span>
       <span className="font-bold">{`${solde} tokens`}</span>
+      {solde < SEUIL_SECOURS && (
+        <Link to="/secours" className="jouet-bouton px-3 py-1 no-underline">
+          Secours
+        </Link>
+      )}
       {confirmation ? (
         <>
           <button type="button" onClick={confirmer} className="jouet-bouton px-3 py-1">
