@@ -16,7 +16,7 @@ interface Props {
 
 const enHex = (couleur: number) => `#${couleur.toString(16).padStart(6, '0')}`;
 
-/** Fiche d'un musée : nom, lieu, présentation et quelques dates clés. */
+/** Fiche d'un musée : nom, lieu, présentation et entrée. */
 export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer, children }: Readonly<Props>) {
   const carte = useRef<HTMLElement>(null);
   const titreId = `fiche-${musee.id}`;
@@ -71,18 +71,6 @@ export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer, chil
         </p>
         <p className="mt-3 mb-0 text-base leading-relaxed">{musee.description}</p>
         {children}
-
-        <h3 className="mt-5 mb-2 text-lg font-bold">Quelques dates</h3>
-        <ol className="m-0 flex list-none flex-col gap-2 p-0">
-          {musee.dates.map((d) => (
-            <li key={d.annee} className="flex items-start gap-3 rounded-2xl border-2 border-[var(--encre)] bg-white p-2">
-              <span className="jouet-pastille shrink-0 text-sm" style={{ backgroundColor: enHex(musee.couleur) }}>
-                {d.annee}
-              </span>
-              <span className="pt-0.5 text-sm leading-snug">{d.texte}</span>
-            </li>
-          ))}
-        </ol>
 
         {lienEntree && (
           <Link

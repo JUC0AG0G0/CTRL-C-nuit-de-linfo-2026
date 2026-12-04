@@ -90,7 +90,7 @@ describe('<Exploration />', () => {
     expect(barreContinents().getByRole('button', { name: /Europe.*Louvre/ })).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: /^aller |rotation auto/i })).toBeNull();
-    expect(screen.getByRole('link', { name: /accueil/i }).getAttribute('href')).toBe('/');
+    expect(screen.queryByRole('link', { name: /accueil/i })).toBeNull();
     expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
@@ -103,7 +103,7 @@ describe('<Exploration />', () => {
     expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(louvre));
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
     const fiche = screen.getByRole('dialog', { name: 'Musée du Louvre' });
-    expect(within(fiche).getByText('1793')).toBeTruthy();
+    expect(within(fiche).getByText(/Paris, France/)).toBeTruthy();
 
     // À la fermeture, le focus revient sur le bouton du continent.
     fireEvent.click(within(fiche).getByRole('button', { name: 'Fermer la fiche' }));
