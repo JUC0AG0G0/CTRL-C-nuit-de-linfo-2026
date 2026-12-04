@@ -25,7 +25,7 @@ describe('CONTENU_CARTES', () => {
     for (const contenu of contenus()) {
       expect(contenu.titre).not.toBe('');
       expect(contenu.description).not.toBe('');
-      expect(contenu.image).toMatch(/\.png$/);
+      expect(contenu.image).toMatch(/\.webp$/);
     }
     expect(new Set(contenus().map((c) => c.image)).size).toBe(50);
   });
@@ -35,7 +35,7 @@ describe('CONTENU_CARTES', () => {
       const contenu = CONTENU_CARTES[`${valeur}-${couleur}`];
       expect(contenu?.titre).toBe(oeuvres[rang].titre);
       expect(contenu?.description).toBe(oeuvres[rang].resume);
-      expect(contenu?.image).toContain(`/illustrations/${dossier}-${rang + 1}.png`);
+      expect(contenu?.image).toContain(`/illustrations/${dossier}-${rang + 1}.webp`);
     });
   });
 
@@ -45,7 +45,7 @@ describe('CONTENU_CARTES', () => {
       .map((c) => c.code);
     figures.slice(0, 10).forEach((code, rang) => {
       expect(CONTENU_CARTES[code]?.titre).toBe(OEUVRES_MASP[rang].titre);
-      expect(CONTENU_CARTES[code]?.image).toContain(`/illustrations/masp-${rang + 1}.png`);
+      expect(CONTENU_CARTES[code]?.image).toContain(`/illustrations/masp-${rang + 1}.webp`);
     });
     expect(figures.slice(10)).toEqual(['dame-trefle', 'roi-trefle']);
     expect(CONTENU_CARTES['dame-trefle']).toBeUndefined();
