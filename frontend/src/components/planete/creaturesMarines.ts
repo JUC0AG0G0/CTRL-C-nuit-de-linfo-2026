@@ -44,15 +44,23 @@ export function creerCreaturesMarines() {
   }
   ajouter(baleine, blanc, [0.018, 0.049, 0.018], [0, 0.155, 0.047]);
 
-  for (const id of ['kraken', 'baleine'] as const) {
-    const objet = creatures[id];
-    const [lon, lat] = SURPRISES[id].position;
+  const avant = new THREE.Vector3();
+  const droite = new THREE.Vector3();
+  const base = new THREE.Matrix4();
+
+  /** Pose la créature debout sur la mer, à ces coordonnées. */
+  function poser(objet: THREE.Group, [lon, lat]: readonly [number, number]) {
     const normale = versVecteur(lon, lat);
-    const avant = haut.clone().projectOnPlane(normale).normalize();
-    const droite = new THREE.Vector3().crossVectors(normale, avant);
-    objet.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(droite, normale, avant));
+    avant.copy(haut).projectOnPlane(normale).normalize();
+    droite.crossVectors(normale, avant);
+    objet.quaternion.setFromRotationMatrix(base.makeBasis(droite, normale, avant));
     objet.rotateY(Math.PI / 12);
     objet.position.copy(normale).multiplyScalar(RAYON);
+  }
+
+  for (const id of ['kraken', 'baleine'] as const) {
+    const objet = creatures[id];
+    poser(objet, SURPRISES[id].position);
     objet.name = id;
     objet.visible = false;
     groupe.add(objet);
@@ -62,8 +70,10 @@ export function creerCreaturesMarines() {
 
   return {
     groupe,
-    afficher(id: SurpriseMarine | null, instantane: boolean) {
-      if (id === 'kraken' && !kraken.visible) {
+    /** Montre la créature, à l’endroit cliqué (lon, lat) s’il est donné. */
+    afficher(id: SurpriseMarine | null, instantane: boolean, ou?: readonly [number, number]) {
+      if (id && ou) poser(creatures[id], ou);
+      if (id === 'kraken' && (!kraken.visible || ou)) {
         sortie = instantane ? 1 : 0;
         kraken.position.setLength(instantane ? RAYON : RAYON - 0.24);
       }

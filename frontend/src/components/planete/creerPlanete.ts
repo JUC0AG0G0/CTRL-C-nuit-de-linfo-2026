@@ -148,7 +148,8 @@ export interface ControlePlanete {
   /** Active ou coupe la rotation automatique. */
   rotationAuto(active: boolean): void;
   animationsActives(active: boolean): void;
-  revelerSurprise(id: Surprise | null): void;
+  /** Révèle une surprise ; une créature marine sort à l'endroit cliqué (lon, lat) s'il est donné. */
+  revelerSurprise(id: Surprise | null, ou?: readonly [number, number]): void;
   /** Tourne vers (lon, lat) puis plonge dessus en zoomant, pour entrer dans un musée. */
   plongerVers(lon: number, lat: number): void;
   /** Part de la vue plongée sur (lon, lat) et recule jusqu'à la planète entière : retour d'un musée. */
@@ -170,7 +171,8 @@ export interface OptionsScene {
   onRotationManuelle?: () => void;
   /** Appelé quand l'utilisateur clique (ou touche) un musée. */
   onMusee?: (id: string) => void;
-  onSurprise?: (id: SurpriseMarine) => void;
+  /** Appelé au clic sur un océan à surprise, avec la position cliquée (lon, lat). */
+  onSurprise?: (id: SurpriseMarine, ou: [number, number]) => void;
   onContextePerdu?: () => void;
 }
 
@@ -222,7 +224,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   const raycaster = new THREE.Raycaster();
   const pointeur = new THREE.Vector2();
   const pointLocal = new THREE.Vector3();
-  const cibleSous = (e: PointerEvent, clic = false): { musee?: string; surprise?: SurpriseMarine } => {
+  const cibleSous = (e: PointerEvent, clic = false): { musee?: string; surprise?: SurpriseMarine; ou?: [number, number] } => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return {};
     pointeur.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
@@ -235,8 +237,8 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
       return { musee: touche.object.userData.museeId as string };
     }
     if (!clic || !surface || facesParContinent[surface.faceIndex ?? -1] !== null) return {};
-    const [lon, lat] = versLonLat(planete.worldToLocal(pointLocal.copy(surface.point)));
-    return { surprise: surpriseEnMer(lon, lat) };
+    const ou = versLonLat(planete.worldToLocal(pointLocal.copy(surface.point)));
+    return { surprise: surpriseEnMer(...ou), ou };
   };
   let survole: string | null = null;
 
@@ -310,9 +312,9 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     glisse = false;
     canvas.style.cursor = 'grab';
     if (!clic) return;
-    const { musee, surprise } = cibleSous(e, true);
+    const { musee, surprise, ou } = cibleSous(e, true);
     if (musee) options.onMusee?.(musee);
-    if (surprise) options.onSurprise?.(surprise);
+    if (surprise && ou) options.onSurprise?.(surprise, ou);
   };
   const auPointeurAnnule = () => {
     glisse = false;
@@ -429,11 +431,16 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
         finirEmersion();
       }
     },
-    revelerSurprise(id) {
+    revelerSurprise(id, ou) {
       const marine = id && estMarine(id) ? id : null;
-      creatures.afficher(marine, !animations);
+      creatures.afficher(marine, !animations, ou);
       lune.afficherAstronaute(id === 'astronaute');
-      if (marine) {
+      if (marine && ou) {
+        // La créature sort là où l'on a cliqué : la planète s'arrête pour la laisser sous le doigt.
+        auto = false;
+        cible = null;
+        redessinerSiArret();
+      } else if (marine) {
         const [lon, lat] = SURPRISES[marine].position;
         viser(orientationVers(lon, lat));
       } else {

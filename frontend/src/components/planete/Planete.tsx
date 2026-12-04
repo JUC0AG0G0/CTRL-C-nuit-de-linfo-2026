@@ -19,7 +19,8 @@ interface Props {
   onRotationManuelle?: () => void;
   /** Appelé quand l'utilisateur clique un musée sur la planète. */
   onMusee?: (id: string) => void;
-  onSurprise?: (id: SurpriseMarine) => void;
+  /** Appelé au clic sur un océan à surprise, avec la position cliquée (lon, lat). */
+  onSurprise?: (id: SurpriseMarine, ou: [number, number]) => void;
   className?: string;
 }
 
@@ -56,7 +57,7 @@ export default function Planete({
       scene = creerScenePlanete(el, {
         onRotationManuelle: () => rappelRotation.current?.(),
         onContextePerdu: () => setIndisponible(true),
-        onSurprise: (id) => rappelSurprise.current?.(id),
+        onSurprise: (id, ou) => rappelSurprise.current?.(id, ou),
         onMusee: (id) => rappelMusee.current?.(id),
       });
     } catch {
