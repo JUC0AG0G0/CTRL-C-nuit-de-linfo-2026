@@ -53,8 +53,10 @@ docker compose down -v          # arrêter et effacer la base
 
 Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de l'info 2026 :
 
-- `/` : intro de l'astronaute à la première visite, puis planète 3D, un musée par continent, chacun avec ses salles thématiques (`/exploration` et toute adresse inconnue renvoient vers `/`) ;
-- `/musees/:slug` : le musée et ses mini-jeux (casino) pour gagner des jetons ;
+- `/` : intro de l'astronaute à la première visite, puis planète 3D avec un musée par continent (`/exploration` et toute adresse inconnue renvoient vers `/`). La Lune, le Soleil, le Pacifique et l'Atlantique cachent des surprises ;
+- `/musee/louvre`, `/musee/metropolitan`, `/musee/musee-du-palais`, `/musee/musee-egyptien`, `/musee/masp` : visite 3D d'un musée (bouton « Visiter le musée en 3D » de sa fiche) ;
+- `/musees/:slug` : le jeu du casino d'un musée (Bonneteau, Fusée, XXIe Siècle, Bluff, Dés menteurs), débloqué une fois pour toutes avec des tokens ;
+- `/boutique` : boosters de cartes pour compléter la collection ; `/secours` : mini-jeu sans risque pour regagner des tokens quand le solde est presque vide ;
 - `/guide-ia` : brancher un assistant IA sur le musée (serveur MCP) ;
 - `/parcours` : les visites guidées préparées par l'équipe ; `/parcours/:slug` : une visite, y compris celles publiées par une IA (badge « Composée par une IA ») ;
 - `/a-propos`, `/mentions-legales`, `/confidentialite` : pages d'information, reliées par le pied de page.
@@ -66,7 +68,7 @@ Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de
 | Front | React 19, React Router, TypeScript (TSX), Vite, Tailwind CSS v4 + CSS classique |
 | Back | NestJS, TypeScript, TypeORM, `class-validator`, Swagger (dev) |
 | Base de données | PostgreSQL 17 (+ pgAdmin en dev) |
-| Prod | nginx (sert le front et proxifie `/api`), Docker Compose, déploiement GitHub Actions |
+| Prod | nginx (sert le front compressé avec des en-têtes de sécurité, proxifie `/api`), Docker Compose, déploiement GitHub Actions |
 
 ## Structure
 
@@ -86,10 +88,11 @@ Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de
 │       ├── router.tsx       les routes (une ligne par page)
 │       ├── pages/           une page par fichier
 │       ├── components/      planète 3D, casino, mise en page des pages d'information, pied de page
-│       ├── casino/          règles des mini-jeux, coach, sauvegarde locale
+│       ├── musees/          intérieurs 3D des musées (moteur commun + données par musée)
+│       ├── casino/          règles des mini-jeux, coach, boutique, sauvegarde locale
 │       ├── jouet.css        style « jouet » partagé
 │       └── legal-info.ts    éditeur, hébergeur, dépôt (pages légales)
-├── docs/                    guide MCP, plans du casino
+├── docs/                    guide MCP, spécification et plans du casino
 ├── pgadmin/servers.json     serveur pgAdmin pré-déclaré
 ├── docker-compose.yml       dev
 ├── docker-compose.prod.yml  prod

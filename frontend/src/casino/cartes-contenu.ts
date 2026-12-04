@@ -14,8 +14,8 @@ export interface ContenuCarte {
   description?: string;
 }
 
-/** Illustrations nommées `<dossier>-<rang>.png`, le rang (de 1 à 10) suivant l'ordre du `oeuvres.ts` du musée. */
-const ILLUSTRATIONS = import.meta.glob<string>('../assets/cartes/illustrations/*.png', {
+/** Illustrations nommées `<dossier>-<rang>.webp`, le rang (de 1 à 10) suivant l'ordre du `oeuvres.ts` du musée. */
+const ILLUSTRATIONS = import.meta.glob<string>('../assets/cartes/illustrations/*.webp', {
   eager: true,
   import: 'default',
 });
@@ -44,7 +44,7 @@ const FIGURES: readonly Valeur[] = ['valet', 'dame', 'roi'];
 function contenuOeuvre({ dossier, oeuvres }: MuseeCartes, rang: number): ContenuCarte {
   const { titre, resume } = oeuvres[rang];
   // Le résumé, plus court que la description, reste lisible dans l'encadré du bas
-  return { titre, description: resume, image: ILLUSTRATIONS[`../assets/cartes/illustrations/${dossier}-${rang + 1}.png`] };
+  return { titre, description: resume, image: ILLUSTRATIONS[`../assets/cartes/illustrations/${dossier}-${rang + 1}.webp`] };
 }
 
 function associerOeuvres(): Partial<Record<CodeCarte, ContenuCarte>> {

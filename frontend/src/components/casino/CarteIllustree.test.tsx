@@ -18,7 +18,7 @@ describe('<CarteIllustree />', () => {
     expect(screen.getByText(premiere.titre)).toBeTruthy();
     expect(screen.getByText(premiere.resume)).toBeTruthy();
     expect(carte.textContent).toContain('A♠');
-    expect(images(carte)[1]).toContain('/illustrations/louvre-1.png');
+    expect(images(carte)[1]).toContain('/illustrations/louvre-1.webp');
   });
 
   it.each([

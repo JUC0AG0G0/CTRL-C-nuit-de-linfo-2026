@@ -8,6 +8,16 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 | `Défi casino — Les jeux et les concepts expliqués.pdf` | Présentation des jeux pour un public non technique. |
 | [`plans/`](plans/) | Un plan par pull request, à réaliser dans l'ordre. |
 
+## État actuel (à lire avant les décisions ci-dessous)
+
+Les décisions et les plans racontent comment le casino a été construit. Depuis :
+
+- la planète est sur `/` (`/exploration` redirige vers `/`), et un jeu non débloqué renvoie vers `/` ;
+- l'aéroglisseur n'a pas été intégré : on ouvre la fiche d'un musée depuis la liste des continents ou en cliquant sur la planète ;
+- dans la fiche, le jeu se présente sous « Le jeu du musée » avec les boutons « Jouer (gratuit) », « Débloquer le jeu (N tokens) » puis « Jouer » ; « Visiter le musée en 3D » mène à l'intérieur 3D, distinct du jeu ;
+- la page `/musees/:slug` reste en 2D : son titre est le nom du jeu, et le nom du musée vient en sous-titre ;
+- la barre du casino propose « Boutique », « Regagner des tokens » (secours) et « Remettre à zéro ».
+
 ## Décisions qui complètent la spec
 
 1. **Les musées se visitent sur la planète 3D.** La page `/exploration` (déjà sur `main`, three.js brut) affiche 5 continents, et chaque continent accueille un musée. On ne crée donc pas de page de liste `/musees` (contrairement aux §7 et §11). Quand on choisit un continent, un panneau présente son musée : nom, prix, bouton « Entrer », mention « Bientôt »… La page `/musees/:slug` reste, et un musée non débloqué renvoie vers `/exploration`.

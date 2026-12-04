@@ -145,6 +145,8 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
   - `continents.ts` : contours et couleurs des continents ; `musees.ts` : un musée par continent (nom, ville, coordonnées, description, dates).
   - `creerPlanete.ts` : scène Three.js (rendu, rotation au glisser, survol et clic des musées par raycast). `maquetteMusee.ts` : maquettes lumineuses. `relief.ts` et `orientation.ts` : calculs purs.
   - `Planete.tsx` : monte la scène et affiche un message de repli si WebGL est indisponible.
+  - Surprises (`surprises.ts`, `CarteSurprise.tsx`) : la Lune (`lune.ts`, animée), le Soleil (`espace.ts`), et deux créatures marines (`creaturesMarines.ts`). Un clic dans le Pacifique fait sortir le kraken, un clic dans l'Atlantique la baleine, à l'endroit touché ; les zones de chaque océan sont des rectangles lon/lat dans `surprises.ts`, terres exclues.
+- Fiche d'un musée : d'abord « Visiter le musée en 3D » (si le musée a un intérieur), puis le bloc « Le jeu du musée » (`components/casino/PanneauMusee.tsx`). Ne pas réutiliser le verbe « Entrer » pour le jeu : la visite et le jeu doivent se distinguer au premier coup d'œil.
 
 ### Règles pour la 3D
 
@@ -156,7 +158,7 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Intérieurs de musées (`frontend/src/musees/`)
 
-Le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`), le Musée du Palais (`/musee/musee-du-palais`) et le Musée égyptien du Caire (`/musee/musee-egyptien`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse et précharge son code). L'entrée se fait en trois temps :
+Les cinq musées se visitent en 3D : le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`), le Musée du Palais (`/musee/musee-du-palais`), le Musée égyptien du Caire (`/musee/musee-egyptien`) et le MASP (`/musee/masp`), depuis le bouton « Visiter le musée en 3D » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse et précharge son code). L'entrée se fait en trois temps :
 1. la planète plonge sur le musée (`plongerVers`) ;
 2. des nuages s'accumulent pendant que le code du musée se charge (`prechargerInterieur`) ;
 3. le musée s'ouvre sous les nuages, qui s'écartent dès que la 3D est prête.
@@ -184,6 +186,18 @@ Le moteur et la page sont communs à tous les musées : pour en ajouter un, on n
   - Aucune ombre en temps réel : des disques au sol.
   - Boucle de rendu en pause quand l'onglet est caché ; en inspection, on ne redessine que si l'œuvre bouge.
 - **Hasard** : jamais `Math.random`, que Sonar signale comme point chaud de sécurité. Utiliser `creerHasard(graine)`.
+
+### Casino (`frontend/src/casino/`)
+
+La spécification [`docs/casino/cgi-casino.md`](docs/casino/cgi-casino.md) fait foi, complétée par les décisions de [`docs/casino/README.md`](docs/casino/README.md).
+
+- Chaque musée a un jeu : Bonneteau (Europe), Fusée (Amérique du Nord), XXIe Siècle, un blackjack (Asie), Bluff (Afrique), Dés menteurs (Amérique du Sud). La liste et les continents sont dans `casino/musees.ts` ; le nom du musée est lu dans `components/planete/musees.ts`, jamais recopié.
+- Accès : la fiche du musée propose « Jouer (gratuit) » ou « Débloquer le jeu (N tokens) », puis « Jouer ». Le jeu s'ouvre sur `/musees/:slug` ; un jeu non débloqué renvoie vers `/`. `/boutique` vend des boosters de cartes, `/secours` permet de regagner des tokens sans risque quand le solde est presque vide.
+- **Vocabulaire** : la monnaie s'appelle « tokens », partout. Le joueur est tutoyé, y compris dans les règles (`casino/regles-jeux.ts`).
+- **Un jeu = règles + hook + vue** : règles pures (`<jeu>.regles.ts`, `.ia.ts`, `.coach.ts`, sans React ni stockage), hook contrôleur `use<Jeu>.ts` (état, hasard, débits et crédits), vue `<Jeu>.tsx` qui ne fait qu'afficher et appeler les actions.
+- Toute valeur d'économie ou de réglage est une constante de `casino/economie.config.ts`. Le hasard passe par l'interface `Hasard` (`casino/commun/hasard.ts`, `hasardCrypto` en vrai, `hasardSequence` dans les tests), tiré dans les gestionnaires d'événements, jamais dans un reducer.
+- Tout reste dans le navigateur (`casino/sauvegarde/`, `localStorage`) : rien n'est envoyé au serveur. Si cela change, mettre à jour la politique de confidentialité.
+- Illustrations des cartes : `assets/cartes/illustrations/<musee>-<rang>.webp` (WebP, pas de PNG : 50 PNG pesaient 27 Mo).
 
 ## Avant d'ouvrir une PR
 

@@ -15,6 +15,8 @@ describe('routes du site', { timeout: 20_000 }, () => {
   beforeEach(() => {
     // La page « À propos » interroge l'API GitHub : on la neutralise.
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+    // jsdom ne sait pas défiler : on remplace scrollTo, appelé à chaque changement de page.
+    vi.stubGlobal('scrollTo', vi.fn());
     localStorage.clear();
   });
 
@@ -84,7 +86,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
   });
 
   it('ouvre chaque nouvelle page en haut, même si on avait défilé', async () => {
-    const defiler = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const defiler = vi.mocked(window.scrollTo);
     const memoire = createMemoryRouter(router.routes, { initialEntries: ['/a-propos'] });
     render(<RouterProvider router={memoire} />);
     await screen.findByRole('heading', { level: 1, name: /à propos/i }, ATTENTE);
@@ -92,6 +94,5 @@ describe('routes du site', { timeout: 20_000 }, () => {
     await act(() => memoire.navigate('/mentions-legales'));
     await screen.findByRole('heading', { level: 1, name: /mentions légales/i }, ATTENTE);
     expect(defiler).toHaveBeenCalledWith(0, 0);
-    defiler.mockRestore();
   });
 });
