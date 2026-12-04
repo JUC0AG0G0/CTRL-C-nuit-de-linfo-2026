@@ -28,7 +28,7 @@ export default function Home() {
     const minuteur = setTimeout(
       () => {
         retenirIntroVue();
-        navigate('/', { replace: true, state: { arriveeVitesse: true } });
+        void navigate('/', { replace: true, state: { arriveeVitesse: true } });
       },
       dureeTransition('depart'),
     );
