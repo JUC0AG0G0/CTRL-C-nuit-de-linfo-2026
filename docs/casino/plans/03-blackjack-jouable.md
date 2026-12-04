@@ -4,7 +4,7 @@
 
 **Objectif :** on peut jouer au blackjack dans le musée `blackjack` : miser, tirer, rester, doubler, et voir le croupier jouer puis le solde évoluer.
 
-**Architecture :** `blackjack.regles.ts` contient des fonctions pures qui distribuent à partir d'un paquet ordonné. Le seul appel au hasard est le mélange, dans `nouvelleMain`. `Blackjack.tsx` gère la mise, les débits et le crédit unique de fin de manche. Ce jeu pilote fixe la structure que les jeux suivants reprennent.
+**Architecture :** `blackjack.regles.ts` contient des fonctions pures qui distribuent à partir d'un paquet ordonné. Le seul appel au hasard est le mélange, dans `nouvelleMain`. `useBlackjack.ts` est le contrôleur : il gère la manche, les débits et le crédit unique de fin de manche. `Blackjack.tsx` est la vue 2D basique : elle affiche l'état du hook et appelle ses actions. La future table 3D (décision 8 du README) sera une autre vue du même hook. Ce jeu pilote fixe la structure que les jeux suivants reprennent.
 
 **Stack :** React 19, Tailwind v4, Vitest.
 
@@ -97,22 +97,38 @@ it('une action sur une manche terminée ne change rien');
 
 ---
 
-### Tâche 2 : composant Blackjack et ouverture du musée
+### Tâche 2 : contrôleur, vue 2D et ouverture du musée
 
 **Fichiers :**
-- Créer `frontend/src/casino/jeux/blackjack/Blackjack.tsx` (+ `Blackjack.test.tsx`)
+- Créer `frontend/src/casino/jeux/blackjack/useBlackjack.ts`
+- Créer `frontend/src/casino/jeux/blackjack/Blackjack.tsx` (+ `Blackjack.test.tsx`, qui teste le hook à travers la vue)
 - Modifier `frontend/src/casino/jeux/index.ts` : `blackjack: Blackjack`
 - Modifier `frontend/src/casino/musees.ts` : `blackjack`, `disponible: true` (le prix reste 0 tant que le Bonneteau n'est pas jouable, §7)
 
 **Interfaces :**
 - Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `SelecteurMise`, `Carte` (composant), et les règles de la tâche 1.
-- Produit : `export default function Blackjack(): JSX.Element`, enregistré dans le registre.
+- Produit :
 
-Déroulé dans le composant :
-1. Phase « mise » : `SelecteurMise` et bouton « Distribuer ». Au clic : `if (!debiter(mise)) return;`, puis `nouvelleMain(mise, hasardCrypto)`.
-2. Phase « tour » : boutons « Tirer », « Rester » et « Doubler ». « Doubler » exige `peutDoubler && solde >= etat.mise` et appelle `debiter(etat.mise)` avant `doubler`.
+```ts
+// useBlackjack.ts : tout sauf l'affichage, réutilisé tel quel par la future table 3D
+export function useBlackjack(): {
+  etat: EtatBlackjack | null;   // null = phase « mise »
+  peutDoubler: boolean;         // peutDoubler(etat) && solde >= etat.mise
+  distribuer(mise: number): void;
+  tirer(): void;
+  rester(): void;
+  doubler(): void;
+  nouvelleMain(): void;         // retour à la phase « mise »
+};
+// Blackjack.tsx : vue 2D, enregistrée dans le registre
+export default function Blackjack(): JSX.Element;
+```
+
+Déroulé dans le hook (la vue n'appelle que ses actions) :
+1. Phase « mise » (vue : `SelecteurMise` et bouton « Distribuer »). `distribuer(mise)` : `if (!debiter(mise)) return;`, puis `nouvelleMain(mise, hasardCrypto)`.
+2. Phase « tour » (vue : boutons « Tirer », « Rester » et « Doubler », ce dernier désactivé si `!peutDoubler`). L'action `doubler()` vérifie `peutDoubler` et appelle `debiter(etat.mise)` avant la règle `doubler`.
 3. Chaque gestionnaire lit `lire()`, ne fait rien si le statut n'est pas `tour-joueur`, appelle la règle et écrit le résultat. Si le nouvel état est `terminee` : `crediter(gain, 'blackjack', { mise, gain, decisions })`. Une manche qui se termine dès la distribution (blackjack naturel) est créditée dans le gestionnaire « Distribuer ».
-4. Manche terminée : la carte cachée est révélée, le résultat s'affiche dans `aria-live`, et un bouton « Nouvelle main » ramène à la phase « mise ».
+4. Manche terminée (vue) : la carte cachée est révélée, le résultat s'affiche dans `aria-live`, et un bouton « Nouvelle main » appelle `nouvelleMain()`.
 
 - [ ] **Étape 1 : écrire les tests** (`rendreAvecCasino` et `vi.mock` de `hasardCrypto`, ou injection d'un paquet ; le plus simple est de mocker `nouvelleMain` pour renvoyer `nouvelleMainDepuisPaquet` avec un paquet choisi)
 
@@ -128,7 +144,7 @@ it('enregistre la manche dans l\'historique du blackjack');
 ```
 
 - [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
-- [ ] **Étape 3 : implémenter `Blackjack.tsx`, la ligne du registre et `disponible: true`**
+- [ ] **Étape 3 : implémenter `useBlackjack.ts`, puis `Blackjack.tsx`, la ligne du registre et `disponible: true`**
 - [ ] **Étape 4 : vérifications complètes** : `typecheck`, `test:ci` et `build`, tout est vert. Le test de cohérence de `musees.test.ts` passe.
 - [ ] **Étape 5 : commit** `feat(casino): table de blackjack jouable dans le musée 3`
 

@@ -70,6 +70,8 @@ export interface Emplacement extends Point {
   regard: number;
   /** Œuvre star, derrière une vitre et une barrière (comme la Joconde). */
   vitrine?: boolean;
+  /** Rayon du socle, si l'œuvre est plus large que d'habitude. */
+  rayon?: number;
 }
 
 export interface Tableau extends Point {
@@ -86,6 +88,17 @@ export interface PerchoirChat extends Point {
   annonce: string;
 }
 
+/** Petits éléments de décor (générés dans le code). */
+export type TypeDecor = 'colonne' | 'buste' | 'vase' | 'plante' | 'tapis' | 'accueil' | 'applique' | 'potelet';
+
+export interface Decor extends Point {
+  type: TypeDecor;
+  /** Rotation autour de la verticale (radians). */
+  rot?: number;
+  /** Couleur principale (tapis, vase…). */
+  couleur?: number;
+}
+
 export interface PlanMusee {
   zones: readonly Zone[];
   portes: readonly Porte[];
@@ -95,6 +108,7 @@ export interface PlanMusee {
   /** Obstacles rectangulaires (bassin, plateforme…). */
   blocs?: readonly Rect[];
   tableaux: readonly Tableau[];
+  decors: readonly Decor[];
   /** Points où la petite foule se tient (devant l'œuvre star). */
   foule: readonly Point[];
   /** Points de promenade des visiteurs, en plus des œuvres (pour peupler davantage une salle). */

@@ -108,7 +108,7 @@ export const PLAN_METROPOLITAN: PlanMusee = {
     { x: -9.5, z: 3.5, rayon: 0.75 },
     { x: 9.5, z: 3.5, rayon: 0.75 },
     // Barrière devant l'œuvre-vedette de l'aile Dendour.
-    { x: 37, z: 10, rayon: 2.6 },
+    { x: 37, z: 10, rayon: 1.8 },
     // Plantes en pots de la cour américaine.
     { x: 22.5, z: 4.5, rayon: 0.8 },
     { x: 22.5, z: 13, rayon: 0.8 },
@@ -125,6 +125,8 @@ export const PLAN_METROPOLITAN: PlanMusee = {
     { x0: 39, z0: 2, x1: 50, z1: 6.5 },
   ],
   tableaux: [...cadres(6, 15, 4.5, -22), ...cadres(19, 28, 4.5, -22)],
+  // Le décor du Met (temple, bassin, verrière, massifs) est dans decor.ts.
+  decors: [],
   foule: [
     { x: 35.3, z: 12.6 },
     { x: 38.8, z: 12.4 },

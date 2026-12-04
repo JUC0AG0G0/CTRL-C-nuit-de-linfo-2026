@@ -10,7 +10,7 @@
 
 **Spec :** `docs/casino/cgi-casino.md` §4, §5, §7, §11, et les décisions 1, 2 et 7 de `docs/casino/README.md`, ainsi que sa section « Coordination avec la branche 3D ».
 
-**Prérequis :** `feature/exploration-3d-reprise` est mergée dans `main`, et `Planete` accepte la prop `onContinent?: (id: ContinentId | null) => void`. Sinon, attendre : la tâche 3 modifie les mêmes fichiers.
+**Prérequis :** aucun. L'aéroglisseur (`onContinent`) sera branché quand sa branche arrivera sur `main` (voir « Coordination avec la branche 3D » du README).
 
 **Branche :** `feat/casino-socle-sauvegarde` · **Titre de la PR :** `feat(casino): sauvegarde locale, solde et musées sur la planète`
 
@@ -198,28 +198,29 @@ Algorithme imposé par la vigilance n° 3 : la sauvegarde courante vit dans un `
 - Créer `frontend/src/components/casino/BarreCasino.tsx` (+ `.test.tsx`)
 - Créer `frontend/src/components/casino/PanneauMusee.tsx` (+ `.test.tsx`)
 - Modifier `frontend/src/components/Layout.tsx` : englober `<main>` dans `<CasinoProvider>`
+- Modifier `frontend/src/components/planete/FicheMusee.tsx` : prop facultative `children`, affichée sous la présentation du musée
 - Modifier `frontend/src/pages/Exploration.tsx` :
-  - passer `onContinent={setChoisi}` à `<Planete>` : l'arrivée de l'aéroglisseur sur un continent ouvre son panneau, et `null` le ferme ;
-  - le clic dans la liste continue de régler `choisi`, sans rien ajouter côté casino (pas d'appel à `allerVers`) ;
-  - afficher, en haut à droite, `<BarreCasino />` puis, quand `choisi` est défini, `<PanneauMusee musee={museeDuContinent(choisi)} />` juste en dessous ; sur mobile, les deux en haut de l'écran
-- Modifier `frontend/src/pages/Exploration.test.tsx` : la fonction `afficher` englobe le rendu dans `<CasinoProvider>`, et la fausse planète accepte `onContinent` (un bouton de test qui l'appelle avec `'europe'`, puis `null`)
+  - afficher `<BarreCasino />` en haut à droite ;
+  - glisser `<PanneauMusee musee={museeCasinoDuContinent(museeOuvert.continent)} />` dans la fiche du musée ouverte (clic dans la liste ou sur la planète). La fiche occupe déjà la droite de l'écran : un second panneau la recouvrirait.
+  - version basique : pas encore d'`onContinent`. Quand l'aéroglisseur sera sur `main`, son arrivée sur un continent ouvrira la même fiche.
+- Modifier `frontend/src/pages/Exploration.test.tsx` : la fonction `afficher` englobe le rendu dans `<CasinoProvider>`
 - Modifier `frontend/src/pages/Confidentialite.tsx` : nouvelle section `<h2>Progression du casino</h2>` (texte du §4 de la spec)
 - Test : `frontend/src/pages/Confidentialite.test.tsx` (vérifie le titre de la section et la mention de `localStorage`)
 
 **Interfaces :**
 - Consomme : `useCasino`, `Musee`, `PRIX_ENTREE_MUSEE`.
-- Produit : `BarreCasino()`, qui affiche le solde (« 100 tokens ») et un bouton « Recommencer » en deux temps (« Recommencer » puis « Confirmer la remise à zéro »). Les plans 11, 14 et 15 y ajouteront leurs liens. Et `PanneauMusee({ musee }: { musee: Musee | undefined })`.
+- Produit : `BarreCasino()`, qui affiche le solde (« 100 tokens ») et un bouton « Recommencer » en deux temps (« Recommencer » puis « Confirmer la remise à zéro » ou « Annuler »). Les plans 11, 14 et 15 y ajouteront leurs liens. Et `PanneauMusee({ musee }: { musee: Musee | undefined })`.
 
-États de `PanneauMusee`, à rendre dans une `<section aria-label="Musée">` et non dans un `<aside>`, sinon le test existant `queryByRole('complementary')` casse :
+États de `PanneauMusee`, à rendre dans une `<section aria-label="Jeu du musée">` et non dans un `<aside>`, sinon le test existant `queryByRole('complementary')` casse. Le nom du musée est déjà le titre de la fiche : le panneau affiche le jeu et son exposition.
 
 | Situation | Affichage |
 |---|---|
-| `disponible: false` | nom, jeu, « Bientôt », pas de bouton |
+| `disponible: false` | jeu, exposition, « Bientôt », pas de bouton |
 | Débloqué | lien « Visiter » vers `/musees/<slug>` |
-| Verrouillé, solde suffisant | bouton « Entrer (X tokens) » : `debloquerMusee`, puis `navigate('/musees/<slug>')` |
+| Verrouillé, solde suffisant | bouton « Entrer (X tokens) », ou « Entrer (gratuit) » à prix nul : `debloquerMusee`, puis `navigate('/musees/<slug>')` |
 | Verrouillé, solde insuffisant | bouton désactivé et « Il te manque N tokens » |
 
-- [ ] **Étape 1 : écrire les tests**
+- [x] **Étape 1 : écrire les tests**
 
 ```ts
 // PanneauMusee.test.tsx (rendreAvecCasino, musée construit dans le test avec disponible: true, prix 50 via PRIX_ENTREE_MUSEE.fusee)
@@ -230,14 +231,14 @@ it('propose « Visiter » pour un musée déjà débloqué');
 // BarreCasino.test.tsx
 it('affiche le solde et le remet à SOLDE_DEPART après confirmation');
 // Exploration.test.tsx (ajout)
-it('affiche le panneau du musée du continent choisi', () => { /* clic sur Europe → « Musée du Louvre » et « Bientôt » visibles */ });
-it('ouvre le panneau quand l\'aéroglisseur arrive sur un continent', () => { /* fausse planète : onContinent('europe') → « Musée du Louvre » visible */ });
-it('ferme le panneau quand l\'aéroglisseur quitte le continent', () => { /* onContinent(null) → plus de section « Musée » */ });
+it('affiche le solde du casino');
+it('montre le jeu du casino dans la fiche du musée', () => { /* clic sur Europe → « Le Bonneteau » et « Bientôt » dans la fiche du Louvre */ });
+// Plus tard, avec l'aéroglisseur : onContinent('europe') ouvre la fiche, onContinent(null) la ferme.
 ```
 
-- [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
-- [ ] **Étape 3 : implémenter les composants et les 4 modifications**
-- [ ] **Étape 4 : vérifications complètes**
+- [x] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
+- [x] **Étape 3 : implémenter les composants et les 4 modifications**
+- [x] **Étape 4 : vérifications complètes**
 
 ```bash
 docker compose exec frontend npm run typecheck
@@ -254,9 +255,9 @@ Attendu : les 3 commandes réussissent, la couverture reste ≥ 80 %, et les tes
 ## Recette manuelle
 
 - [ ] `/exploration` affiche « 100 tokens ».
-- [ ] Clic sur chaque continent dans la liste : le panneau montre le nom du musée (celui de la planète, par exemple « Musée du Louvre »), le nom du jeu et « Bientôt », sous la barre du casino, à droite. L'aéroglisseur ne bouge pas.
-- [ ] Conduire l'aéroglisseur (ZQSD ou flèches) jusqu'à un continent : son panneau s'ouvre. Repartir en mer : le panneau se ferme.
-- [ ] Fenêtre étroite (mode mobile des DevTools) : la barre et le panneau passent en haut, et la planète reste utilisable.
+- [ ] Clic sur chaque continent dans la liste : la fiche du musée (par exemple « Musée du Louvre ») montre, sous sa présentation, le jeu et « Bientôt ».
+- [ ] Plus tard, avec l'aéroglisseur : le conduire (ZQSD ou flèches) jusqu'à un continent ouvre sa fiche.
+- [ ] Fenêtre étroite (mode mobile des DevTools) : la barre reste en haut à droite, la fiche en bas, et la planète reste utilisable.
 - [ ] Console : passer le solde à 42 (snippet du README), recharger : « 42 tokens ».
 - [ ] Console : `localStorage.setItem('ctrlc-casino', '{oups')`, recharger : « 100 tokens », aucune erreur dans la console.
 - [ ] « Recommencer » puis « Confirmer » : retour à 100.

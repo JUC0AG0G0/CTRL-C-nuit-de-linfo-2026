@@ -37,7 +37,7 @@ export class ParcoursService {
   async parSlug(slug: string): Promise<ParcoursDetailDto> {
     const parcours = await this.parcours.findOne({
       where: { slug },
-      relations: { etapes: { oeuvre: { salle: true } } },
+      relations: { etapes: { oeuvre: { salle: { musee: true } } } },
       order: { etapes: { ordre: 'ASC' } },
     });
     if (!parcours) {
@@ -53,7 +53,7 @@ export class ParcoursService {
   async suggerer(query: SuggestionParcoursQueryDto): Promise<ParcoursProposeDto> {
     const oeuvres = (await this.oeuvres.find({
       where: { salleId: Not(IsNull()) },
-      relations: { salle: true },
+      relations: { salle: { musee: true } },
     })) as OeuvreEnSalle[];
     const themes = query.themes ?? [];
 

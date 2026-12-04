@@ -28,14 +28,18 @@ import {
 import { type TypeEvenement, creerHasard, creerPlanificateur } from './evenements';
 import { type CommandeInspection, creerInspection } from './inspection';
 import { type NiveauQualite, creerMesureQualite } from './qualite';
+import { ecartAngle } from '../../components/planete/orientation';
 import type { PlanMusee, Point, Zone } from './types';
 import type { DecorMusee } from './definition';
 import {
+  COULEUR_DEHORS,
   MUR_BAS,
   creerBancs,
+  creerDecors,
   creerHalos,
   creerMurs,
   creerSocles,
+  creerSolExterieur,
   creerSols,
   creerTableaux,
   creerVitrine,
@@ -123,7 +127,10 @@ interface Acteur extends Personnage {
 
 const SEUIL_CLIC = 6;
 const DUREE_TRANSITION = 0.8;
-const VISITEURS = 8;
+/** Peu de visiteurs : le musée reste vivant sans alourdir le rendu. */
+const VISITEURS = 4;
+/** Les sculptures sont un peu réduites pour tenir dans les petites salles. */
+const ECHELLE_OEUVRE = 0.78;
 const COULEURS_VISITEURS = [0xef6f8e, 0x6bbf73, 0xf2c14e, 0x9b6cf0, 0x4fc3f7, 0xff9f1c, 0xc72530, 0x2f6fb3];
 const PEAUX = [0xffd8b5, 0xe8b48a, 0xc98b62, 0x8d5a3b, 0xf5cfa8];
 
@@ -134,9 +141,9 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const mouvementReduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const tactile = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: !tactile, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tactile ? 1.5 : 2));
-  renderer.setClearColor(0x161a4d);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tactile ? 1.25 : 1.75));
+  renderer.setClearColor(COULEUR_DEHORS);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.display = 'block';
@@ -147,7 +154,10 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   conteneur.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  // Brouillard couleur pierre : le dallage du dehors se fond dans le fond, aucun vide visible.
+  const brouillard = new THREE.Fog(COULEUR_DEHORS, 16, 34);
+  scene.fog = brouillard;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
   scene.add(new THREE.HemisphereLight(0xfff8e7, 0x8a7a66, 1.6));
   const soleil = new THREE.DirectionalLight(0xffffff, 1.4);
   soleil.position.set(12, 25, 10);
@@ -159,7 +169,16 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const { solPierre, solParquet } = creerSols(plan, mats);
   const murs = segmentsMurs(plan);
   const blocMurs = creerMurs(murs, mats);
-  scene.add(solPierre, solParquet, blocMurs.mesh, creerSocles(plan, mats), creerBancs(plan, mats), creerTableaux(plan, mats));
+  scene.add(
+    creerSolExterieur(plan),
+    solPierre,
+    solParquet,
+    blocMurs.mesh,
+    creerSocles(plan, mats),
+    creerBancs(plan, mats),
+    creerTableaux(plan, mats),
+    creerDecors(plan, mats),
+  );
   const halos = creerHalos(plan, mats);
   scene.add(halos);
   const zoneParId = new Map(plan.zones.map((z) => [z.id, z]));
@@ -175,10 +194,10 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   }
   const majToits = () => {
     for (const { zone, objet } of toits) {
-      // Marge de 6 m : un toit juste à côté de la caméra passerait encore devant le héros.
+      // Marge de 4 m : un toit juste à côté de la caméra passerait encore devant le héros.
       const { x0, x1, z0, z1 } = zone.rect;
       const { x, z } = camera.position;
-      const sousCamera = x > x0 - 6 && x < x1 + 6 && z > z0 - 6 && z < z1 + 6;
+      const sousCamera = x > x0 - 4 && x < x1 + 4 && z > z0 - 4 && z < z1 + 4;
       objet.visible = visibles.has(zone.id) && zone !== zoneCourante && !sousCamera;
     }
   };
@@ -191,11 +210,12 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     const groupe = creerSculpture(e.slug, mats, options.sculptures ?? {});
     groupe.position.set(e.x, sol + socle, e.z);
     groupe.rotation.y = e.regard;
+    groupe.scale.setScalar(ECHELLE_OEUVRE);
     scene.add(groupe);
     if (e.vitrine) scene.add(creerVitrine(e, sol, mats));
     const boite = new THREE.Box3().setFromObject(groupe);
     const taille = boite.getSize(new THREE.Vector3());
-    const zone = new THREE.Mesh(new THREE.BoxGeometry(Math.max(taille.x, 1.2), taille.y + socle, Math.max(taille.z, 1.2)));
+    const zone = new THREE.Mesh(new THREE.BoxGeometry(Math.max(taille.x, 1), taille.y + socle, Math.max(taille.z, 1)));
     zone.position.set(e.x, sol + (taille.y + socle) / 2, e.z);
     zone.userData.slug = e.slug;
     zonesCliquables.add(zone);
@@ -208,6 +228,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const heros = new THREE.Mesh(geometrieHeros(), mats.jouet);
   heros.name = 'heros';
   scene.add(heros);
+  let capVise = Math.PI;
   const etatHeros: Personnage & { cibleOeuvre: string | null } = {
     ...plan.depart,
     cap: Math.PI,
@@ -511,17 +532,22 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       marche = suivant.x !== etatHeros.x || suivant.z !== etatHeros.z;
       etatHeros.x = suivant.x;
       etatHeros.z = suivant.z;
-      etatHeros.cap = Math.atan2(nx, nz);
+      capVise = Math.atan2(nx, nz);
     } else {
+      const capAvant = etatHeros.cap;
       marche = suivre(etatHeros, VITESSE_HEROS, dt, true);
+      if (marche) capVise = etatHeros.cap;
+      etatHeros.cap = capAvant;
       if (!marche && etatHeros.cibleOeuvre) {
         const o = oeuvreParSlug.get(etatHeros.cibleOeuvre);
-        if (o) etatHeros.cap = Math.atan2(o.emplacement.x - etatHeros.x, o.emplacement.z - etatHeros.z);
+        if (o) capVise = Math.atan2(o.emplacement.x - etatHeros.x, o.emplacement.z - etatHeros.z);
         const slug = etatHeros.cibleOeuvre;
         etatHeros.cibleOeuvre = null;
         options.onArrivee?.(slug);
       }
     }
+    // Le héros se tourne en douceur au lieu de pivoter d'un coup.
+    etatHeros.cap += ecartAngle(etatHeros.cap, capVise) * Math.min(1, dt * 12);
     etatHeros.phase = marche ? etatHeros.phase + dt * 11 : 0;
     poserPersonnage(heros, etatHeros);
     majZone();
@@ -727,8 +753,12 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
 
   const majCamera = (dt: number) => {
     const sol = hauteurSol(plan, etatHeros.x, etatHeros.z);
-    cibleLisse = amortir(cibleLisse, { x: etatHeros.x, y: sol + 1, z: etatHeros.z }, dt, mouvementReduit ? 30 : 6);
-    placerCamera(positionSpectateur(cibleLisse, distance * reculPortrait(camera.aspect)), cibleLisse);
+    cibleLisse = amortir(cibleLisse, { x: etatHeros.x, y: sol + 1, z: etatHeros.z }, dt, mouvementReduit ? 30 : 4.5);
+    const recul = distance * reculPortrait(camera.aspect);
+    placerCamera(positionSpectateur(cibleLisse, recul), cibleLisse);
+    // Le brouillard suit la distance de la caméra : net autour du héros, fondu au loin.
+    brouillard.near = recul + 5;
+    brouillard.far = recul + 20;
     // Murs entre la caméra et le héros : abaissés.
     blocMurs.ajuster(
       murs.map((m) => (murGenant(m, etatHeros) ? m.base + MUR_BAS : m.hauteur)),
@@ -743,7 +773,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     for (const o of oeuvres) {
       const visee = survol === o.emplacement.slug ? 1.08 : 1;
       o.echelle += (visee - o.echelle) * 0.2;
-      o.groupe.scale.setScalar(o.echelle);
+      o.groupe.scale.setScalar(o.echelle * ECHELLE_OEUVRE);
     }
   };
 
@@ -770,7 +800,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
 
   const vueSur = (slug: string) => {
     const o = oeuvreParSlug.get(slug) as (typeof oeuvres)[number];
-    return vueOeuvre(o.emplacement, o.sol + o.socle - 0.8, o.emplacement.vitrine ? 3.6 : 2.6);
+    return vueOeuvre(o.emplacement, o.sol + o.socle - 0.8, o.emplacement.vitrine ? 2.6 : 2);
   };
 
   const demarrerTransition = (vers: { position: Vec3; cible: Vec3 }, nouveauMode: 'aller' | 'retour') => {

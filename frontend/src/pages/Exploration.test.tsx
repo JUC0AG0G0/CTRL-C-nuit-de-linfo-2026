@@ -2,7 +2,9 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
+import { DUREE_ARRIVEE_MS } from '../components/TransitionVitesse';
 import { CONTINENTS, centreContinent } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
@@ -10,7 +12,14 @@ import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
   disponible: true,
-  controle: { allerVers: vi.fn(), tourner: vi.fn(), rotationAuto: vi.fn(), animationsActives: vi.fn(), revelerSurprise: vi.fn() },
+  controle: {
+    allerVers: vi.fn(),
+    tourner: vi.fn(),
+    rotationAuto: vi.fn(),
+    animationsActives: vi.fn(),
+    revelerSurprise: vi.fn(),
+    plongerVers: vi.fn(),
+  },
 }));
 
 // La vraie planète a besoin de WebGL : on la remplace par un double qui fournit ses commandes
@@ -50,7 +59,9 @@ import Exploration from './Exploration';
 function afficher(state?: unknown) {
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/exploration', state }]}>
-      <Exploration />
+      <CasinoProvider>
+        <Exploration />
+      </CasinoProvider>
     </MemoryRouter>,
   );
 }
@@ -61,6 +72,7 @@ const texteHaut = () => screen.getByTestId('texte-haut');
 describe('<Exploration />', () => {
   beforeEach(() => {
     faux.disponible = true;
+    localStorage.clear();
     Object.values(faux.controle).forEach((f) => f.mockReset());
   });
 
@@ -79,6 +91,7 @@ describe('<Exploration />', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: /^aller |rotation auto/i })).toBeNull();
     expect(screen.getByRole('link', { name: /accueil/i }).getAttribute('href')).toBe('/');
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     expect(screen.queryByTestId('nuages')).toBeNull();
   });
 
@@ -151,6 +164,21 @@ describe('<Exploration />', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('affiche le solde du casino', () => {
+    afficher();
+    expect(screen.getByText('100 tokens')).toBeTruthy();
+  });
+
+  it('montre le jeu du casino dans la fiche du musée', () => {
+    afficher();
+    fireEvent.click(barreContinents().getByRole('button', { name: /^Europe/ }));
+    const jeu = within(screen.getByRole('dialog', { name: 'Musée du Louvre' })).getByRole('region', {
+      name: 'Jeu du musée',
+    });
+    expect(within(jeu).getByText('Le Bonneteau')).toBeTruthy();
+    expect(within(jeu).getByText('Bientôt')).toBeTruthy();
+  });
+
   it('rabat la liste des continents puis la ressort', () => {
     afficher();
     const bascule = screen.getByRole('button', { name: 'Masquer les continents' });
@@ -203,10 +231,20 @@ describe('<Exploration />', () => {
     expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(true);
   });
 
-  it('écarte les nuages en arrivant depuis l’accueil', () => {
+  it('dévoile la planète par un fondu en arrivant depuis l’accueil', () => {
+    vi.useFakeTimers();
+    afficher({ arriveeVitesse: true });
+    expect(screen.getByTestId('transition-vitesse').className).toContain('vitesse--arrivee');
+    expect(screen.queryByTestId('nuages')).toBeNull();
+    act(() => vi.advanceTimersByTime(DUREE_ARRIVEE_MS));
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
+  });
+
+  it('écarte les nuages si un rideau est demandé à l’arrivée', () => {
     vi.useFakeTimers();
     afficher({ nuages: true });
     expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
+    expect(screen.queryByTestId('transition-vitesse')).toBeNull();
     act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
     expect(screen.queryByTestId('nuages')).toBeNull();
   });

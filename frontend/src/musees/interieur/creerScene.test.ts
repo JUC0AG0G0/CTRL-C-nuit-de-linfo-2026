@@ -161,7 +161,7 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     images(20);
     scene.joystick(0, 0);
     const murs = objet('murs') as THREE.InstancedMesh;
-    const i = segmentsMurs(PLAN_LOUVRE).findIndex((m) => m.z0 === 8 && m.z1 === 8 && m.x0 === -8);
+    const i = segmentsMurs(PLAN_LOUVRE).findIndex((m) => m.z0 === 5 && m.z1 === 5 && m.x0 === -5);
     const m = new THREE.Matrix4();
     murs.getMatrixAt(i, m);
     const echelle = new THREE.Vector3();
@@ -177,7 +177,7 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     images(150);
     expect(rappels.onArrivee).toHaveBeenCalledWith('premiere-femme-sur-la-lune');
     expect(rappels.onZone).toHaveBeenCalledWith('l’escalier Daru');
-    expect(heros().position.y).toBeGreaterThan(2); // en haut de l'escalier
+    expect(heros().position.y).toBeGreaterThan(1.5); // en haut de l'escalier
     scene.dispose();
   });
 
@@ -362,7 +362,7 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     images(120);
     expect(scene.info().qualite).toBe('leger');
     expect(rendu.setPixelRatio).toHaveBeenLastCalledWith(1);
-    expect((objet('visiteurs') as THREE.InstancedMesh).count).toBe(4);
+    expect((objet('visiteurs') as THREE.InstancedMesh).count).toBe(2);
     scene.dispose();
   });
 

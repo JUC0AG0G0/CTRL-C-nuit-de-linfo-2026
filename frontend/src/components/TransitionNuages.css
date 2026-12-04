@@ -77,8 +77,32 @@
   }
 }
 
+/* Accumulation : les nuages gonflent un à un jusqu'à tout couvrir (entrée dans un musée). */
+.nuages--accumulation .nuage {
+  transform: scale(0);
+  animation: nuage-gonfle calc(var(--duree) * 0.4) cubic-bezier(0.34, 1.56, 0.64, 1) var(--retard) forwards;
+}
+.nuages--accumulation .nuages__voile {
+  animation: voile-apparait var(--duree) ease-in var(--attente) forwards;
+}
+
+/* Couvert : l'écran reste couvert, le temps que le musée se charge. */
+.nuages--couvert .nuages__voile {
+  opacity: 1;
+}
+
+@keyframes nuage-gonfle {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nuages * {
     animation-duration: 150ms !important;
+    animation-delay: 0s !important;
   }
 }

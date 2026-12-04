@@ -15,9 +15,19 @@
     box-sizing: border-box;
   }
 
+  /* Pas de marge blanche autour des pages au fond étoilé. */
+  body {
+    margin: 0;
+  }
+
   /* Les boutons n'héritent pas de la police par défaut. */
   button {
     font: inherit;
+  }
+
+  /* Liens couleur encre (soulignés là où ils sont dans du texte), pas le bleu du navigateur. */
+  a {
+    color: inherit;
   }
 }
 

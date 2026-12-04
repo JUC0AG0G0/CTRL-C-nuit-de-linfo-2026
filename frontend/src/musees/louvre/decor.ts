@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import type { ObjetDecor } from '../interieur/definition';
-import { creerArcs, creerMassifs, creerVerriere } from '../interieur/modeles/decor';
+import { creerArcs, creerVerriere } from '../interieur/modeles/decor';
 import { type Materiaux, type Piece, anneau, boite, cylindre, fusionner, piece } from '../interieur/modeles/fusion';
-import { zoneEn } from '../interieur/deplacement';
 import type { PlanMusee, Zone } from '../interieur/types';
 
 /** Pyramide de verre au-dessus du hall : vitres légères et armature en losanges. */
@@ -10,8 +9,8 @@ export function creerPyramide(zone: Zone, mats: Materiaux): THREE.Group {
   const groupe = new THREE.Group();
   const cx = (zone.rect.x0 + zone.rect.x1) / 2;
   const cz = (zone.rect.z0 + zone.rect.z1) / 2;
-  const demi = 5.2;
-  const hauteur = 4.6;
+  const demi = 3.6;
+  const hauteur = 3.2;
   const base = zone.hauteurMur;
   const verre = new THREE.Mesh(new THREE.ConeGeometry(demi * Math.SQRT2, hauteur, 4, 1, true), mats.verre);
   verre.rotation.y = Math.PI / 4;
@@ -50,21 +49,21 @@ export function creerPyramide(zone: Zone, mats: Materiaux): THREE.Group {
 }
 
 /** Escalier en colimaçon autour d'un pilier, au centre du hall. */
-export function creerColimacon(x: number, z: number, hauteur: number, mats: Materiaux): THREE.Mesh {
-  const pieces: Piece[] = [piece(cylindre(0.45, 0.5, hauteur, 10), 0xfff4df, [x, hauteur / 2, z])];
-  const marches = 18;
+export function creerColimacon(x: number, z: number, hauteur: number, mats: Materiaux, rayon = 1.3): THREE.Mesh {
+  const pieces: Piece[] = [piece(cylindre(0.3, 0.34, hauteur, 10), 0xfff4df, [x, hauteur / 2, z])];
+  const marches = 16;
   for (let i = 0; i < marches; i++) {
-    const a = i * 0.42;
-    const y = (i / marches) * hauteur + 0.1;
-    pieces.push(piece(boite(1.5, 0.12, 0.55), 0xe9d9bd, [x + Math.cos(a) * 1.25, y, z + Math.sin(a) * 1.25], [0, -a, 0]));
+    const a = i * 0.45;
+    const y = (i / marches) * hauteur + 0.08;
+    pieces.push(piece(boite(rayon * 0.75, 0.1, 0.4), 0xe9d9bd, [x + Math.cos(a) * rayon * 0.6, y, z + Math.sin(a) * rayon * 0.6], [0, -a, 0]));
   }
-  pieces.push(piece(anneau(1.95, 0.05, 4, 32), 0x8a93a6, [x, 0.9, z], [Math.PI / 2, 0, 0]));
+  pieces.push(piece(anneau(rayon, 0.04, 4, 32), 0x8a93a6, [x, 0.8, z], [Math.PI / 2, 0, 0]));
   const mesh = new THREE.Mesh(fusionner(pieces), mats.jouet);
   mesh.name = 'colimacon';
   return mesh;
 }
 
-/** Décor propre au Louvre : pyramide, colimaçon, arcs de la Grande Galerie, verrière et massifs de la cour Marly. */
+/** Décor propre au Louvre : pyramide, colimaçon, arcs de la Grande Galerie et verrière de la cour Marly. */
 export function decorLouvre(plan: PlanMusee, mats: Materiaux): ObjetDecor[] {
   const objets: ObjetDecor[] = [];
   const zone = (id: string) => plan.zones.find((z) => z.id === id);
@@ -72,14 +71,11 @@ export function decorLouvre(plan: PlanMusee, mats: Materiaux): ObjetDecor[] {
   if (hall) {
     objets.push({ zone: 'hall', toit: true, objet: creerPyramide(hall, mats) });
     const colimacon = plan.obstacles[0];
-    objets.push({ objet: creerColimacon(colimacon.x, colimacon.z, hall.hauteurMur, mats) });
+    objets.push({ objet: creerColimacon(colimacon.x, colimacon.z, hall.hauteurMur, mats, colimacon.rayon - 0.2) });
   }
   const galerie = zone('galerie');
   if (galerie) objets.push({ zone: 'galerie', toit: true, objet: creerArcs(galerie, mats) });
   const cour = zone('cour');
-  if (cour) {
-    objets.push({ zone: 'cour', toit: true, objet: creerVerriere(cour, mats) });
-    objets.push({ objet: creerMassifs(plan.obstacles.filter((o) => zoneEn(plan, o.x, o.z)?.id === 'cour'), mats) });
-  }
+  if (cour) objets.push({ zone: 'cour', toit: true, objet: creerVerriere(cour, mats) });
   return objets;
 }

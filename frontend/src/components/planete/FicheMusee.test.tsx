@@ -48,4 +48,24 @@ describe('<FicheMusee />', () => {
     render(<FicheMusee musee={louvre} onFermer={vi.fn()} />);
     expect(screen.queryByRole('link', { name: /Entrer dans le musée/ })).toBeNull();
   });
+
+  it('laisse la page animer l’entrée quand elle le demande', () => {
+    const onEntrer = vi.fn();
+    render(
+      <MemoryRouter>
+        <FicheMusee musee={louvre} onFermer={vi.fn()} lienEntree="/musee/louvre" onEntrer={onEntrer} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+    expect(onEntrer).toHaveBeenCalled();
+  });
+
+  it('affiche le contenu ajouté sous la présentation', () => {
+    render(
+      <FicheMusee musee={louvre} onFermer={vi.fn()}>
+        <p>contenu ajouté</p>
+      </FicheMusee>,
+    );
+    expect(within(screen.getByRole('dialog')).getByText('contenu ajouté')).toBeTruthy();
+  });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CONTINENTS } from './continents';
 import type { Musee } from './musees';
@@ -8,12 +8,16 @@ interface Props {
   onFermer: () => void;
   /** Adresse de l'intérieur du musée, s'il est visitable. */
   lienEntree?: string;
+  /** Entrée animée (plongeon et nuages) ; sans elle, le lien mène directement au musée. */
+  onEntrer?: () => void;
+  /** Contenu ajouté sous la présentation (le jeu du casino, par exemple). */
+  children?: ReactNode;
 }
 
 const enHex = (couleur: number) => `#${couleur.toString(16).padStart(6, '0')}`;
 
 /** Fiche d'un musée : nom, lieu, présentation et quelques dates clés. */
-export default function FicheMusee({ musee, onFermer, lienEntree }: Readonly<Props>) {
+export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer, children }: Readonly<Props>) {
   const carte = useRef<HTMLElement>(null);
   const titreId = `fiche-${musee.id}`;
   const continent = CONTINENTS.find((c) => c.id === musee.continent)?.nom ?? '';
@@ -66,6 +70,7 @@ export default function FicheMusee({ musee, onFermer, lienEntree }: Readonly<Pro
           {musee.ville}, {musee.pays}
         </p>
         <p className="mt-3 mb-0 text-base leading-relaxed">{musee.description}</p>
+        {children}
 
         <h3 className="mt-5 mb-2 text-lg font-bold">Quelques dates</h3>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
@@ -80,7 +85,15 @@ export default function FicheMusee({ musee, onFermer, lienEntree }: Readonly<Pro
         </ol>
 
         {lienEntree && (
-          <Link to={lienEntree} className="jouet-bouton mt-5 block bg-[var(--soleil)] px-4 py-3 text-center font-bold no-underline">
+          <Link
+            to={lienEntree}
+            onClick={(e) => {
+              if (!onEntrer) return;
+              e.preventDefault();
+              onEntrer();
+            }}
+            className="jouet-bouton mt-5 block bg-[var(--soleil)] px-4 py-3 text-center font-bold no-underline"
+          >
             🏛️ Entrer dans le musée
           </Link>
         )}

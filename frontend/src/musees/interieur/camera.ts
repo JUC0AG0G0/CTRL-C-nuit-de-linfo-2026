@@ -8,9 +8,9 @@ export interface Vec3 {
 
 /** Inclinaison de la vue spectateur : en 3/4 au-dessus, pas à la verticale. */
 export const INCLINAISON = (56 * Math.PI) / 180;
-export const DISTANCE_DEFAUT = 13;
-export const DISTANCE_MIN = 8;
-export const DISTANCE_MAX = 22;
+export const DISTANCE_DEFAUT = 9.5;
+export const DISTANCE_MIN = 6;
+export const DISTANCE_MAX = 15;
 
 export const bornerDistance = (d: number) => Math.min(DISTANCE_MAX, Math.max(DISTANCE_MIN, d));
 
@@ -63,7 +63,7 @@ export function murGenant(mur: Mur, joueur: { x: number; z: number }): boolean {
   if (!estOuest) return false;
   const zMur = (mur.z0 + mur.z1) / 2;
   const devant = zMur - joueur.z;
-  return devant > 0.2 && devant < 13 && joueur.x > Math.min(mur.x0, mur.x1) - 9 && joueur.x < Math.max(mur.x0, mur.x1) + 9;
+  return devant > 0.2 && devant < 9 && joueur.x > Math.min(mur.x0, mur.x1) - 6 && joueur.x < Math.max(mur.x0, mur.x1) + 6;
 }
 
 /** Point de vue à la première personne face à une œuvre (à hauteur des yeux). */

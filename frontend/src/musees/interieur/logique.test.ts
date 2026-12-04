@@ -33,34 +33,36 @@ const plan = PLAN_LOUVRE;
 
 describe('déplacements', () => {
   it('reconnaît les salles, les portes et le vide', () => {
-    expect(zoneEn(plan, 0, 5)?.id).toBe('hall');
-    expect(zoneEn(plan, 20, 0)?.id).toBe('galerie');
+    expect(zoneEn(plan, 0, 3.4)?.id).toBe('hall');
+    expect(zoneEn(plan, 12, 0)?.id).toBe('galerie');
     expect(zoneEn(plan, 100, 100)).toBeNull();
-    expect(estLibre(plan, 8, 0)).toBe(true); // porte hall → galerie
-    expect(estLibre(plan, 8, 4)).toBe(false); // dans le mur
-    expect(estLibre(plan, 0, 0)).toBe(false); // escalier en colimaçon
+    expect(estLibre(plan, 5, 0)).toBe(true); // porte hall → galerie
+    expect(estLibre(plan, 5, 2)).toBe(false); // dans le mur
+    expect(estLibre(plan, 0, -0.8)).toBe(false); // escalier en colimaçon
+    expect(estLibre(plan, -3.2, 3)).toBe(false); // banque d'accueil
     expect(obstacles(plan).length).toBeGreaterThan(plan.obstacles.length);
+    expect(obstacles(plan)).toBe(obstacles(plan)); // calculés une seule fois
   });
 
   it('glisse le long d’un mur au lieu de s’arrêter', () => {
-    const contreMur = deplacer(plan, { x: 7.5, z: 4 }, 0.5, 0.3);
-    expect(contreMur.x).toBe(7.5);
-    expect(contreMur.z).toBeCloseTo(4.3);
+    const contreMur = deplacer(plan, { x: 4.5, z: 2 }, 0.5, 0.3);
+    expect(contreMur.x).toBe(4.5);
+    expect(contreMur.z).toBeCloseTo(2.3);
     // Coincé dans un angle : on ne bouge pas.
-    expect(deplacer(plan, { x: 7.6, z: 7.6 }, 0.1, 0.1)).toEqual({ x: 7.6, z: 7.6 });
+    expect(deplacer(plan, { x: 4.6, z: 4.6 }, 0.1, 0.1)).toEqual({ x: 4.6, z: 4.6 });
   });
 
   it('contourne un obstacle rond plutôt que de le traverser', () => {
-    const apres = deplacer(plan, { x: 0, z: 2.6 }, 0.05, -0.3);
-    expect(Math.hypot(apres.x, apres.z)).toBeGreaterThanOrEqual(2.2 + 0.35);
+    const apres = deplacer(plan, { x: 0, z: 1.1 }, 0.05, -0.3);
+    expect(Math.hypot(apres.x, apres.z + 0.8)).toBeGreaterThanOrEqual(1.5 + 0.35);
     expect(apres.x).toBeGreaterThan(0.05);
   });
 
   it('monte la rampe de l’escalier Daru', () => {
     expect(hauteurSol(plan, 0, 0)).toBe(0);
-    expect(hauteurSol(plan, 0, -9)).toBe(0);
-    expect(hauteurSol(plan, 0, -12.75)).toBeCloseTo(1.2);
-    expect(hauteurSol(plan, 0, -19)).toBeCloseTo(2.4);
+    expect(hauteurSol(plan, 0, -5.5)).toBe(0);
+    expect(hauteurSol(plan, 0, -8.25)).toBeCloseTo(0.9);
+    expect(hauteurSol(plan, 0, -12)).toBeCloseTo(1.8);
   });
 
   it('gère les étages et les rampes le long de l’axe x, qui montent ou descendent', () => {
@@ -92,19 +94,19 @@ describe('déplacements', () => {
   });
 
   it('trouve un chemin qui passe par les portes et contourne l’escalier', () => {
-    const etapes = chemin(plan, { x: 0, z: 5 }, { x: 0, z: -12 });
+    const etapes = chemin(plan, { x: 0, z: 3.4 }, { x: 0, z: -8 });
     // Détour autour du colimaçon, puis la porte du Daru, puis l'arrivée.
     expect(etapes.length).toBeGreaterThanOrEqual(3);
-    expect(etapes.at(-1)).toEqual({ x: 0, z: -12 });
+    expect(etapes.at(-1)).toEqual({ x: 0, z: -8 });
     expect(etapes.every((p) => estLibre(plan, p.x, p.z))).toBe(true);
 
-    const loin = chemin(plan, { x: 0, z: 5 }, { x: 47, z: 12 });
+    const loin = chemin(plan, { x: 0, z: 3.4 }, { x: 27, z: 9 });
     expect(loin.length).toBeGreaterThanOrEqual(3);
     // Même salle et rien sur le trajet : directement à l'arrivée.
-    expect(chemin(plan, { x: 12, z: 0 }, { x: 20, z: 0 })).toEqual([{ x: 20, z: 0 }]);
+    expect(chemin(plan, { x: 8, z: 0 }, { x: 12, z: 0 })).toEqual([{ x: 12, z: 0 }]);
     // Hors du musée : on ne cherche pas de portes.
-    expect(chemin(plan, { x: 100, z: 30 }, { x: 20, z: 0 })).toEqual([{ x: 20, z: 0 }]);
-    expect(chemin(plan, { x: 20, z: 0 }, { x: 20, z: 0 })).toEqual([{ x: 20, z: 0 }]);
+    expect(chemin(plan, { x: -30, z: 0 }, { x: -20, z: 0 })).toEqual([{ x: -20, z: 0 }]);
+    expect(chemin(plan, { x: 12, z: 0 }, { x: 12, z: 0 })).toEqual([{ x: 12, z: 0 }]);
   });
 
   it('connaît les salles voisines', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ExpositionsModule } from './expositions/expositions.module';
+import { MuseesModule } from './musees/musees.module';
 import { OeuvresModule } from './oeuvres/oeuvres.module';
 import { ParcoursModule } from './parcours/parcours.module';
 import { SallesModule } from './salles/salles.module';
@@ -9,6 +10,7 @@ import { VisitesModule } from './visites/visites.module';
 describe('modules du musée', () => {
   it.each([
     ExpositionsModule,
+    MuseesModule,
     OeuvresModule,
     ParcoursModule,
     SallesModule,

@@ -60,15 +60,14 @@ export function fusionner(pieces: readonly Piece[]): THREE.BufferGeometry {
 /** Matériaux partagés par tout le musée : une palette, pas un matériau par objet. */
 export function creerMateriaux() {
   return {
-    /** Objets éclairés, couleurs par sommet. */
-    jouet: new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0 }),
+    /** Objets éclairés, couleurs par sommet (Lambert : moins coûteux que Standard, même rendu « jouet »). */
+    jouet: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
     /** Parties lumineuses (non éclairées : elles brillent). */
     lumineux: new THREE.MeshBasicMaterial({ vertexColors: true }),
-    verre: new THREE.MeshStandardMaterial({
+    verre: new THREE.MeshLambertMaterial({
       color: 0x9fd6f0,
       transparent: true,
       opacity: 0.2,
-      roughness: 0.1,
       depthWrite: false,
       side: THREE.DoubleSide,
     }),
@@ -82,7 +81,7 @@ export function creerMateriaux() {
     }),
     ombre: new THREE.MeshBasicMaterial({ color: 0x1a1d40, transparent: true, opacity: 0.22, depthWrite: false }),
     /** Pour les objets instanciés teintés par instance. */
-    teinte: new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8 }),
+    teinte: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
   };
 }
 

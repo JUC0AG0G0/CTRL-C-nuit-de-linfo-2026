@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import TransitionNuages, { dureeNuages, mouvementReduit } from '../components/TransitionNuages';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { museeDuContinent as museeCasinoDuContinent } from '../casino/musees';
+import BarreCasino from '../components/casino/BarreCasino';
+import PanneauMusee from '../components/casino/PanneauMusee';
+import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages } from '../components/TransitionNuages';
+import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
+import { mouvementReduit } from '../components/mouvementReduit';
 import { CONTINENTS, centreContinent, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
@@ -9,7 +14,7 @@ import type { Surprise } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
 import { lirePseudo } from '../profil';
-import { cheminInterieur } from '../musees/interieurs';
+import { cheminInterieur, prechargerInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
 
 const PAYSAGE_BAS = '(max-height: 420px) and (orientation: landscape)';
@@ -25,11 +30,16 @@ const DESTINATIONS = CONTINENTS.map((continent) => ({
 
 export default function Exploration() {
   const location = useLocation();
-  const etat = location.state as { nuages?: boolean; musee?: string } | null;
-  const arriveeEnNuages = Boolean(etat?.nuages);
+  const navigate = useNavigate();
+  /** Adresse du musée dans lequel on entre (plongeon puis nuages), ou null. */
+  const [entree, setEntree] = useState<string | null>(null);
+  const etat = location.state as { arriveeVitesse?: boolean; nuages?: boolean; musee?: string } | null;
+  const [arrivee, setArrivee] = useState<'vitesse' | 'nuages' | null>(() => {
+    if (etat?.arriveeVitesse) return 'vitesse';
+    return etat?.nuages ? 'nuages' : null;
+  });
   /** Retour depuis l'intérieur d'un musée : la planète se tourne vers lui. */
   const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
-  const [nuages, setNuages] = useState(arriveeEnNuages);
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
   const [animations, setAnimations] = useState(true);
@@ -51,12 +61,12 @@ export default function Exploration() {
     return () => paysage?.removeEventListener?.('change', ajusterListe);
   }, []);
 
-  // Les nuages de la page d'accueil s'écartent, puis disparaissent.
   useEffect(() => {
-    if (!nuages) return;
-    const minuteur = setTimeout(() => setNuages(false), dureeNuages());
+    if (!arrivee) return;
+    const duree = arrivee === 'vitesse' ? dureeTransition('arrivee') : dureeNuages();
+    const minuteur = setTimeout(() => setArrivee(null), duree);
     return () => clearTimeout(minuteur);
-  }, [nuages]);
+  }, [arrivee]);
 
   const recevoirControle = useCallback((c: ControlePlanete | null) => {
     controle.current = c;
@@ -89,6 +99,33 @@ export default function Exploration() {
     },
     [ouvrirMusee],
   );
+
+  /** Entrer dans un musée : la planète plonge dessus et les nuages s'accumulent pendant le chargement. */
+  const entrerDansMusee = useCallback((musee: Musee) => {
+    const chemin = cheminInterieur(musee.id);
+    if (!chemin) return;
+    setMuseeOuvert(null);
+    setTexteVisible(false);
+    controle.current?.plongerVers(...positionCarte(musee));
+    setEntree(chemin);
+  }, []);
+
+  useEffect(() => {
+    if (!entree) return;
+    let actif = true;
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    const nuagesEnPlace = new Promise<void>((fini) => {
+      minuteur = setTimeout(fini, attentePlongeon() + dureeAccumulation());
+    });
+    // On part quand l'écran est couvert ET que le code du musée est chargé.
+    void Promise.all([nuagesEnPlace, prechargerInterieur(entree)]).then(() => {
+      if (actif) void navigate(entree, { state: { nuages: true } });
+    });
+    return () => {
+      actif = false;
+      clearTimeout(minuteur);
+    };
+  }, [entree, navigate]);
 
   const fermerMusee = useCallback(() => {
     setMuseeOuvert(null);
@@ -219,12 +256,26 @@ export default function Exploration() {
         </div>
       </nav>
 
-      {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
-      {museeOuvert && (
-        <FicheMusee musee={museeOuvert} onFermer={fermerMusee} lienEntree={cheminInterieur(museeOuvert.id)} />
-      )}
+      {/* Sous la barre du haut (Accueil, Pause, Mon profil). */}
+      <div className="absolute top-16 right-3">
+        <BarreCasino />
+      </div>
 
-      {nuages && <TransitionNuages phase="sortie" />}
+      {museeOuvert && (
+        <FicheMusee
+          musee={museeOuvert}
+          onFermer={fermerMusee}
+          lienEntree={cheminInterieur(museeOuvert.id)}
+          onEntrer={() => entrerDansMusee(museeOuvert)}
+        >
+          <PanneauMusee musee={museeCasinoDuContinent(museeOuvert.continent)} />
+        </FicheMusee>
+      )}
+      {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
+
+      {arrivee === 'nuages' && <TransitionNuages phase="sortie" />}
+      {arrivee === 'vitesse' && <TransitionVitesse phase="arrivee" />}
+      {entree && <TransitionNuages phase="accumulation" attente={attentePlongeon()} />}
     </div>
   );
 }
