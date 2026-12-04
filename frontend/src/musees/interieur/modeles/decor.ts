@@ -195,6 +195,12 @@ export function creerSols(plan: PlanMusee, mats: Materiaux) {
   const solPierre = new THREE.Mesh(fusionner(pierre), mats.jouet);
   solPierre.name = 'sol-pierre';
 
+  if (parquet.length === 0) {
+    const solParquet = new THREE.Mesh(new THREE.BufferGeometry(), mats.jouet);
+    solParquet.name = 'sol-parquet';
+    return { solPierre, solParquet };
+  }
+
   const geoParquet = fusionner(parquet);
   // Un musée sans parquet a une géométrie vide (sans attribut de position).
   const positions = geoParquet.getAttribute('position') as THREE.BufferAttribute | undefined;
@@ -357,6 +363,30 @@ function piecesDecor(d: Decor): { jouet: Piece[]; lumineux: Piece[] } {
         ],
         lumineux: [],
       };
+    case 'pilier-masp':
+      return {
+        jouet: [piece(boite(0.72, 0.2, 0.72), 0xc72530, [x, 0.1, z]), piece(boite(0.48, 4.8, 0.48), 0xc72530, [x, 2.5, z]), piece(boite(0.72, 0.2, 0.72), 0xc72530, [x, 4.9, z])],
+        lumineux: [],
+      };
+    case 'volume-masp':
+      return { jouet: [], lumineux: [] };
+    case 'cavalete-masp':
+      return {
+        jouet: [piece(boite(0.08, 2.2, 0.08), 0x65b7dc, [x, 1.1, z]), piece(boite(0.95, 1.25, 0.08), 0x65b7dc, [x, 1.45, z + 0.1]), piece(boite(0.8, 0.08, 0.18), 0xffe2ab, [x, 0.08, z])],
+        lumineux: [piece(boite(0.72, 1.02, 0.025), d.couleur ?? 0xf2c14e, [x, 1.48, z + 0.15])],
+      };
+    case 'maquette-masp':
+      return {
+        jouet: [
+          piece(boite(1.4, 0.12, 0.8), 0x65b7dc, [x, 0.06, z]),
+          piece(boite(1.15, 0.3, 0.58), 0xffe2ab, [x, 0.27, z]),
+          ...[-0.52, 0.52].flatMap((dx) =>
+            [-0.24, 0.24].map((dz) => piece(boite(0.08, 0.42, 0.08), 0xc72530, [x + dx, 0.63, z + dz])),
+          ),
+          piece(boite(1.3, 0.08, 0.7), 0xc72530, [x, 0.9, z]),
+        ],
+        lumineux: [],
+      };
     case 'buste':
       return {
         jouet: [
@@ -443,6 +473,23 @@ export function creerDecors(plan: PlanMusee, mats: Materiaux): THREE.Group {
   const lumineux = parties.flatMap((p) => p.lumineux);
   if (lumineux.length) groupe.add(new THREE.Mesh(fusionner(lumineux), mats.lumineux));
   return groupe;
+}
+
+/** Volume suspendu du MASP, géré comme un toit pour le masquer quand la caméra est dessous. */
+export function creerVolumeMasp(x: number, z: number, mats: Materiaux): THREE.Mesh {
+  const volume = new THREE.Mesh(
+    fusionner([
+      piece(boite(10, 0.8, 10), 0xffe2ab, [x, 5.2, z]),
+      piece(boite(10.2, 0.12, 10.2), 0xc72530, [x, 4.76, z]),
+      piece(boite(10, 0.2, 0.28), 0xc72530, [x, 4.72, z - 4.85]),
+      piece(boite(10, 0.2, 0.28), 0xc72530, [x, 4.72, z + 4.85]),
+      piece(boite(0.28, 0.2, 10), 0xc72530, [x - 4.85, 4.72, z]),
+      piece(boite(0.28, 0.2, 10), 0xc72530, [x + 4.85, 4.72, z]),
+    ]),
+    mats.jouet,
+  );
+  volume.name = 'volume-suspendu-masp';
+  return volume;
 }
 
 /** Texture de dallage (générée, sans canvas) pour le sol autour du musée. */

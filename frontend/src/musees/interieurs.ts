@@ -4,6 +4,7 @@ const INTERIEURS: Readonly<Record<string, { chemin: string; charger: () => Promi
   louvre: { chemin: '/musee/louvre', charger: () => import('../pages/MuseeLouvre') },
   metropolitan: { chemin: '/musee/metropolitan', charger: () => import('../pages/MuseeMetropolitan') },
   'musee-du-palais': { chemin: '/musee/musee-du-palais', charger: () => import('../pages/MuseeDuPalais') },
+  masp: { chemin: '/musee/masp', charger: () => import('../pages/MuseeMASP') },
 };
 
 /** Adresse de l'intérieur d'un musée de la planète, ou undefined s'il n'est pas encore visitable. */

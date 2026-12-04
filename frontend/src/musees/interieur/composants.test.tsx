@@ -99,11 +99,12 @@ describe('modèles et données', () => {
   it('connaît les musées visitables et précharge leur page', async () => {
     expect(cheminInterieur('louvre')).toBe('/musee/louvre');
     expect(cheminInterieur('metropolitan')).toBe('/musee/metropolitan');
-    expect(cheminInterieur('masp')).toBeUndefined();
+    expect(cheminInterieur('masp')).toBe('/musee/masp');
     await expect(prechargerInterieur('/inconnu')).resolves.toBeUndefined();
     await expect(prechargerInterieur('/musee/louvre')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/metropolitan')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/musee-egyptien')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/musee-du-palais')).resolves.toBeTruthy();
+    await expect(prechargerInterieur('/musee/masp')).resolves.toBeTruthy();
   });
 });

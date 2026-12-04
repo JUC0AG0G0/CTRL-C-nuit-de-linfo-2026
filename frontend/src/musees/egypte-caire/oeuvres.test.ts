@@ -20,13 +20,12 @@ describe('œuvres du Musée égyptien du Caire', () => {
     expect(OEUVRES.every(({ annee }) => annee >= 2029 && annee <= 2040)).toBe(true);
   });
 
-  it('conserve les précisions fournies pour les fiches sensibles', () => {
-    expect(OEUVRES.find(({ slug }) => slug === 'organisme-vivant-artificiel')?.description).toContain(
-      'La définition d’« entièrement artificiel » devra être précisée.',
+  it('retire les notes éditoriales et garde les précisions destinées au public', () => {
+    expect(OEUVRES.flatMap(({ titre, resume, description }) => [titre, resume, description]).join(' ').toLowerCase()).not.toMatch(
+      /à préciser|devra être/,
     );
-    expect(OEUVRES.find(({ slug }) => slug === 'traitement-cancers-incurables')?.description).toContain(
-      'Les types de cancer et les résultats devront être précisés.',
-    );
+    expect(OEUVRES.find(({ slug }) => slug === 'organisme-vivant-artificiel')?.description).toContain('documente les critères');
+    expect(OEUVRES.find(({ slug }) => slug === 'traitement-cancers-incurables')?.description).toContain('durée du suivi');
     expect(OEUVRES.find(({ slug }) => slug === 'vaccin-maladie-incurable')?.description).toContain(
       'Un vaccin prévient généralement une maladie ; il ne la guérit pas.',
     );

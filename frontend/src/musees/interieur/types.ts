@@ -89,7 +89,7 @@ export interface PerchoirChat extends Point {
 }
 
 /** Petits éléments de décor (générés dans le code). */
-export type TypeDecor = 'colonne' | 'buste' | 'vase' | 'plante' | 'tapis' | 'accueil' | 'applique' | 'potelet';
+export type TypeDecor = 'colonne' | 'buste' | 'vase' | 'plante' | 'tapis' | 'accueil' | 'applique' | 'potelet' | 'pilier-masp' | 'volume-masp' | 'cavalete-masp' | 'maquette-masp';
 
 export interface Decor extends Point {
   type: TypeDecor;

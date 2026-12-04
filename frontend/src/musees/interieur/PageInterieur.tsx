@@ -113,7 +113,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
 
   return (
     <div className="ciel-exploration fixed inset-0 overflow-hidden">
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="absolute inset-0 z-0 flex items-center justify-center">
         <SceneMusee
           plan={plan}
           sculptures={musee.sculptures}
@@ -128,7 +128,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       </div>
 
       <header
-        className={`pointer-events-none absolute inset-x-0 top-0 px-4 pt-20 text-center transition-opacity md:pt-4 ${ANIMATION} ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-20 text-center transition-opacity md:pt-4 ${ANIMATION} ${
           inspectee ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -138,7 +138,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         </p>
       </header>
 
-      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+      <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
         <Link to="/exploration" state={{ musee: musee.id }} className="jouet-bouton px-3 py-2 text-sm no-underline">
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
@@ -150,7 +150,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav
         aria-label="Œuvres de la salle"
-        className={`absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3 transition-transform md:inset-x-auto md:top-1/2 md:bottom-auto md:left-0 md:flex-row md:items-center md:p-0 md:pl-4 md:-translate-y-1/2 ${ANIMATION} ${
+        className={`absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2 p-3 transition-transform md:inset-x-auto md:top-1/2 md:bottom-auto md:left-0 md:flex-row md:items-center md:p-0 md:pl-4 md:-translate-y-1/2 ${ANIMATION} ${
           listeOuverte ? 'translate-y-0 md:translate-x-0' : 'translate-y-[calc(100%-3.75rem)] md:-translate-x-[19.5rem]'
         }`}
       >
@@ -200,7 +200,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       <p
         role="status"
         aria-live="polite"
-        className={`jouet-pastille pointer-events-none absolute top-36 left-1/2 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
+        className={`jouet-pastille pointer-events-none absolute top-36 left-1/2 z-10 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
           annonce && !inspectee ? 'opacity-100' : 'opacity-0'
         }`}
       >

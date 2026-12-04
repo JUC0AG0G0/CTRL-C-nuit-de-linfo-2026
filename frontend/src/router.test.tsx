@@ -34,6 +34,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/guide-ia', /brancher une ia/i],
     ['/musee/musee-egyptien', /musée égyptien du caire/i],
     ['/musee/musee-du-palais', /le musée du palais/i],
+    ['/musee/masp', /masp/i],
   ])('%s affiche son titre', async (chemin, titre) => {
     afficher(chemin);
     expect(await screen.findByRole('heading', { level: 1, name: titre }, ATTENTE)).toBeTruthy();
@@ -47,7 +48,16 @@ describe('routes du site', { timeout: 20_000 }, () => {
     expect(cartel.textContent).toContain('2037');
   });
 
-  it("l'accueil ouvre automatiquement la page d'exploration", async () => {
+  it('ouvre un cartel du MASP depuis la liste sans WebGL', async () => {
+    afficher('/musee/masp');
+    fireEvent.click(await screen.findByRole('button', { name: /Nouveau genre musical mondialement populaire/i }, ATTENTE));
+    const cartel = screen.getByRole('dialog', { name: /Nouveau genre musical mondialement populaire/i });
+    expect(cartel.textContent).toContain('musique');
+    expect(cartel.textContent).toContain('2032');
+    expect(cartel.textContent).toContain('Anticipation');
+  });
+
+  it("le bouton Explorer de l'accueil ouvre la page d'exploration", async () => {
     afficher('/');
     expect(await screen.findByRole('heading', { level: 1, name: /musée des réussites/i }, ATTENTE)).toBeTruthy();
     expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
