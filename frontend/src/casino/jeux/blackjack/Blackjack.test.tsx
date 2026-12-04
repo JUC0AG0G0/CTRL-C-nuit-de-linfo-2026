@@ -32,6 +32,11 @@ describe('<Blackjack />', () => {
     vi.mocked(nouvelleMain).mockReset();
   });
 
+  it('propose les règles du jeu', () => {
+    rendreAvecCasino(<Blackjack />);
+    expect(bouton('Règles')).toBeTruthy();
+  });
+
   it('débite la mise à la distribution et crédite une victoire', () => {
     // joueur 10 + 10 = 20 ; croupier 10 + 9 = 19
     avecPaquet('10-pique', '10-coeur', '10-trefle', '9-carreau');

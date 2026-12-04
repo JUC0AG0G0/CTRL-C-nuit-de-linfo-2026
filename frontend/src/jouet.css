@@ -161,3 +161,10 @@
     }
   }
 }
+
+@layer components {
+  /* Fond grisé derrière la modale des règles. */
+  .modale-regles::backdrop {
+    background: rgb(13 16 43 / 0.65);
+  }
+}

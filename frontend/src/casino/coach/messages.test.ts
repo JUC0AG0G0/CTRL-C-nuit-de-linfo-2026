@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formater, pourcentage } from './messages';
+import { avecSigne, formater, pourcentage } from './messages';
 
 describe('messages du coach', () => {
   it('remplace les variables', () => {
@@ -15,5 +15,11 @@ describe('messages du coach', () => {
     expect(pourcentage(1 / 3)).toBe('33\u00a0%');
     expect(pourcentage(0.005)).toBe('1\u00a0%');
     expect(pourcentage(1)).toBe('100\u00a0%');
+  });
+
+  it('écrit le signe des gains', () => {
+    expect(avecSigne(8)).toBe('+8');
+    expect(avecSigne(0)).toBe('0');
+    expect(avecSigne(-2)).toBe('-2');
   });
 });

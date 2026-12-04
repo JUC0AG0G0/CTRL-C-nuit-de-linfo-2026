@@ -1,7 +1,11 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REGLES_JEUX } from '../../regles-jeux';
+import { useCasino } from '../../sauvegarde/CasinoContext';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
+import { vol } from '../../test/volsFusee';
+import type { ResumeManche } from '../../types';
 import Fusee from './Fusee';
 import { decoller } from './fusee.regles';
 
@@ -38,9 +42,31 @@ function avancer(ms: number) {
 }
 
 const bouton = (nom: string) => screen.getByRole('button', { name: nom });
+const selecteurVisuel = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Visuel de la fusée' });
+const optionsVisuel = () => Array.from(selecteurVisuel().options, (option) => option.textContent);
+
+function BoutonRecommencer() {
+  const { recommencer } = useCasino();
+  return (
+    <button type="button" onClick={recommencer}>
+      Recommencer
+    </button>
+  );
+}
 
 function rendre(solde = 100) {
   return rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { solde } });
+}
+
+function rendreAvecHistorique(fusee: ResumeManche[]) {
+  return rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { solde: 1000, historique: { fusee } } });
+}
+
+/** Un vol qui explose au décollage, puis retour au choix de la mise. */
+function volPerdu() {
+  avecExplosion(1);
+  fireEvent.click(bouton('Décoller'));
+  fireEvent.click(bouton('Nouveau vol'));
 }
 
 function decollerAvec(solde = 100) {
@@ -167,8 +193,100 @@ describe('<Fusee />', () => {
     expect(document.activeElement).toBe(bouton('Décoller'));
   });
 
+  it('propose les règles de la Fusée sans prendre le focus au décollage', () => {
+    avecExplosion(3);
+    rendre();
+    // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
+    expect(bouton('Règles')).toBeTruthy();
+    expect(screen.getByText(REGLES_JEUX.fusee.but)).toBeTruthy();
+
+    fireEvent.click(bouton('Décoller'));
+    expect(document.activeElement).toBe(bouton('Encaisser'));
+  });
+
+  it('affiche le repère du bot pendant le vol', () => {
+    avecExplosion(3);
+    decollerAvec();
+    expect(screen.getByText('bot de référence ×1.5')).toBeTruthy();
+  });
+
+  it('affiche le bilan et l’espérance après le 10e vol de la visite, pas au 11e', () => {
+    // historique au plafond de 50 vols : sa longueur ne bouge plus, seul le compte des vols de la visite compte
+    rendreAvecHistorique(Array.from({ length: 50 }, () => vol(2, 1.5)));
+    for (let i = 0; i < 9; i++) volPerdu();
+    avecExplosion(1);
+    fireEvent.click(bouton('Décoller'));
+
+    expect(screen.getByRole('figure', { name: 'Bilan de tes 10 derniers vols' })).toBeTruthy();
+    const coach = screen.getByRole('region', { name: 'Coach' });
+    expect(coach.textContent).toMatch(/Sur tes 10 derniers vols : -50 tokens, contre -50 pour le bot/);
+
+    fireEvent.click(bouton('Nouveau vol'));
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.queryByRole('figure')).toBeNull();
+    expect(coach.textContent).toBe('');
+  });
+
+  it('affiche le message « refaire » quand l’historique le justifie', () => {
+    // gain à ×1.5, puis gain à ×1.5, puis perte : le vol joué encaisse plus haut après la perte
+    rendreAvecHistorique([vol(10, 1.5), vol(10, 1.5), vol(1.2, null)]);
+    avecExplosion(3);
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.getByRole('region', { name: 'Coach' }).textContent).toBe('');
+
+    avancer(12000); // e^(0,06 × 12) = 2,05
+    fireEvent.click(bouton('Encaisser'));
+    expect(screen.getByRole('region', { name: 'Coach' }).textContent).toMatch(
+      /Après une perte, tu vises en moyenne ×2.05, contre ×1.50 après un gain/,
+    );
+  });
+
   it('désactive Décoller si le solde ne couvre pas la mise minimale', () => {
     rendre(2);
     expect(bouton('Décoller')).toHaveProperty('disabled', true);
+  });
+
+  it('propose seulement la fusée par défaut quand la collection est vide', () => {
+    rendre();
+    expect(optionsVisuel()).toEqual(['Fusée par défaut']);
+  });
+
+  it('fait voler la carte de la collection choisie comme visuel', () => {
+    avecExplosion(3);
+    rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { collection: ['roi-pique', '7-coeur'] } });
+    expect(optionsVisuel()).toEqual(['Fusée par défaut', 'roi de pique', '7 de cœur']);
+
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    fireEvent.click(bouton('Décoller'));
+    const courbe = screen.getByRole('img', { name: /Courbe du vol/ });
+    expect(courbe.textContent).toContain('R♠');
+    expect(courbe.textContent).not.toContain('🚀');
+  });
+
+  it('revient à la fusée par défaut quand la carte choisie quitte la collection', () => {
+    rendreAvecCasino(
+      <>
+        <Fusee maintenant={() => horloge} />
+        <BoutonRecommencer />
+      </>,
+      { sauvegarde: { collection: ['roi-pique'] } },
+    );
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    expect(selecteurVisuel().value).toBe('roi-pique');
+
+    fireEvent.click(bouton('Recommencer'));
+    expect(selecteurVisuel().value).toBe('');
+    expect(optionsVisuel()).toEqual(['Fusée par défaut']);
+
+    avecExplosion(3);
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.getByRole('img', { name: /Courbe du vol/ }).textContent).toContain('🚀');
+  });
+
+  it('revient à la fusée par défaut quand on choisit à nouveau « Fusée par défaut »', () => {
+    rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { collection: ['roi-pique'] } });
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    fireEvent.change(selecteurVisuel(), { target: { value: '' } });
+    expect(selecteurVisuel().value).toBe('');
   });
 });

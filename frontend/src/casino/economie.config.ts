@@ -34,3 +34,24 @@ export const FUSEE_MULTIPLICATEUR_MAX = 100;
 export const FUSEE_CROISSANCE = 0.06;
 /** À partir de ce risque de dépasser 21, tirer déclenche une alerte du coach (spec §10.1). */
 export const BLACKJACK_SEUIL_ALERTE_RISQUE = 0.5;
+/** Le bot de référence de la Fusée encaisse toujours à ce multiplicateur. */
+export const FUSEE_CIBLE_BOT = 1.5;
+/** Nombre de derniers vols où le coach cherche la tentation de se refaire. */
+export const FUSEE_FENETRE_REFAIRE = 5;
+/** Le bilan (courbes et espérance) s'affiche tous les N vols de la visite. */
+export const FUSEE_VOLS_BILAN = 10;
+
+// Bluff (spec §10.3) : poker de Kuhn, chaque mise vaut une unité
+export const BLUFF_UNITE = 5;
+/** Paramètre de l'équilibre de Kuhn, compris entre 0 et 1/3 : bluff du valet quand l'IA ouvre. */
+export const BLUFF_ALPHA = 1 / 6;
+/** Réponses du joueur aux mises de l'IA à observer avant qu'elle adapte son jeu. */
+export const BLUFF_ECHANTILLON_MIN = 10;
+/** Au-delà de cette part de couches face à ses mises (seuil strict), l'IA bluffe plus. */
+export const BLUFF_SEUIL_COUCHE = 0.6;
+/** Au-delà de cette part de suivis face à ses mises (seuil strict), l'IA ne bluffe plus. */
+export const BLUFF_SEUIL_SUIVI = 0.8;
+/** Probabilité de miser avec le valet quand l'IA bluffe plus. */
+export const BLUFF_BLUFF_MAX = 0.8;
+/** Le coach du Bluff parle toutes les N manches de la visite. */
+export const BLUFF_COACH_FREQUENCE = 5;

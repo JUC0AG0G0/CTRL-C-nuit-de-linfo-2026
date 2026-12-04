@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Carte from '../../../components/casino/Carte';
 import PanneauCoach from '../../../components/casino/PanneauCoach';
 import { pourcentage } from '../../coach/messages';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
+import BoutonRegles from '../../commun/BoutonRegles';
 import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
 import { MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
@@ -59,6 +60,7 @@ export default function Blackjack() {
   const [mise, setMise] = useState(MISE_MIN);
   const idRaisonDoubler = useId();
 
+  // À chaque changement de phase, le focus passe au premier bouton actif : on joue tout au clavier
   const phase: Phase = etat === null ? 'mise' : etat.statut;
   const zoneActions = useFocusSurPhase(phase);
 
@@ -67,6 +69,9 @@ export default function Blackjack() {
   return (
     <>
       <section aria-label="Table de blackjack" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
+        <div className="flex justify-end">
+          <BoutonRegles slug="blackjack" />
+        </div>
         {etat === null ? (
           <>
             <p className="m-0 text-lg">Choisis ta mise, puis distribue les cartes. Approche-toi de 21 sans le dépasser !</p>
