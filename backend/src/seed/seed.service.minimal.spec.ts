@@ -1,13 +1,20 @@
 import { Logger } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataSource, EntityManager } from 'typeorm';
+import { Musee } from '../musees/musee.entity';
 import { Oeuvre } from '../oeuvres/oeuvre.entity';
 import { Salle } from '../salles/salle.entity';
 import { SeedService } from './seed.service';
 
 // Contenu minimal : seuls les champs obligatoires, aucune expo ni parcours.
+vi.mock('./data/musees.json', () => ({
+  default: [{ slug: 'louvre', nom: 'Le Louvre' }],
+}));
 vi.mock('./data/salles.json', () => ({
-  default: [{ slug: 'soigner', nom: 'Soigner', theme: 'santé' }],
+  default: [
+    { slug: 'soigner', nom: 'Soigner', theme: 'santé' },
+    { slug: 'perdue', nom: 'Perdue', theme: 'art', musee: 'inconnu' },
+  ],
 }));
 vi.mock('./data/oeuvres.json', () => ({
   default: [
@@ -43,8 +50,24 @@ describe('SeedService avec un contenu minimal', () => {
 
     await new SeedService(dataSource as unknown as DataSource).onApplicationBootstrap();
 
-    expect(manager.upsert).toHaveBeenCalledTimes(2);
-    expect(manager.upsert.mock.calls[0][1]).toEqual([
+    expect(manager.upsert).toHaveBeenCalledTimes(3);
+    expect(manager.upsert.mock.calls[0]).toEqual([
+      Musee,
+      [
+        {
+          slug: 'louvre',
+          nom: 'Le Louvre',
+          ville: '',
+          pays: '',
+          continent: '',
+          description: '',
+          ordre: 0,
+          capacite: 10,
+        },
+      ],
+      expect.anything(),
+    ]);
+    expect(manager.upsert.mock.calls[1][1]).toEqual([
       {
         slug: 'soigner',
         nom: 'Soigner',
@@ -53,9 +76,14 @@ describe('SeedService avec un contenu minimal', () => {
         ordre: 0,
         imageUrl: null,
         imageAlt: null,
+        museeId: null,
       },
+      expect.objectContaining({ slug: 'perdue', museeId: null }),
     ]);
-    const [entite, oeuvres] = manager.upsert.mock.calls[1];
+    expect(Logger.prototype.warn).toHaveBeenCalledWith(
+      'Salle « perdue » : musée « inconnu » introuvable',
+    );
+    const [entite, oeuvres] = manager.upsert.mock.calls[2];
     expect(entite).toBe(Oeuvre);
     expect(oeuvres).toEqual([
       expect.objectContaining({ slug: 'sans-salle', annee: null, resume: '', rare: false, salleId: null }),

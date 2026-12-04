@@ -5,6 +5,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MuseesService } from '../musees/musees.service';
 import { OeuvresService } from '../oeuvres/oeuvres.service';
 import { RechercheOeuvresQueryDto } from '../oeuvres/recherche-oeuvres.query.dto';
 import { ParcoursService } from '../parcours/parcours.service';
@@ -16,6 +17,7 @@ import { creerServeurMcp, INSTRUCTIONS } from './serveur-mcp';
 
 function fauxServices() {
   return {
+    musees: { lister: vi.fn(), parSlug: vi.fn() },
     salles: { lister: vi.fn(), parSlug: vi.fn() },
     oeuvres: { chercher: vi.fn(), parSlug: vi.fn() },
     parcours: { suggerer: vi.fn() },
@@ -24,6 +26,7 @@ function fauxServices() {
 
 function creerOutils(services: ReturnType<typeof fauxServices>) {
   return new OutilsMusee(
+    services.musees as unknown as MuseesService,
     services.salles as unknown as SallesService,
     services.oeuvres as unknown as OeuvresService,
     services.parcours as unknown as ParcoursService,
@@ -57,10 +60,12 @@ describe('serveur MCP du musée', () => {
     expect(client.getInstructions()).toBe(INSTRUCTIONS);
   });
 
-  it('expose 5 outils en lecture seule qui préviennent contre l’injection de prompt', async () => {
+  it('expose 7 outils en lecture seule qui préviennent contre l’injection de prompt', async () => {
     const { tools } = await client.listTools();
 
     expect(tools.map((outil) => outil.name)).toEqual([
+      'lister_musees',
+      'voir_musee',
       'lister_salles',
       'voir_salle',
       'chercher_oeuvre',
@@ -80,6 +85,18 @@ describe('serveur MCP du musée', () => {
 
     expect(resultat.isError).toBeFalsy();
     expect(JSON.parse(texte(resultat))).toEqual([{ slug: 'soigner', nbOeuvres: 3 }]);
+  });
+
+  it('lister_musees et voir_musee interrogent le service des musées', async () => {
+    services.musees.lister.mockResolvedValue([{ slug: 'louvre', nbSalles: 6 }]);
+    services.musees.parSlug.mockResolvedValue({ slug: 'louvre', salles: [] });
+
+    const liste = await client.callTool({ name: 'lister_musees', arguments: {} });
+    const detail = await client.callTool({ name: 'voir_musee', arguments: { slug: 'louvre' } });
+
+    expect(JSON.parse(texte(liste))).toEqual([{ slug: 'louvre', nbSalles: 6 }]);
+    expect(JSON.parse(texte(detail))).toEqual({ slug: 'louvre', salles: [] });
+    expect(services.musees.parSlug).toHaveBeenCalledWith('louvre');
   });
 
   it('voir_salle et voir_oeuvre transmettent le slug', async () => {
@@ -119,7 +136,7 @@ describe('serveur MCP du musée', () => {
 
     await client.callTool({
       name: 'chercher_oeuvre',
-      arguments: { texte: 'énergie', salle: 'energie-et-climat', annee_min: 2010, annee_max: 2030, page: 2 },
+      arguments: { texte: 'énergie', musee: 'louvre', salle: 'energie-et-climat', annee_min: 2010, annee_max: 2030, page: 2 },
     });
     await client.callTool({ name: 'chercher_oeuvre', arguments: {} });
 
@@ -127,6 +144,7 @@ describe('serveur MCP du musée', () => {
     expect(avecFiltres).toBeInstanceOf(RechercheOeuvresQueryDto);
     expect(avecFiltres).toMatchObject({
       q: 'énergie',
+      musee: 'louvre',
       salle: 'energie-et-climat',
       de: 2010,
       a: 2030,
@@ -186,7 +204,7 @@ describe('McpController (HTTP)', () => {
     const { tools } = await client.listTools();
     const resultat = await client.callTool({ name: 'lister_salles', arguments: {} });
 
-    expect(tools).toHaveLength(5);
+    expect(tools).toHaveLength(7);
     expect(JSON.parse(texte(resultat))).toEqual([{ slug: 'soigner' }]);
     await client.close();
   });

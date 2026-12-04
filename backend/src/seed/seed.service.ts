@@ -1,22 +1,26 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 import { Exposition } from '../expositions/exposition.entity';
+import { Musee } from '../musees/musee.entity';
 import { Oeuvre } from '../oeuvres/oeuvre.entity';
 import { EtapeParcours } from '../parcours/etape-parcours.entity';
 import { Parcours } from '../parcours/parcours.entity';
 import { Salle } from '../salles/salle.entity';
 import expositionsData from './data/expositions.json';
+import museesData from './data/musees.json';
 import oeuvresData from './data/oeuvres.json';
 import parcoursData from './data/parcours.json';
 import sallesData from './data/salles.json';
 import {
   SeedExposition,
+  SeedMusee,
   SeedOeuvre,
   SeedParcours,
   SeedSalle,
 } from './seed.types';
 
 // Typage des JSON : une entrée mal formée casse le typecheck de la CI.
+const MUSEES: SeedMusee[] = museesData;
 const SALLES: SeedSalle[] = sallesData;
 const OEUVRES: SeedOeuvre[] = oeuvresData;
 const EXPOSITIONS: SeedExposition[] = expositionsData;
@@ -42,13 +46,14 @@ export class SeedService implements OnApplicationBootstrap {
     await this.activerExtensions();
     try {
       await this.dataSource.transaction(async (manager) => {
-        const salleIds = await this.chargerSalles(manager);
+        const museeIds = await this.chargerMusees(manager);
+        const salleIds = await this.chargerSalles(manager, museeIds);
         const oeuvreIds = await this.chargerOeuvres(manager, salleIds);
         await this.chargerExpositions(manager, oeuvreIds);
         await this.chargerParcours(manager, oeuvreIds);
       });
       this.logger.log(
-        `Contenu chargé : ${SALLES.length} salles, ${OEUVRES.length} œuvres, ` +
+        `Contenu chargé : ${MUSEES.length} musées, ${SALLES.length} salles, ${OEUVRES.length} œuvres, ` +
           `${EXPOSITIONS.length} expositions, ${PARCOURS.length} parcours`,
       );
     } catch (erreur) {
@@ -70,8 +75,31 @@ export class SeedService implements OnApplicationBootstrap {
     }
   }
 
+  private async chargerMusees(
+    manager: EntityManager,
+  ): Promise<Map<string, string>> {
+    if (MUSEES.length > 0) {
+      await manager.upsert(
+        Musee,
+        MUSEES.map((musee) => ({
+          slug: musee.slug,
+          nom: musee.nom,
+          ville: musee.ville ?? '',
+          pays: musee.pays ?? '',
+          continent: musee.continent ?? '',
+          description: musee.description ?? '',
+          ordre: musee.ordre ?? 0,
+          capacite: musee.capacite ?? 10,
+        })),
+        UPSERT_PAR_SLUG,
+      );
+    }
+    return this.tousLesIds(manager, Musee);
+  }
+
   private async chargerSalles(
     manager: EntityManager,
+    museeIds: Map<string, string>,
   ): Promise<Map<string, string>> {
     if (SALLES.length > 0) {
       await manager.upsert(
@@ -84,14 +112,16 @@ export class SeedService implements OnApplicationBootstrap {
           ordre: salle.ordre ?? 0,
           imageUrl: salle.imageUrl ?? null,
           imageAlt: salle.imageAlt ?? null,
+          museeId: this.resoudre(
+            salle.musee,
+            museeIds,
+            `Salle « ${salle.slug} » : musée`,
+          ),
         })),
         UPSERT_PAR_SLUG,
       );
     }
-    const salles = await manager.find(Salle, {
-      select: { id: true, slug: true },
-    });
-    return new Map(salles.map((salle) => [salle.slug, salle.id]));
+    return this.tousLesIds(manager, Salle);
   }
 
   private async chargerOeuvres(
@@ -112,15 +142,27 @@ export class SeedService implements OnApplicationBootstrap {
           imageUrl: oeuvre.imageUrl ?? null,
           imageAlt: oeuvre.imageAlt ?? null,
           rare: oeuvre.rare ?? false,
-          salleId: this.resoudreSalle(oeuvre, salleIds),
+          salleId: this.resoudre(
+            oeuvre.salle,
+            salleIds,
+            `Œuvre « ${oeuvre.slug} » : salle`,
+          ),
         })),
         UPSERT_PAR_SLUG,
       );
     }
-    const oeuvres = await manager.find(Oeuvre, {
+    return this.tousLesIds(manager, Oeuvre);
+  }
+
+  /** Correspondance slug → id de toutes les lignes d'une table. */
+  private async tousLesIds(
+    manager: EntityManager,
+    entite: typeof Musee | typeof Salle | typeof Oeuvre,
+  ): Promise<Map<string, string>> {
+    const lignes: { id: string; slug: string }[] = await manager.find(entite, {
       select: { id: true, slug: true },
     });
-    return new Map(oeuvres.map((oeuvre) => [oeuvre.slug, oeuvre.id]));
+    return new Map(lignes.map((ligne) => [ligne.slug, ligne.id]));
   }
 
   private async chargerExpositions(
@@ -212,19 +254,19 @@ export class SeedService implements OnApplicationBootstrap {
     }
   }
 
-  private resoudreSalle(
-    oeuvre: SeedOeuvre,
-    salleIds: Map<string, string>,
+  /** Id du parent désigné par son slug (null s'il manque ou est inconnu). */
+  private resoudre(
+    slug: string | null | undefined,
+    ids: Map<string, string>,
+    contexte: string,
   ): string | null {
-    if (!oeuvre.salle) return null;
-    const salleId = salleIds.get(oeuvre.salle);
-    if (!salleId) {
-      this.logger.warn(
-        `Œuvre « ${oeuvre.slug} » : salle « ${oeuvre.salle} » introuvable`,
-      );
+    if (!slug) return null;
+    const id = ids.get(slug);
+    if (!id) {
+      this.logger.warn(`${contexte} « ${slug} » introuvable`);
       return null;
     }
-    return salleId;
+    return id;
   }
 
   private resoudreOeuvres(

@@ -17,9 +17,11 @@ Claude et ChatGPT se connectent depuis leurs propres serveurs : ils ont besoin d
 
 | Outil | Rôle | Jeton |
 | --- | --- | --- |
+| `lister_musees` | Liste les musées de la planète | Non |
+| `voir_musee` | Montre un musée et ses salles | Non |
 | `lister_salles` | Liste les salles du musée et leur thème | Non |
 | `voir_salle` | Montre une salle et ses œuvres | Non |
-| `chercher_oeuvre` | Cherche des œuvres par mot, salle ou année | Non |
+| `chercher_oeuvre` | Cherche des œuvres par mot, musée, salle ou année | Non |
 | `voir_oeuvre` | Donne la fiche complète d'une œuvre | Non |
 | `proposer_visite` | Compose une visite guidée selon des thèmes et une durée | Non |
 | `enregistrer_visite` | Publie une visite sur le site et renvoie son lien | Oui |
