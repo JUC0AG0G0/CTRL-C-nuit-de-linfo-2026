@@ -9,7 +9,7 @@ export default function APropos() {
       chapo={
         <p className="m-0 text-lg">
           Bienvenue au <strong>musée des réussites de l’Humanité</strong> : un voyage autour de la planète pour
-          découvrir ce que l’Humanité a réussi de 2006 à 2046.
+          découvrir ce que l’Humanité a réussi de 2026 à 2046.
         </p>
       }
     >
