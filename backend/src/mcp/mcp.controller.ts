@@ -16,7 +16,9 @@ export class McpController {
 
   @Post()
   async traiter(@Req() requete: Request, @Res() reponse: Response): Promise<void> {
-    const serveur = creerServeurMcp(this.outils);
+    const serveur = creerServeurMcp(this.outils, {
+      authorization: requete.headers.authorization,
+    });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

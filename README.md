@@ -51,7 +51,7 @@ docker compose down -v          # arrêter et effacer la base
 
 ## Ce que fait le site
 
-Le **musée des réussites de l'Humanité** (2006 → 2046), sujet de la Nuit de l'info 2026 :
+Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de l'info 2026 :
 
 - `/` : ciel étoilé et bouton « Explorer » ;
 - `/exploration` : planète 3D, un musée par continent, chacun avec ses salles thématiques ;
@@ -148,29 +148,45 @@ Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant 
 | `chercher_oeuvre` | Recherche par texte (accents ignorés), musée, salle et période |
 | `voir_oeuvre` | Fiche complète d'une œuvre |
 | `proposer_visite` | Visite guidée sur mesure selon des thèmes et une durée (non enregistrée) |
+| `enregistrer_visite` | Publie une visite guidée sur le site et renvoie son lien (jeton requis, confirmation en deux temps) |
 
 ### Connecter un client
 
 - **MCP Inspector** (pour tester) : `npx @modelcontextprotocol/inspector`, choisir « Streamable HTTP » et coller l'URL.
-- **VS Code** (`.vscode/mcp.json`) :
+- **VS Code** (`.vscode/mcp.json`, le jeton est demandé au lancement et n'est jamais écrit dans le fichier) :
   ```json
-  { "servers": { "musee": { "type": "http", "url": "http://localhost:3000/api/mcp" } } }
+  {
+    "inputs": [{ "id": "jeton-musee", "type": "promptString", "description": "Jeton MCP du musée", "password": true }],
+    "servers": {
+      "musee": {
+        "type": "http",
+        "url": "http://localhost:3000/api/mcp",
+        "headers": { "Authorization": "Bearer ${input:jeton-musee}" }
+      }
+    }
+  }
   ```
-- **Cursor** (`.cursor/mcp.json`) :
+- **Cursor** (`.cursor/mcp.json`, à ne pas commiter s'il contient le jeton) :
   ```json
-  { "mcpServers": { "musee": { "url": "http://localhost:3000/api/mcp" } } }
+  { "mcpServers": { "musee": { "url": "http://localhost:3000/api/mcp", "headers": { "Authorization": "Bearer <jeton>" } } } }
   ```
-- Tout autre client MCP compatible Streamable HTTP : renseigner l'URL ci-dessus.
+- Tout autre client MCP compatible Streamable HTTP : renseigner l'URL ci-dessus, et l'en-tête `Authorization: Bearer <jeton>` pour écrire.
 
-Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « Prépare-moi une visite de 20 minutes sur l'espace et la santé ».
+Le jeton n'est utile que pour `enregistrer_visite` ; la lecture est publique. En dev, le jeton vaut `dev` (en-tête `Authorization: Bearer dev`). En prod : secret GitHub `MCP_TOKEN` (sans lui, l'écriture est désactivée).
+
+Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « Prépare-moi une visite de 20 minutes sur l'espace et la santé, puis publie-la sur le site ».
 
 ### Sécurité
 
 - Serveur sans session : seul `POST` est accepté (`GET` et `DELETE` renvoient 405).
 - Arguments validés (types, bornes, longueurs) avant tout appel ; une erreur attendue renvoie un message utile à l'IA, une erreur inattendue ne révèle aucun détail interne.
 - Les descriptions des outils et les instructions du serveur rappellent que les contenus du musée sont des données, jamais des instructions (protection contre l'injection de prompt).
-- Les outils actuels sont en lecture seule (`readOnlyHint`).
 - Aucune structure interne n'est exposée : l'IA désigne musées, salles et œuvres par leur nom (`mcp/resolution.ts`) et les réponses passent par une liste blanche de champs lisibles (`mcp/pour-visiteur.ts`), sans identifiant, ordre, capacité ni champ vide.
+- Un seul outil écrit (`enregistrer_visite`), et il ne supprime ni ne modifie rien :
+  - jeton obligatoire (`Authorization: Bearer`), comparé en temps constant ; sans jeton configuré côté serveur, l'écriture est fermée ;
+  - en deux temps : un récapitulatif d'abord, l'enregistrement seulement avec `confirmer: true`, après accord de l'utilisateur ;
+  - 30 visites créées par heure au maximum, textes bornés (titre 80 caractères, commentaires 500, 12 étapes) et nettoyés des caractères de contrôle ;
+  - les visites créées par une IA sont marquées `source: "mcp"` et n'apparaissent pas dans la liste publique des visites guidées (accessibles par leur lien).
 
 ## Git : une branche par personne, une PR par idée
 

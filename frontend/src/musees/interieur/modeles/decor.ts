@@ -1,17 +1,20 @@
 import * as THREE from 'three';
-import { RAYON_SOCLE, zoneEn } from '../deplacement';
+import { RAYON_SOCLE, hauteurSol, zoneEn } from '../deplacement';
 import type { Mur } from '../camera';
-import type { Decor, PlanMusee, Rect, Zone } from '../types';
-import { type Materiaux, type Piece, anneau, boite, boule, cylindre, fusionner, piece } from './fusion';
+import type { Cote, Decor, PlanMusee, Rampe, Rect, Zone } from '../types';
+import { type Materiaux, type Piece, anneau, boite, boule, cone, cylindre, fusionner, piece } from './fusion';
 
-/** Décor du musée généré depuis le plan : sols, murs, pyramide, galerie voûtée, verrière, socles, bancs, tableaux. */
+/** Décor commun généré depuis le plan : sols, murs, arcs, verrière, socles, bancs, tableaux, massifs. */
 
 export const EPAISSEUR_MUR = 0.4;
 /** Hauteur d'un mur abaissé (côté caméra). */
 export const MUR_BAS = 0.6;
 
 export interface SegmentMur extends Mur {
+  /** Hauteur du haut du mur, depuis le rez-de-chaussée (altitude de la salle comprise). */
   hauteur: number;
+  /** Altitude du sol au pied du mur : un mur abaissé descend jusqu'à `base + MUR_BAS`. */
+  base: number;
   couleur: number;
 }
 
@@ -40,21 +43,38 @@ function soustraire(a: number, b: number, trous: readonly [number, number][]): [
 
 /** Murs de toutes les salles, troués par les portes, sans doublons. */
 export function segmentsMurs(plan: PlanMusee): SegmentMur[] {
-  const vus = new Set<string>();
+  const vus = new Map<string, SegmentMur>();
   const murs: SegmentMur[] = [];
   const ajouter = (zone: Zone, mur: Mur) => {
     const cle = [mur.x0, mur.z0, mur.x1, mur.z1].map((n) => n.toFixed(2)).join(',');
-    if (vus.has(cle)) return;
-    vus.add(cle);
-    murs.push({ ...mur, hauteur: zone.hauteurMur, couleur: zone.couleurMur });
+    const base = zone.altitude ?? 0;
+    const hauteur = base + zone.hauteurMur;
+    const deja = vus.get(cle);
+    if (deja) {
+      // Mur commun à deux salles de niveaux différents : il monte jusqu'au plus haut des deux.
+      deja.hauteur = Math.max(deja.hauteur, hauteur);
+      deja.base = Math.max(deja.base, base);
+      return;
+    }
+    const segment = { ...mur, hauteur, base, couleur: zone.couleurMur };
+    vus.set(cle, segment);
+    murs.push(segment);
   };
   for (const zone of plan.zones) {
     const { x0, z0, x1, z1 } = zone.rect;
-    for (const z of [z0, z1]) {
+    const cotesZ: [number, Cote][] = [
+      [z0, 'nord'],
+      [z1, 'sud'],
+    ];
+    const cotesX: [number, Cote][] = [
+      [x0, 'ouest'],
+      [x1, 'est'],
+    ];
+    for (const [z] of cotesZ.filter(([, c]) => c !== zone.murVitre)) {
       const trous = plan.portes.filter((p) => p.rect.z0 < z && p.rect.z1 > z).map((p): [number, number] => [p.rect.x0, p.rect.x1]);
       for (const [a, b] of soustraire(x0, x1, trous)) ajouter(zone, { x0: a, z0: z, x1: b, z1: z });
     }
-    for (const x of [x0, x1]) {
+    for (const [x] of cotesX.filter(([, c]) => c !== zone.murVitre)) {
       const trous = plan.portes.filter((p) => p.rect.x0 < x && p.rect.x1 > x).map((p): [number, number] => [p.rect.z0, p.rect.z1]);
       for (const [a, b] of soustraire(z0, z1, trous)) ajouter(zone, { x0: x, z0: a, x1: x, z1: b });
     }
@@ -131,105 +151,61 @@ function textureParquet(): THREE.DataTexture {
   return t;
 }
 
-const dalle = (r: Rect, couleur: number, y = 0): Piece =>
-  piece(boite(r.x1 - r.x0, 0.2, r.z1 - r.z0), couleur, [(r.x0 + r.x1) / 2, y - 0.1, (r.z0 + r.z1) / 2]);
+/** Bloc de sol plein : du dessous du rez-de-chaussée jusqu'à `haut` (une salle à l'étage repose sur un socle). */
+const dalle = (r: Rect, couleur: number, haut = 0): Piece =>
+  piece(boite(r.x1 - r.x0, haut + 0.2, r.z1 - r.z0), couleur, [(r.x0 + r.x1) / 2, (haut - 0.2) / 2, (r.z0 + r.z1) / 2]);
 
-/** Sols : pierre (avec les marches de l'escalier) et parquet texturé. Deux appels de dessin. */
+/** Sol d'une salle à rampe : palier de départ, marches, palier d'arrivée, le long de l'axe de la rampe. */
+function solRampe(zone: Zone & { rampe: Rampe }): Piece[] {
+  const { de, a, hauteur, axe } = zone.rampe;
+  const base = zone.altitude ?? 0;
+  const { x0, x1, z0, z1 } = zone.rect;
+  const [u0, u1] = axe === 'x' ? [x0, x1] : [z0, z1];
+  /** Tranche de la salle entre u = p et u = q, de hauteur `haut`. */
+  const tranche = (p: number, q: number, haut: number, couleur: number): Piece[] => {
+    const [lo, hi] = [Math.min(p, q), Math.max(p, q)];
+    if (hi - lo < 0.01) return [];
+    return [dalle(axe === 'x' ? { x0: lo, x1: hi, z0, z1 } : { x0, x1, z0: lo, z1: hi }, couleur, haut)];
+  };
+  const montee = a > de;
+  const pieces = [
+    ...tranche(montee ? u0 : u1, de, base, zone.couleurSol),
+    ...tranche(a, montee ? u1 : u0, base + hauteur, zone.couleurSol),
+  ];
+  const marches = 10;
+  for (let i = 0; i < marches; i++) {
+    const haut = base + Math.max(hauteur * i, hauteur * (i + 1)) / marches;
+    const p = de + ((a - de) * i) / marches;
+    const q = de + ((a - de) * (i + 1)) / marches;
+    pieces.push(...tranche(p, q, haut, i % 2 ? zone.couleurSol : 0xd6c5a5));
+  }
+  return pieces;
+}
+
+/** Sols : pierre (avec les marches des escaliers et les rampes) et parquet texturé. Deux appels de dessin. */
 export function creerSols(plan: PlanMusee, mats: Materiaux) {
   const pierre: Piece[] = [];
   const parquet: Piece[] = [];
   for (const zone of plan.zones) {
-    const cible = zone.parquet ? parquet : pierre;
-    if (!zone.rampe) {
-      cible.push(dalle(zone.rect, zone.couleurSol));
-      continue;
-    }
-    const { x0, x1, z0, z1 } = zone.rect;
-    const { de, a, hauteur } = zone.rampe;
-    const largeur = x1 - x0;
-    const cx = (x0 + x1) / 2;
-    pierre.push(dalle({ x0, x1, z0: de, z1 }, zone.couleurSol));
-    const marches = 10;
-    const pas = (de - a) / marches;
-    for (let i = 0; i < marches; i++) {
-      const haut = ((i + 1) / marches) * hauteur;
-      pierre.push(piece(boite(largeur, haut, pas), i % 2 ? zone.couleurSol : 0xd6c5a5, [cx, haut / 2, de - pas * (i + 0.5)]));
-    }
-    pierre.push(piece(boite(largeur, hauteur, a - z0), zone.couleurSol, [cx, hauteur / 2, (a + z0) / 2]));
+    if (zone.rampe) pierre.push(...solRampe({ ...zone, rampe: zone.rampe }));
+    else (zone.parquet ? parquet : pierre).push(dalle(zone.rect, zone.couleurSol, zone.altitude ?? 0));
   }
-  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, -0.01));
+  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, hauteurSol(plan, (p.rect.x0 + p.rect.x1) / 2, (p.rect.z0 + p.rect.z1) / 2) - 0.01));
 
   const solPierre = new THREE.Mesh(fusionner(pierre), mats.jouet);
   solPierre.name = 'sol-pierre';
 
   const geoParquet = fusionner(parquet);
-  const positions = geoParquet.getAttribute('position');
-  const uv = new Float32Array(positions.count * 2);
-  for (let i = 0; i < positions.count; i++) uv.set([positions.getX(i) / 3, positions.getZ(i) / 3], i * 2);
+  // Un musée sans parquet a une géométrie vide (sans attribut de position).
+  const positions = geoParquet.getAttribute('position') as THREE.BufferAttribute | undefined;
+  const n = positions?.count ?? 0;
+  const uv = new Float32Array(n * 2);
+  for (let i = 0; positions && i < n; i++) uv.set([positions.getX(i) / 3, positions.getZ(i) / 3], i * 2);
   geoParquet.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const matParquet = new THREE.MeshLambertMaterial({ vertexColors: true, map: textureParquet() });
   const solParquet = new THREE.Mesh(geoParquet, matParquet);
   solParquet.name = 'sol-parquet';
   return { solPierre, solParquet };
-}
-
-/** Pyramide de verre au-dessus du hall : vitres légères et armature en losanges. */
-export function creerPyramide(zone: Zone, mats: Materiaux): THREE.Group {
-  const groupe = new THREE.Group();
-  const cx = (zone.rect.x0 + zone.rect.x1) / 2;
-  const cz = (zone.rect.z0 + zone.rect.z1) / 2;
-  const demi = 3.6;
-  const hauteur = 3.2;
-  const base = zone.hauteurMur;
-  const verre = new THREE.Mesh(new THREE.ConeGeometry(demi * Math.SQRT2, hauteur, 4, 1, true), mats.verre);
-  verre.rotation.y = Math.PI / 4;
-  verre.position.set(cx, base + hauteur / 2, cz);
-  groupe.add(verre);
-
-  const sommet = new THREE.Vector3(cx, base + hauteur, cz);
-  const coins = [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ].map(([sx, sz]) => new THREE.Vector3(cx + sx * demi, base, cz + sz * demi));
-  const points: THREE.Vector3[] = [];
-  const n = 6;
-  const bary = (wa: number, wb: number, wc: number, b: THREE.Vector3, c: THREE.Vector3) =>
-    new THREE.Vector3().addScaledVector(sommet, wa).addScaledVector(b, wb).addScaledVector(c, wc);
-  for (let f = 0; f < 4; f++) {
-    const b = coins[f];
-    const c = coins[(f + 1) % 4];
-    points.push(sommet, b, b, c);
-    for (let i = 1; i < n; i++) {
-      const s = i / n;
-      // Deux familles de lignes parallèles aux arêtes : elles dessinent les losanges.
-      points.push(bary(0, 1 - s, s, b, c), bary(1 - s, 0, s, b, c));
-      points.push(bary(0, 1 - s, s, b, c), bary(s, 1 - s, 0, b, c));
-    }
-  }
-  const armature = new THREE.LineSegments(
-    new THREE.BufferGeometry().setFromPoints(points),
-    new THREE.LineBasicMaterial({ color: 0x5a6a85 }),
-  );
-  groupe.add(armature);
-  groupe.name = 'pyramide';
-  return groupe;
-}
-
-/** Escalier en colimaçon autour d'un pilier, au centre du hall. */
-export function creerColimacon(x: number, z: number, hauteur: number, mats: Materiaux, rayon = 1.3): THREE.Mesh {
-  const pieces: Piece[] = [piece(cylindre(0.3, 0.34, hauteur, 10), 0xfff4df, [x, hauteur / 2, z])];
-  const marches = 16;
-  for (let i = 0; i < marches; i++) {
-    const a = i * 0.45;
-    const y = (i / marches) * hauteur + 0.08;
-    pieces.push(piece(boite(rayon * 0.75, 0.1, 0.4), 0xe9d9bd, [x + Math.cos(a) * rayon * 0.6, y, z + Math.sin(a) * rayon * 0.6], [0, -a, 0]));
-  }
-  pieces.push(piece(anneau(rayon, 0.04, 4, 32), 0x8a93a6, [x, 0.8, z], [Math.PI / 2, 0, 0]));
-  const mesh = new THREE.Mesh(fusionner(pieces), mats.jouet);
-  mesh.name = 'colimacon';
-  return mesh;
 }
 
 /** Arcs doubleaux de la Grande Galerie (instanciés). */
@@ -272,7 +248,7 @@ export function creerSocles(plan: PlanMusee, mats: Materiaux): THREE.InstancedMe
   );
   plan.emplacements.forEach((e, i) => {
     const h = hauteurSocle(e, plan);
-    const sol = zoneEn(plan, e.x, e.z)?.rampe?.hauteur ?? 0;
+    const sol = hauteurSol(plan, e.x, e.z);
     const large = e.vitrine ? 1.1 : (e.rayon ?? RAYON_SOCLE) / RAYON_SOCLE;
     mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol, e.z), quat.identity(), ech.set(large, h, large)));
   });
@@ -286,7 +262,7 @@ export function creerHalos(plan: PlanMusee, mats: Materiaux): THREE.InstancedMes
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.InstancedMesh(geo, mats.halo, plan.emplacements.length);
   plan.emplacements.forEach((e, i) => {
-    const sol = zoneEn(plan, e.x, e.z)?.rampe?.hauteur ?? 0;
+    const sol = hauteurSol(plan, e.x, e.z);
     const r = e.vitrine ? 1.3 : (e.rayon ?? RAYON_SOCLE) / RAYON_SOCLE;
     mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol + 0.03, e.z), quat.identity(), ech.set(r, 1, r)));
   });
@@ -302,7 +278,7 @@ export function creerBancs(plan: PlanMusee, mats: Materiaux): THREE.InstancedMes
     piece(boite(0.1, 0.34, 0.42), 0x5a3a2a, [0.55, 0.17, 0]),
   ]);
   const mesh = new THREE.InstancedMesh(geo, mats.jouet, plan.bancs.length);
-  plan.bancs.forEach((b, i) => mesh.setMatrixAt(i, matrice.compose(pos.set(b.x, 0, b.z), quat.identity(), ech.set(1, 1, 1))));
+  plan.bancs.forEach((b, i) => mesh.setMatrixAt(i, matrice.compose(pos.set(b.x, hauteurSol(plan, b.x, b.z), b.z), quat.identity(), ech.set(1, 1, 1))));
   mesh.name = 'bancs';
   return mesh;
 }
@@ -324,8 +300,9 @@ export function creerTableaux(plan: PlanMusee, mats: Materiaux): THREE.Group {
   plan.tableaux.forEach((t, i) => {
     const [dx, dz] = versInterieur(plan, t);
     const rot = t.surMurX ? Math.PI / 2 : 0;
-    placerBoite(cadres, i, t.x + dx * 0.24, 2, t.z + dz * 0.24, 1, 1, 1, rot);
-    placerBoite(toiles, i, t.x + dx * 0.26, 2, t.z + dz * 0.26, 1, 1, 1, rot);
+    const y = hauteurSol(plan, t.x + dx, t.z + dz) + 2;
+    placerBoite(cadres, i, t.x + dx * 0.24, y, t.z + dz * 0.24, 1, 1, 1, rot);
+    placerBoite(toiles, i, t.x + dx * 0.26, y, t.z + dz * 0.26, 1, 1, 1, rot);
     toiles.setColorAt(i, couleur.setHex(t.couleur));
   });
   groupe.add(cadres, toiles);
@@ -350,6 +327,18 @@ export function creerVitrine(e: { x: number; z: number; regard: number }, sol: n
   groupe.add(verre, new THREE.Mesh(fusionner(pieces), mats.jouet));
   groupe.name = 'vitrine';
   return groupe;
+}
+
+/** Massifs de plantes (pots et petits arbres), posés au sol de leur salle. */
+export function creerMassifs(points: readonly { x: number; z: number }[], mats: Materiaux): THREE.Mesh {
+  const pieces = points.flatMap((p) => [
+    piece(cylindre(0.7, 0.55, 0.6, 8), 0xc98b4e, [p.x, 0.3, p.z]),
+    piece(cone(0.85, 1.6, 7), 0x6bbf73, [p.x, 1.4, p.z]),
+    piece(cone(0.6, 1.1, 7), 0x8fd18f, [p.x, 2.1, p.z]),
+  ]);
+  const mesh = new THREE.Mesh(fusionner(pieces), mats.jouet);
+  mesh.name = 'massifs';
+  return mesh;
 }
 
 const MARBRE = 0xf7f3ea;
@@ -434,11 +423,22 @@ function piecesDecor(d: Decor): { jouet: Piece[]; lumineux: Piece[] } {
   }
 }
 
+/** Rehausse une pièce de `sol` mètres. */
+const surSol = (p: Piece, sol: number): Piece => {
+  const [x, y, z] = p.pos ?? [0, 0, 0];
+  return { ...p, pos: [x, y + sol, z] };
+};
+
 /** Tout le décor en deux maillages : pièces éclairées et pièces lumineuses. */
 export function creerDecors(plan: PlanMusee, mats: Materiaux): THREE.Group {
   const groupe = new THREE.Group();
   groupe.name = 'decors';
-  const parties = plan.decors.map(piecesDecor);
+  // Chaque élément est posé sur le sol de sa salle (étage ou rampe compris).
+  const parties = plan.decors.map((d) => {
+    const { jouet, lumineux } = piecesDecor(d);
+    const sol = hauteurSol(plan, d.x, d.z);
+    return { jouet: jouet.map((p) => surSol(p, sol)), lumineux: lumineux.map((p) => surSol(p, sol)) };
+  });
   groupe.add(new THREE.Mesh(fusionner(parties.flatMap((p) => p.jouet)), mats.jouet));
   const lumineux = parties.flatMap((p) => p.lumineux);
   if (lumineux.length) groupe.add(new THREE.Mesh(fusionner(lumineux), mats.lumineux));

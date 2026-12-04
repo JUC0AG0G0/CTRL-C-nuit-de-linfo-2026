@@ -1,7 +1,7 @@
-import VisiteMusee from '../musees/interieur/VisiteMusee';
-import { OEUVRES } from '../musees/egypte-caire/oeuvres';
-import { PLAN_CAIRE } from '../musees/egypte-caire/plan';
+import { MUSEE_CAIRE } from '../musees/egypte-caire/musee';
+import PageInterieur from '../musees/interieur/PageInterieur';
 
+/** Intérieur du Musée égyptien du Caire : la page générique, avec les données du Caire. */
 export default function MuseeEgyptien() {
-  return <VisiteMusee nom="Musée égyptien du Caire" idMusee="musee-egyptien" plan={PLAN_CAIRE} oeuvres={OEUVRES} />;
+  return <PageInterieur musee={MUSEE_CAIRE} />;
 }

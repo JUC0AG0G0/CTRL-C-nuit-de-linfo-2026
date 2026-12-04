@@ -6,7 +6,7 @@ Langue : réponds, commente et écris les messages de commit **en français**.
 
 ## Le projet
 
-Nuit de l'Info 2026, équipe **CTRL+C**. Sujet : le musée des réussites de l'Humanité (2006 → 2046).
+Nuit de l'Info 2026, équipe **CTRL+C**. Sujet : le musée des réussites de l'Humanité (2026 → 2046).
 
 | Partie | Dossier | Techno |
 | --- | --- | --- |
@@ -155,24 +155,28 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Intérieurs de musées (`frontend/src/musees/`)
 
-Le Louvre se visite sur `/musee/louvre`. Le bouton « Entrer dans le musée » de sa fiche lance l'entrée :
+Le Louvre (`/musee/louvre`), le Met (`/musee/metropolitan`), le Musée du Palais (`/musee/musee-du-palais`) et le Musée égyptien du Caire (`/musee/musee-egyptien`) se visitent depuis le bouton « Entrer dans le musée » de leur fiche (`musees/interieurs.ts` relie l'id du musée à son adresse et précharge son code). L'entrée se fait en trois temps :
 1. la planète plonge sur le musée (`plongerVers`) ;
 2. des nuages s'accumulent pendant que le code du musée se charge (`prechargerInterieur`) ;
 3. le musée s'ouvre sous les nuages, qui s'écartent dès que la 3D est prête.
 
-Le moteur est commun à tous les musées : pour en ajouter un, il suffit d'écrire ses données et une page. Le héros est un petit astronaute.
+Le moteur et la page sont communs à tous les musées : pour en ajouter un, on n'écrit que ses données. Le héros est un petit astronaute.
 
-- **Données** (`musees/<musee>/`) : `oeuvres.ts` (slug, année, domaine, titre, résumé, description) et `plan.ts` (salles, portes, emplacements des œuvres, obstacles, bancs, tableaux, décor, point de départ). Les œuvres sont les réussites imaginées du tableur « Brainstorming contenus musées ». **Ne jamais publier les notes de l'équipe** (« à préciser », « devra être défini ») : un test le vérifie.
-- **Salles petites et remplies** : peu d'espace vide. Le décor (`colonne`, `buste`, `vase`, `plante`, `tapis`, `accueil`, `applique`, `potelet`) se déclare dans `plan.ts`, et son encombrement au sol est pris en compte automatiquement.
+- **Données** (`musees/<musee>/`) : `oeuvres.ts` (slug, année, domaine, titre, résumé, description), `plan.ts` (salles, portes, emplacements des œuvres, obstacles ronds, `blocs` rectangulaires, bancs, tableaux, `decors`, foule, `flanerie`, `perchoirChat`, point de départ), `sculptures.ts` (registre slug → modèle), `decor.ts` (décor propre au musée, optionnel) et `musee.ts`, qui réunit le tout dans un `InterieurMusee` (`interieur/definition.ts`). Les œuvres sont les réussites imaginées du tableur « Brainstorming contenus musées », avec les mêmes slugs, titres et années que le seed du backend. **Ne jamais publier les notes de l'équipe** (« à préciser », « devra être », « Il faudra ») : un test le vérifie.
+- **Page** : `pages/Musee<Nom>.tsx` n'est qu'une enveloppe de `interieur/PageInterieur.tsx` (`<PageInterieur musee={MUSEE_…} />`), plus une route chargée à la demande dans `router.tsx`. Ne jamais copier une page de musée : tout se règle par les données.
+- **Salles petites et remplies** : peu d'espace vide. Les petits éléments de décor (`colonne`, `buste`, `vase`, `plante`, `tapis`, `accueil`, `applique`, `potelet`) se déclarent dans `decors` du plan ; leur encombrement au sol est pris en compte automatiquement et ils se posent au sol de leur salle (étage compris).
 - **Pas de vide autour** : un dallage, un brouillard et un fond de la même couleur pierre (`COULEUR_DEHORS`) entourent le musée.
 - **Moteur** (`musees/interieur/`) :
-  - logique pure, testée sans WebGL : `deplacement.ts` (collisions, chemins entre salles, rampes, touches ZQSD/WASD/flèches), `camera.ts` (vue 3/4, murs abaissés, transitions), `evenements.ts` (chat, déambulateur, agent ; hasard à graine `creerHasard`), `inspection.ts` (rotation trackball, zoom), `qualite.ts` (niveau « léger ») ;
-  - rendu : `creerScene.ts` ; modèles générés dans le code dans `modeles/` (`decor.ts`, `personnages.ts`, `sculptures.ts`, `fusion.ts`) ;
-  - interface : `SceneMusee.tsx`, `CartelOeuvre.tsx`, `Joystick.tsx`.
-- **Nouvelle œuvre** : son entrée dans `oeuvres.ts`, son emplacement dans `plan.ts` (un test vérifie qu'elle est atteignable depuis le départ), et sa sculpture dans `sculptures.ts`. **Pas de marque protégée** (anneaux olympiques, logos) ni de drapeau national.
-- **Vue spectateur** : la caméra regarde toujours vers le nord. Les murs côté caméra s'abaissent, et les toits (pyramide, arcs, verrière) se masquent près de la caméra. **On n'ajoute pas de plafond.**
-- **Budget de rendu** (mesuré avec `?perf` dans l'adresse) : moins de 150 appels de dessin et de 150 000 triangles. Aujourd'hui : environ 22 appels et 11 000 triangles.
-  - Matériaux Lambert (plus légers que Standard), et seulement 4 visiteurs.
+  - logique pure, testée sans WebGL : `deplacement.ts` (collisions, chemins entre salles, étages et rampes, touches ZQSD/WASD/flèches), `camera.ts` (vue 3/4, murs abaissés, transitions), `evenements.ts` (chat, déambulateur, agent ; hasard à graine `creerHasard`), `inspection.ts` (rotation trackball, zoom), `qualite.ts` (niveau « léger ») ;
+  - rendu : `creerScene.ts`, qui reçoit le plan, le registre de sculptures et le décor du musée ; briques communes générées dans le code dans `modeles/` (`decor.ts` : sols, dallage extérieur, murs, socles, bancs, tableaux, petits décors, arcs, verrière, massifs ; `personnages.ts` ; `sculptures.ts` : types et `creerSculpture` ; `fusion.ts`) ;
+  - interface : `PageInterieur.tsx` (nuages d'arrivée compris), `SceneMusee.tsx`, `CartelOeuvre.tsx`, `Joystick.tsx` ;
+  - `verifierPlan.ts` : tests communs à tous les plans (chaque œuvre dans sa salle, visible depuis un point libre, atteignable depuis le départ).
+- **Étages** : une salle a une `altitude` (0 au rez-de-chaussée) et peut avoir une `rampe` (`de`, `a`, `hauteur`, éventuellement négative pour descendre, `axe` `'z'` par défaut ou `'x'`). Les salles ne se superposent jamais en plan : l'étage est ailleurs, posé sur un socle plein. Pas de marche de part et d'autre d'une porte (un test le vérifie pour le Met).
+- **Décor propre** : `decor(plan, mats)` renvoie des `ObjetDecor` rattachés à une salle (affichés seulement quand elle est visible : celle du héros et ses voisines) ; `toit: true` les masque aussi dans la salle du héros et sous la caméra. `murVitre` retire le mur opaque d'un côté d'une salle (verrière de l'aile Dendour).
+- **Nouvelle œuvre** : son entrée dans `oeuvres.ts`, son emplacement dans `plan.ts` et sa sculpture dans le registre du musée (au plus deux maillages, posée en y = 0, rayon < 0,8 m ; `rayon` élargit le socle d'une œuvre large). **Pas de marque protégée** (anneaux olympiques, logos, manettes existantes, croix rouge) ni de drapeau national.
+- **Vue spectateur** : la caméra regarde toujours vers le nord. Les murs côté caméra s'abaissent, et les toits se masquent près de la caméra. **On n'ajoute pas de plafond.**
+- **Budget de rendu** (mesuré avec `?perf` dans l'adresse) : moins de 150 appels de dessin et de 150 000 triangles. Aujourd'hui : environ 22 appels et 11 000 triangles au Louvre, 15 à 26 appels et 11 000 triangles au plus au Met (mesuré sur ordinateur et téléphone).
+  - Matériaux Lambert (plus légers que Standard), et peu de visiteurs.
   - Les obstacles sont calculés une seule fois par plan.
   - Ce qui se répète est instancié (`InstancedMesh`), le reste est fusionné en un maillage à couleurs par sommet (`fusionner`), avec des matériaux partagés.
   - Aucune ombre en temps réel : des disques au sol.

@@ -9,15 +9,14 @@ const louvre = MUSEES.find((m) => m.id === 'louvre')!;
 describe('<FicheMusee />', () => {
   afterEach(cleanup);
 
-  it('présente le musée, son lieu, son continent et ses dates', () => {
+  it('présente le musée, son lieu, son continent, sans frise de dates', () => {
     render(<FicheMusee musee={louvre} onFermer={vi.fn()} />);
     const fiche = screen.getByRole('dialog', { name: 'Musée du Louvre' });
     expect(within(fiche).getByText(/Paris, France/)).toBeTruthy();
     expect(within(fiche).getByText('Europe')).toBeTruthy();
     expect(within(fiche).getByText(/Joconde/)).toBeTruthy();
-    const dates = within(fiche).getAllByRole('listitem');
-    expect(dates).toHaveLength(louvre.dates.length);
-    expect(dates[0].textContent).toContain('1793');
+    expect(within(fiche).queryByText('Quelques dates')).toBeNull();
+    expect(within(fiche).queryByRole('listitem')).toBeNull();
   });
 
   it('prend le focus à l’ouverture', () => {

@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { legalInfo } from '../legal-info';
 
-type Contributor = { login: string; html_url: string; avatar_url: string; type: string };
+type Contributor = { login: string; html_url: string; avatar_url: string; type: string; contributions?: number };
+
+const COULEURS = ['#ffd84d', '#8fd3ff', '#ffb3c7', '#a7e8a1', '#d4b8ff'] as const;
+
+/** « 1 contribution », « 12 contributions » ; rien si l'API ne donne pas le nombre. */
+export function texteContributions(nombre?: number) {
+  if (!nombre) return null;
+  return `${nombre} contribution${nombre > 1 ? 's' : ''}`;
+}
 
 const CACHE_KEY = 'github-contributors';
 
@@ -39,19 +47,34 @@ export default function Contributors() {
   if (contributors.length === 0) return null;
 
   return (
-    <section>
-      <h2>Contributeurs</h2>
-      <ul>
-        {contributors.map((contributor) => (
+    <section aria-labelledby="titre-contributeurs" className="flex flex-col gap-3">
+      <h3 id="titre-contributeurs" className="m-0 text-xl font-bold">
+        L’équipe derrière le musée{' '}
+        <span className="jouet-pastille bg-[var(--soleil)] align-middle text-sm">{contributors.length}</span>
+      </h3>
+      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
+        {contributors.map((contributor, rang) => (
           <li key={contributor.login}>
-            <a href={contributor.html_url} target="_blank" rel="noreferrer">
+            <a
+              href={contributor.html_url}
+              target="_blank"
+              rel="noreferrer"
+              className="jouet-bouton flex h-full flex-col items-center gap-2 p-3 text-center no-underline"
+            >
               <img
                 src={contributor.avatar_url}
-                alt={`Photo de profil de ${contributor.login}`}
-                width={40}
-                height={40}
-              />{' '}
-              {contributor.login}
+                alt=""
+                width={64}
+                height={64}
+                loading="lazy"
+                className="h-16 w-16 rounded-full border-[3px] border-[var(--encre)]"
+                style={{ backgroundColor: COULEURS[rang % COULEURS.length] }}
+              />
+              <span className="font-bold break-all">{contributor.login}</span>
+              {texteContributions(contributor.contributions) && (
+                <span className="text-xs opacity-75">{texteContributions(contributor.contributions)}</span>
+              )}
+              <span className="sr-only">(profil GitHub, nouvel onglet)</span>
             </a>
           </li>
         ))}

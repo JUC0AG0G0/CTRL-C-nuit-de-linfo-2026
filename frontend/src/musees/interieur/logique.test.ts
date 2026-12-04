@@ -25,6 +25,9 @@ import {
 import { TYPES_EVENEMENTS, creerHasard, creerPlanificateur } from './evenements';
 import { ZOOM_DEFAUT, ZOOM_MAX, ZOOM_MIN, creerInspection } from './inspection';
 import { creerMesureQualite } from './qualite';
+import { creerSols, segmentsMurs } from './modeles/decor';
+import { creerMateriaux } from './modeles/fusion';
+import type { PlanMusee } from './types';
 
 const plan = PLAN_LOUVRE;
 
@@ -62,6 +65,34 @@ describe('déplacements', () => {
     expect(hauteurSol(plan, 0, -12)).toBeCloseTo(1.8);
   });
 
+  it('gère les étages et les rampes le long de l’axe x, qui montent ou descendent', () => {
+    const etage: PlanMusee = {
+      ...plan,
+      zones: [
+        { id: 'haut', nom: 'l’étage', rect: { x0: 0, z0: 0, x1: 10, z1: 10 }, hauteurMur: 4, couleurMur: 0, couleurSol: 0, altitude: 3 },
+        {
+          id: 'pente',
+          nom: 'la rampe',
+          rect: { x0: 10, z0: 0, x1: 20, z1: 10 },
+          hauteurMur: 4,
+          couleurMur: 0,
+          couleurSol: 0,
+          altitude: 3,
+          rampe: { axe: 'x', de: 12, a: 18, hauteur: -3 },
+        },
+      ],
+      portes: [{ zones: ['haut', 'pente'], rect: { x0: 9, z0: 4, x1: 11, z1: 6 } }],
+    };
+    expect(hauteurSol(etage, 5, 5)).toBe(3);
+    expect(hauteurSol(etage, 11, 5)).toBe(3);
+    expect(hauteurSol(etage, 15, 5)).toBeCloseTo(1.5);
+    expect(hauteurSol(etage, 19, 5)).toBe(0);
+    // Les murs partent du sol et montent jusqu'au plafond de l'étage ; un mur abaissé reste au-dessus du plancher.
+    const murs = segmentsMurs(etage);
+    expect(murs.every((m) => m.hauteur === 7 && m.base === 3)).toBe(true);
+    expect(creerSols(etage, creerMateriaux()).solPierre.geometry.getAttribute('position').count).toBeGreaterThan(0);
+  });
+
   it('trouve un chemin qui passe par les portes et contourne l’escalier', () => {
     const etapes = chemin(plan, { x: 0, z: 3.4 }, { x: 0, z: -8 });
     // Détour autour du colimaçon, puis la porte du Daru, puis l'arrivée.
@@ -79,7 +110,7 @@ describe('déplacements', () => {
   });
 
   it('connaît les salles voisines', () => {
-    expect(voisines(plan, 'hall').sort()).toEqual(['cour', 'daru', 'galerie']);
+    expect(voisines(plan, 'hall').sort((a, b) => a.localeCompare(b))).toEqual(['cour', 'daru', 'galerie']);
     expect(voisines(plan, 'daru')).toEqual(['hall']);
   });
 

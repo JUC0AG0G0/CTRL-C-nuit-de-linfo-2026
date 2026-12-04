@@ -1,12 +1,13 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Contributors from './Contributors';
+import Contributors, { texteContributions } from './Contributors';
 
 const jules = {
   login: 'jules',
   html_url: 'https://github.com/jules',
   avatar_url: 'https://avatars.example/jules.png',
   type: 'User',
+  contributions: 12,
 };
 const robot = { ...jules, login: 'dependabot', type: 'Bot' };
 
@@ -33,7 +34,9 @@ describe('Contributors', () => {
 
     expect(await screen.findByText('jules')).toBeTruthy();
     expect(screen.queryByText('dependabot')).toBeNull();
-    expect(screen.getByAltText('Photo de profil de jules')).toBeTruthy();
+    expect(screen.getByText('12 contributions')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /L’équipe derrière le musée/ }).textContent).toContain('1');
+    expect(screen.getByRole('link', { name: /jules/ }).getAttribute('href')).toBe('https://github.com/jules');
     expect(JSON.parse(sessionStorage.getItem('github-contributors') ?? '[]')).toEqual([jules]);
   });
 
@@ -74,5 +77,12 @@ describe('Contributors', () => {
     render(<Contributors />);
 
     expect(await screen.findByText('jules')).toBeTruthy();
+  });
+
+  it('accorde le nombre de contributions', () => {
+    expect(texteContributions(1)).toBe('1 contribution');
+    expect(texteContributions(3)).toBe('3 contributions');
+    expect(texteContributions(0)).toBeNull();
+    expect(texteContributions()).toBeNull();
   });
 });
