@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import Carte from '../../../components/casino/Carte';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
+import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
 import { MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
 import type { Carte as CarteJeu } from '../../types';
@@ -56,15 +57,8 @@ export default function Blackjack() {
   const [mise, setMise] = useState(MISE_MIN);
   const idRaisonDoubler = useId();
 
-  // À chaque changement de phase, le focus passe au premier bouton actif : on joue tout au clavier
   const phase: Phase = etat === null ? 'mise' : etat.statut;
-  const zoneActions = useRef<HTMLDivElement>(null);
-  const phasePrecedente = useRef(phase);
-  useEffect(() => {
-    if (phasePrecedente.current === phase) return;
-    phasePrecedente.current = phase;
-    zoneActions.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-  }, [phase]);
+  const zoneActions = useFocusSurPhase(phase);
 
   const doublerRefuseFauteDeSolde = etat?.statut === 'tour-joueur' && etat.joueur.length === 2 && !peutDoubler;
 
