@@ -12,6 +12,16 @@ const VALEURS = Array.from({ length: DES_FACES }, (_, i) => i + 1);
 
 const pluriel = (n: number) => (n > 1 ? 's' : '');
 
+/** Clés des dés tirées des valeurs ([1, 1, 3] → 1-0, 1-1, 3-0) : deux dés de même valeur sont interchangeables. */
+function avecCles(des: readonly number[]): { valeur: number; cle: string }[] {
+  const vus = new Map<number, number>();
+  return des.map((valeur) => {
+    const rang = vus.get(valeur) ?? 0;
+    vus.set(valeur, rang + 1);
+    return { valeur, cle: `${valeur}-${rang}` };
+  });
+}
+
 /** « au moins 3 dés montrent 5 », ou « au moins 1 dé montre 5 ». */
 export function texteAnnonce({ quantite, valeur }: Annonce): string {
   return quantite > 1 ? `au moins ${quantite} dés montrent ${valeur}` : `au moins 1 dé montre ${valeur}`;
@@ -54,10 +64,8 @@ function Gobelet({ titre, des, caches, restants }: Readonly<PropsGobelet>) {
         {titre}
       </h2>
       <div className="flex flex-wrap justify-center gap-2">
-        {des.map((valeur, i) => (
-          // Les dés n'ont pas d'identité : leur position suffit
-          // eslint-disable-next-line react/no-array-index-key
-          <De key={i} valeur={valeur} cache={caches} />
+        {avecCles(des).map(({ valeur, cle }) => (
+          <De key={cle} valeur={valeur} cache={caches} />
         ))}
       </div>
       <p className="m-0 font-semibold">{restants}</p>
@@ -74,15 +82,12 @@ interface PropsAnnonce {
   accuser: () => void;
 }
 
-/** Choix d'une annonce. La proposition par défaut suit chaque nouvelle annonce adverse. */
+/** Choix d'une annonce, partant de `proposition`. Le parent le remonte (`key`) à chaque tour du joueur. */
 function ChoixAnnonce({ proposition, total, annonceValide, peutAccuser, annoncer, accuser }: Readonly<PropsAnnonce>) {
   const idQuantite = useId();
   const idValeur = useId();
-  // Le choix du joueur ne vaut que face à la proposition pour laquelle il l'a fait
-  const [choix, setChoix] = useState({ pour: proposition, annonce: proposition });
-  const annonce = choix.pour === proposition ? choix.annonce : proposition;
-  const modifier = (champ: keyof Annonce, valeur: string) =>
-    setChoix({ pour: proposition, annonce: { ...annonce, [champ]: Number(valeur) } });
+  const [annonce, setAnnonce] = useState(proposition);
+  const modifier = (champ: keyof Annonce, valeur: string) => setAnnonce({ ...annonce, [champ]: Number(valeur) });
 
   return (
     <>
@@ -188,6 +193,7 @@ export default function DesMenteurs() {
         )}
         {etat?.statut === 'en-cours' && premiereSurenchere !== null && (
           <ChoixAnnonce
+            key={phase}
             proposition={premiereSurenchere}
             total={nbJoueur + nbIa}
             annonceValide={controle.annonceValide}

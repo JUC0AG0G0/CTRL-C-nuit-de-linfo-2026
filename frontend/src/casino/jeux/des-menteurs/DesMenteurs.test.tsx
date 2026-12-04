@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hasardCrypto } from '../../commun/hasard';
 import { REGLES_JEUX } from '../../regles-jeux';
+import { useCasino } from '../../sauvegarde/CasinoContext';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
 import DesMenteurs from './DesMenteurs';
@@ -27,6 +28,16 @@ const choisir = (etiquette: string, valeur: number) =>
 function commencer(solde = 100) {
   rendreAvecCasino(<DesMenteurs />, { sauvegarde: { solde } });
   fireEvent.click(bouton('Jouer'));
+}
+
+/** Fait changer le solde, donc redessiner la table, sans toucher à la partie. */
+function Pourboire() {
+  const { crediter } = useCasino();
+  return (
+    <button type="button" onClick={() => crediter(1)}>
+      Pourboire
+    </button>
+  );
 }
 
 describe('<DesMenteurs />', () => {
@@ -133,6 +144,19 @@ describe('<DesMenteurs />', () => {
     expect(bouton('Annoncer').hasAttribute('disabled')).toBe(true);
     fireEvent.click(bouton('Annoncer'));
     expect(decisionIa).toHaveBeenCalledTimes(1);
+  });
+
+  it('garde le choix du joueur quand la table se redessine', () => {
+    rendreAvecCasino(
+      <>
+        <DesMenteurs />
+        <Pourboire />
+      </>,
+    );
+    fireEvent.click(bouton('Jouer'));
+    choisir('Valeur', 4);
+    fireEvent.click(bouton('Pourboire'));
+    expect(screen.getByLabelText<HTMLSelectElement>('Valeur').value).toBe('4');
   });
 
   it('désactive « Menteur ! » sans annonce', () => {
