@@ -18,6 +18,7 @@ export function estLibre(plan: PlanMusee, x: number, z: number, rayon = RAYON_PE
   const auSol =
     plan.zones.some((zone) => dedans(zone.rect, x, z, rayon)) || plan.portes.some((p) => dedans(p.rect, x, z, rayon));
   if (!auSol) return false;
+  if (plan.blocs?.some((b) => dedans({ x0: b.x0 - rayon, z0: b.z0 - rayon, x1: b.x1 + rayon, z1: b.z1 + rayon }, x, z))) return false;
   return obstacles(plan).every((o) => Math.hypot(x - o.x, z - o.z) >= o.rayon + rayon);
 }
 

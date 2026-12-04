@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { zoneEn } from '../deplacement';
 import type { Mur } from '../camera';
-import type { PlanMusee, Rect, Zone } from '../types';
+import type { Cote, PlanMusee, Rect, Zone } from '../types';
 import { type Materiaux, type Piece, anneau, boite, cone, cylindre, fusionner, piece } from './fusion';
 
 /** Décor commun généré depuis le plan : sols, murs, arcs, verrière, socles, bancs, tableaux, massifs. */
@@ -50,11 +50,19 @@ export function segmentsMurs(plan: PlanMusee): SegmentMur[] {
   };
   for (const zone of plan.zones) {
     const { x0, z0, x1, z1 } = zone.rect;
-    for (const z of [z0, z1]) {
+    const cotesZ: [number, Cote][] = [
+      [z0, 'nord'],
+      [z1, 'sud'],
+    ];
+    const cotesX: [number, Cote][] = [
+      [x0, 'ouest'],
+      [x1, 'est'],
+    ];
+    for (const [z] of cotesZ.filter(([, c]) => c !== zone.murVitre)) {
       const trous = plan.portes.filter((p) => p.rect.z0 < z && p.rect.z1 > z).map((p): [number, number] => [p.rect.x0, p.rect.x1]);
       for (const [a, b] of soustraire(x0, x1, trous)) ajouter(zone, { x0: a, z0: z, x1: b, z1: z });
     }
-    for (const x of [x0, x1]) {
+    for (const [x] of cotesX.filter(([, c]) => c !== zone.murVitre)) {
       const trous = plan.portes.filter((p) => p.rect.x0 < x && p.rect.x1 > x).map((p): [number, number] => [p.rect.z0, p.rect.z1]);
       for (const [a, b] of soustraire(z0, z1, trous)) ajouter(zone, { x0: x, z0: a, x1: x, z1: b });
     }

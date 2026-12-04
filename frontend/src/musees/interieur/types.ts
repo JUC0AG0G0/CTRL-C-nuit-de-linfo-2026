@@ -29,6 +29,9 @@ export interface Rampe {
   hauteur: number;
 }
 
+/** Côté d'une salle. */
+export type Cote = 'nord' | 'sud' | 'est' | 'ouest';
+
 export interface Zone {
   id: string;
   /** Nom avec article, pour les annonces (« la Grande Galerie »). */
@@ -39,6 +42,8 @@ export interface Zone {
   couleurSol: number;
   parquet?: boolean;
   rampe?: Rampe;
+  /** Côté sans mur opaque (le décor y pose une verrière) : on ne le traverse pas pour autant. */
+  murVitre?: Cote;
 }
 
 /** Passage entre deux zones : rectangle qui chevauche le mur commun. */
@@ -73,6 +78,8 @@ export interface PlanMusee {
   emplacements: readonly Emplacement[];
   obstacles: readonly Obstacle[];
   bancs: readonly Point[];
+  /** Obstacles rectangulaires (bassin, plateforme…). */
+  blocs?: readonly Rect[];
   tableaux: readonly Tableau[];
   /** Points où la petite foule se tient (devant l'œuvre star). */
   foule: readonly Point[];
