@@ -51,7 +51,15 @@ export const PLAN_METROPOLITAN: PlanMusee = {
       parquet: true,
     },
     { id: 'rampe', nom: 'la rampe du temple', rect: { x0: 30, z0: -22, x1: 36, z1: -4 }, hauteurMur: 4.5, couleurMur: 0xf3e6cf, couleurSol: CALCAIRE },
-    { id: 'dendour', nom: 'l’aile du temple de Dendour', rect: { x0: 24, z0: -4, x1: 50, z1: 16 }, hauteurMur: 8, couleurMur: CREME, couleurSol: CALCAIRE },
+    {
+      id: 'dendour',
+      nom: 'l’aile du temple de Dendour',
+      rect: { x0: 24, z0: -4, x1: 50, z1: 16 },
+      hauteurMur: 8,
+      couleurMur: CREME,
+      couleurSol: CALCAIRE,
+      murVitre: 'est',
+    },
     { id: 'cour', nom: 'la cour américaine', rect: { x0: 12, z0: -4, x1: 24, z1: 14 }, hauteurMur: 7, couleurMur: CREME, couleurSol: 0xece6da },
   ],
   portes: [
@@ -94,6 +102,11 @@ export const PLAN_METROPOLITAN: PlanMusee = {
     { x: 10.5, z: -15 },
     { x: 23.5, z: -15 },
     { x: 17.5, z: 6.5 },
+  ],
+  blocs: [
+    // Plateforme du temple de Dendour, puis le bassin devant elle (contre la verrière).
+    { x0: 40, z0: -3, x1: 50, z1: 2 },
+    { x0: 39, z0: 2, x1: 50, z1: 6.5 },
   ],
   tableaux: [...cadres(6, 15, 4.5, -22), ...cadres(19, 28, 4.5, -22)],
   foule: [

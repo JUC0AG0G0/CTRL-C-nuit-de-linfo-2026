@@ -1,4 +1,5 @@
 import type { InterieurMusee } from '../interieur/definition';
+import { decorMetropolitan } from './decor';
 import { OEUVRES_METROPOLITAN } from './oeuvres';
 import { PLAN_METROPOLITAN } from './plan';
 
@@ -8,4 +9,5 @@ export const MUSEE_METROPOLITAN: InterieurMusee = {
   plan: PLAN_METROPOLITAN,
   oeuvres: OEUVRES_METROPOLITAN,
   sculptures: {},
+  decor: decorMetropolitan,
 };
