@@ -32,6 +32,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/musee/louvre', /louvre/i],
     ['/musee/metropolitan', /le met/i],
     ['/guide-ia', /brancher une ia/i],
+    ['/parcours/essentiel', /visite/i],
     ['/musee/musee-egyptien', /musée égyptien du caire/i],
     ['/musee/musee-du-palais', /le musée du palais/i],
   ])('%s affiche son titre', async (chemin, titre) => {
