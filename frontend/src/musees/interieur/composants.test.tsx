@@ -39,6 +39,14 @@ describe('<CartelOeuvre />', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fermer l’œuvre' }));
     expect(onFermer).toHaveBeenCalledTimes(2);
   });
+
+  it('signale une référence manquante et ouvre le défi depuis la fiche', () => {
+    const onOuvrirEnquete = vi.fn();
+    render(<CartelOeuvre oeuvre={oeuvre} onFermer={vi.fn()} referenceManquante onOuvrirEnquete={onOuvrirEnquete} />);
+    expect(screen.getByText('Inventaire : ?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir l’enquête' }));
+    expect(onOuvrirEnquete).toHaveBeenCalledOnce();
+  });
 });
 
 describe('<Joystick />', () => {
