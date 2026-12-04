@@ -8,12 +8,12 @@ import { rendreAvecCasino } from '../../casino/test/rendreAvecCasino';
 import type { Sauvegarde } from '../../casino/types';
 import PanneauMusee from './PanneauMusee';
 
-// Aucun jeu n'est encore jouable : le catalogue simulé rend la fusée et le bonneteau disponibles
+// Le catalogue simulé n'ouvre que la fusée et le bonneteau, quel que soit le catalogue réel
 // (CasinoContext le relit au déblocage).
 vi.mock('../../casino/musees', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../casino/musees')>();
   const ouverts = new Set(['fusee', 'bonneteau']);
-  const MUSEES = original.MUSEES.map((m) => (ouverts.has(m.slug) ? { ...m, disponible: true } : m));
+  const MUSEES = original.MUSEES.map((m) => ({ ...m, disponible: ouverts.has(m.slug) }));
   return { ...original, MUSEES, museeParSlug: (slug: string) => MUSEES.find((m) => m.slug === slug) };
 });
 
