@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { museeDuContinent as museePlaneteDuContinent } from '../components/planete/musees';
+import { COMPOSANTS_JEUX } from './jeux';
 import { MUSEES, museeDuContinent, museeParSlug } from './musees';
 
 describe('musées du casino', () => {
@@ -23,6 +24,10 @@ describe('musées du casino', () => {
 
   it("n'ouvre aucun musée tant que son jeu n'existe pas", () => {
     expect(MUSEES.every((m) => !m.disponible)).toBe(true);
+  });
+
+  it('chaque musée disponible a un composant de jeu', () => {
+    for (const musee of MUSEES.filter((m) => m.disponible)) expect(COMPOSANTS_JEUX[musee.slug]).toBeDefined();
   });
 
   it('signale clairement un continent sans musée sur la planète', async () => {
