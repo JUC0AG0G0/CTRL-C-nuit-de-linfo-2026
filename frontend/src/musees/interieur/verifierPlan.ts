@@ -8,7 +8,7 @@ import type { Oeuvre, PlanMusee } from './types';
  */
 export function verifierPlan(plan: PlanMusee, oeuvres: readonly Oeuvre[], salleDepart: string) {
   it('place chaque œuvre une seule fois, dans sa salle', () => {
-    expect(plan.emplacements.map((e) => e.slug).sort()).toEqual(oeuvres.map((o) => o.slug).sort());
+    expect(plan.emplacements.map((e) => e.slug).sort((a, b) => a.localeCompare(b))).toEqual(oeuvres.map((o) => o.slug).sort((a, b) => a.localeCompare(b)));
     for (const e of plan.emplacements) expect(zoneEn(plan, e.x, e.z)?.id, e.slug).toBe(e.zone);
   });
 

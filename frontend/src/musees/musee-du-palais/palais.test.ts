@@ -73,7 +73,7 @@ describe('décor du Musée du Palais', () => {
     expect(objets.map((o) => o.objet.name)).toEqual(
       expect.arrayContaining(['porte-meridien', 'pavillon-porte', 'riviere', 'salle-harmonie', 'jardin-imperial', 'pavillon-jardin', 'galerie-horloges']),
     );
-    expect(objets.filter((o) => o.toit).map((o) => o.objet.name).sort()).toEqual(['pavillon-jardin', 'pavillon-porte']);
+    expect(objets.filter((o) => o.toit).map((o) => o.objet.name).sort((a, b) => a.localeCompare(b))).toEqual(['pavillon-jardin', 'pavillon-porte']);
     expect(decorPalais({ ...PLAN_PALAIS, zones: [] }, creerMateriaux())).toEqual([]);
   });
 });

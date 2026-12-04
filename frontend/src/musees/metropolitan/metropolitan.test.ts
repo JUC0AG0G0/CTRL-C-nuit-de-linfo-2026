@@ -125,7 +125,7 @@ describe('décor du Metropolitan Museum', () => {
     for (const { zone } of objets) expect(salles.has(zone as string)).toBe(true);
     const noms = objets.map((o) => o.objet.name);
     expect(noms).toEqual(expect.arrayContaining(['coupoles', 'urnes', 'accueil', 'caissons', 'temple', 'bassin', 'verriere-dendour', 'vitraux']));
-    expect(objets.filter((o) => o.toit).map((o) => o.zone).sort()).toEqual(['cour', 'escalier', 'europe', 'hall', 'salon']);
+    expect(objets.filter((o) => o.toit).map((o) => o.zone ?? '').sort((a, b) => a.localeCompare(b))).toEqual(['cour', 'escalier', 'europe', 'hall', 'salon']);
   });
 
   it('se contente des murs pour un plan sans bassin ni plateforme', () => {
