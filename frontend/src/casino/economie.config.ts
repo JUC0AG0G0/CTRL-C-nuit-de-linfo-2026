@@ -40,3 +40,8 @@ export const FUSEE_CIBLE_BOT = 1.5;
 export const FUSEE_FENETRE_REFAIRE = 5;
 /** Le bilan (courbes et espérance) s'affiche tous les N vols de la visite. */
 export const FUSEE_VOLS_BILAN = 10;
+
+// Bluff (spec §10.3) : poker de Kuhn, chaque mise vaut une unité
+export const BLUFF_UNITE = 5;
+/** Paramètre de l'équilibre de Kuhn, compris entre 0 et 1/3 : bluff du valet quand l'IA ouvre. */
+export const BLUFF_ALPHA = 1 / 6;
