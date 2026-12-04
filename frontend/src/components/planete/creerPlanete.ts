@@ -151,6 +151,8 @@ export interface ControlePlanete {
   revelerSurprise(id: Surprise | null): void;
   /** Tourne vers (lon, lat) puis plonge dessus en zoomant, pour entrer dans un musée. */
   plongerVers(lon: number, lat: number): void;
+  /** Part de la vue plongée sur (lon, lat) et recule jusqu'à la planète entière : retour d'un musée. */
+  emergerDe(lon: number, lat: number): void;
 }
 
 /** Durée du plongeon vers un musée (s) et grossissement final. */
@@ -243,8 +245,11 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   let animations = !mouvementReduit;
   /** Avancement du plongeon vers un musée (de 0 à 1 ; -1 = pas de plongeon). */
   let plongee = -1;
+  /** Vrai quand on recule (retour d'un musée) au lieu de plonger. */
+  let emersion = false;
   const cadrerPlongee = () => {
-    const k = plongee * plongee * (3 - 2 * plongee);
+    const t = emersion ? 1 - plongee : plongee;
+    const k = t * t * (3 - 2 * t);
     camera.zoom = 1 + (ZOOM_PLONGEE - 1) * k;
     // La visée glisse du centre de la planète vers le musée, qui reste au milieu de l'écran.
     camera.lookAt(0, 0, k * RAYON);
@@ -349,8 +354,14 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     if (plongee >= 0 && plongee < 1) {
       plongee = Math.min(1, plongee + dt / DUREE_PLONGEE);
       cadrerPlongee();
+      if (plongee === 1 && emersion) finirEmersion();
     }
     dessiner();
+  };
+  const finirEmersion = () => {
+    plongee = -1;
+    emersion = false;
+    reglerBoucle();
   };
   const reglerBoucle = () => {
     horloge.getDelta();
@@ -385,6 +396,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
       reglerBoucle();
     },
     plongerVers(lon, lat) {
+      emersion = false;
       viser(orientationVers(lon, lat));
       if (animations) {
         plongee = 0;
@@ -394,6 +406,24 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
         plongee = 1;
         cadrerPlongee();
         redessinerSiArret();
+      }
+    },
+    emergerDe(lon, lat) {
+      const o = orientationVers(lon, lat);
+      planete.rotation.set(o.x, o.y, 0);
+      cible = null;
+      auto = false;
+      emersion = true;
+      plongee = 0;
+      cadrerPlongee();
+      if (animations) {
+        horloge.getDelta();
+        renderer.setAnimationLoop(image);
+      } else {
+        // Sans animation : la planète entière, tout de suite.
+        plongee = 1;
+        cadrerPlongee();
+        finirEmersion();
       }
     },
     revelerSurprise(id) {

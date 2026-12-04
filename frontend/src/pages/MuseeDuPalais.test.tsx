@@ -5,6 +5,11 @@ import { OEUVRES_PALAIS } from '../musees/musee-du-palais/oeuvres';
 
 // Sans WebGL dans jsdom : la scène est remplacée par un double vide (la liste et les cartels marchent seuls).
 vi.mock('../musees/interieur/SceneMusee', () => ({ default: () => null }));
+// La sortie précharge la planète pendant les nuages : inutile ici.
+vi.mock('../musees/interieurs', async (original) => ({
+  ...(await original<typeof import('../musees/interieurs')>()),
+  prechargerPlanete: () => Promise.resolve(),
+}));
 
 import MuseeDuPalais from './MuseeDuPalais';
 
@@ -33,7 +38,7 @@ describe('<MuseeDuPalais />', () => {
     expect(within(cartel).getByText('2045')).toBeTruthy();
   });
 
-  it('ramène sur la planète tournée vers le Palais', () => {
+  it('ramène sur la planète tournée vers le Palais, après les nuages', async () => {
     render(
       <MemoryRouter initialEntries={['/musee/musee-du-palais']}>
         <Routes>
@@ -43,6 +48,7 @@ describe('<MuseeDuPalais />', () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('link', { name: /planète/ }));
-    expect(screen.getByText('retour vers musee-du-palais')).toBeTruthy();
+    expect(screen.getByTestId('nuages').className).toContain('nuages--accumulation');
+    expect(await screen.findByText('retour vers musee-du-palais', {}, { timeout: 3000 })).toBeTruthy();
   });
 });

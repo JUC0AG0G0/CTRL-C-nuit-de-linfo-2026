@@ -16,6 +16,7 @@ const faux = vi.hoisted(() => ({
     animationsActives: vi.fn(),
     revelerSurprise: vi.fn(),
     plongerVers: vi.fn(),
+    emergerDe: vi.fn(),
   },
   precharger: vi.fn(() => Promise.resolve()),
 }));

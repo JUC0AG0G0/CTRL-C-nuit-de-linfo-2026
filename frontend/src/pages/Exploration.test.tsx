@@ -19,6 +19,7 @@ const faux = vi.hoisted(() => ({
     animationsActives: vi.fn(),
     revelerSurprise: vi.fn(),
     plongerVers: vi.fn(),
+    emergerDe: vi.fn(),
   },
 }));
 
@@ -54,7 +55,7 @@ vi.mock('../components/planete/Planete', () => ({
   },
 }));
 
-import Exploration from './Exploration';
+import Exploration, { ATTENTE_MAX_RETOUR } from './Exploration';
 
 function afficher(state?: unknown) {
   return render(
@@ -263,6 +264,30 @@ describe('<Exploration />', () => {
     expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(met));
     fireEvent.click(screen.getByRole('button', { name: /^Amérique du Nord/ }));
     expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/metropolitan');
+  });
+
+  it('au retour en nuages, garde l’écran couvert jusqu’à la planète, puis recule depuis le musée', () => {
+    vi.useFakeTimers();
+    const louvre = MUSEES.find((m) => m.id === 'louvre')!;
+    afficher({ musee: 'louvre', nuages: true });
+    expect(screen.getByTestId('nuages').className).toContain('nuages--couvert');
+    expect(faux.controle.emergerDe).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(250));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
+    expect(faux.controle.emergerDe).toHaveBeenCalledWith(...positionCarte(louvre));
+    expect(faux.controle.allerVers).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
+    expect(screen.queryByTestId('nuages')).toBeNull();
+  });
+
+  it('au retour en nuages sans 3D, les nuages s’écartent quand même', () => {
+    vi.useFakeTimers();
+    faux.disponible = false;
+    afficher({ musee: 'louvre', nuages: true });
+    act(() => vi.advanceTimersByTime(ATTENTE_MAX_RETOUR - 1));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--couvert');
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
   });
 
   it('ignore un musée de retour inconnu', () => {

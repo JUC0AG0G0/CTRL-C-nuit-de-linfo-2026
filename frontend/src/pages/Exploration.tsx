@@ -17,6 +17,9 @@ import { lirePseudo } from '../profil';
 import { cheminInterieur, prechargerInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
 
+/** Au-delà, les nuages du retour s'écartent même si la planète n'a pas démarré (WebGL absent, ms). */
+export const ATTENTE_MAX_RETOUR = 4000;
+
 const PAYSAGE_BAS = '(max-height: 420px) and (orientation: landscape)';
 
 const ANIMATION = 'duration-300 ease-out motion-reduce:transition-none';
@@ -34,10 +37,13 @@ export default function Exploration() {
   /** Adresse du musée dans lequel on entre (plongeon puis nuages), ou null. */
   const [entree, setEntree] = useState<string | null>(null);
   const etat = location.state as { arriveeVitesse?: boolean; nuages?: boolean; musee?: string } | null;
-  const [arrivee, setArrivee] = useState<'vitesse' | 'nuages' | null>(() => {
+  /** « retour » : on revient d'un musée, les nuages couvrent l'écran jusqu'à ce que la planète soit prête. */
+  const [arrivee, setArrivee] = useState<'vitesse' | 'nuages' | 'retour' | null>(() => {
     if (etat?.arriveeVitesse) return 'vitesse';
+    if (etat?.nuages && etat.musee) return 'retour';
     return etat?.nuages ? 'nuages' : null;
   });
+  const [retourEnNuages] = useState(arrivee === 'retour');
   /** Retour depuis l'intérieur d'un musée : la planète se tourne vers lui. */
   const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
   const controle = useRef<ControlePlanete | null>(null);
@@ -62,7 +68,7 @@ export default function Exploration() {
   }, []);
 
   useEffect(() => {
-    if (!arrivee) return;
+    if (!arrivee || arrivee === 'retour') return;
     const duree = arrivee === 'vitesse' ? dureeTransition('arrivee') : dureeNuages();
     const minuteur = setTimeout(() => setArrivee(null), duree);
     return () => clearTimeout(minuteur);
@@ -73,11 +79,23 @@ export default function Exploration() {
     setPret(c !== null);
   }, []);
 
+  // Retour d'un musée : la planète se tourne vers lui (sous les nuages, elle recule depuis lui ensuite).
   useEffect(() => {
     if (!pret || !museeRetour) return;
     setChoisi(museeRetour.continent);
-    controle.current?.allerVers(...positionCarte(museeRetour));
-  }, [pret, museeRetour]);
+    if (!retourEnNuages) controle.current?.allerVers(...positionCarte(museeRetour));
+  }, [pret, museeRetour, retourEnNuages]);
+
+  useEffect(() => {
+    if (arrivee !== 'retour') return;
+    // Un court instant pour que la planète affiche ses premières images, ou au plus tard sans 3D.
+    const minuteur = setTimeout(() => {
+      // Les nuages s'écartent sur la vue plongée dans le musée, qui recule jusqu'à la planète entière.
+      if (museeRetour) controle.current?.emergerDe(...positionCarte(museeRetour));
+      setArrivee('nuages');
+    }, pret ? 250 : ATTENTE_MAX_RETOUR);
+    return () => clearTimeout(minuteur);
+  }, [arrivee, pret, museeRetour]);
 
   // Dès que le visiteur fait tourner la planète, le texte du haut s'efface.
   const masquerTexte = useCallback(() => setTexteVisible(false), []);
@@ -273,7 +291,9 @@ export default function Exploration() {
       )}
       {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
 
-      {arrivee === 'nuages' && <TransitionNuages phase="sortie" />}
+      {(arrivee === 'nuages' || arrivee === 'retour') && (
+        <TransitionNuages phase={arrivee === 'retour' ? 'couvert' : 'sortie'} />
+      )}
       {arrivee === 'vitesse' && <TransitionVitesse phase="arrivee" />}
       {entree && <TransitionNuages phase="accumulation" attente={attentePlongeon()} />}
     </div>

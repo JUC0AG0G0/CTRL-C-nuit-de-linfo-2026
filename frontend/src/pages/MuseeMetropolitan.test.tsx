@@ -5,6 +5,11 @@ import { OEUVRES_METROPOLITAN } from '../musees/metropolitan/oeuvres';
 
 // Sans WebGL dans jsdom : la scène est remplacée par un double vide (la liste et les cartels marchent seuls).
 vi.mock('../musees/interieur/SceneMusee', () => ({ default: () => null }));
+// La sortie précharge la planète pendant les nuages : inutile ici.
+vi.mock('../musees/interieurs', async (original) => ({
+  ...(await original<typeof import('../musees/interieurs')>()),
+  prechargerPlanete: () => Promise.resolve(),
+}));
 
 import MuseeMetropolitan from './MuseeMetropolitan';
 
@@ -33,7 +38,7 @@ describe('<MuseeMetropolitan />', () => {
     expect(within(cartel).getByText('2033')).toBeTruthy();
   });
 
-  it('ramène sur la planète tournée vers le Met', () => {
+  it('ramène sur la planète tournée vers le Met, après les nuages', async () => {
     render(
       <MemoryRouter initialEntries={['/musee/metropolitan']}>
         <Routes>
@@ -43,6 +48,7 @@ describe('<MuseeMetropolitan />', () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('link', { name: /planète/ }));
-    expect(screen.getByText('retour vers metropolitan')).toBeTruthy();
+    expect(screen.getByTestId('nuages').className).toContain('nuages--accumulation');
+    expect(await screen.findByText('retour vers metropolitan', {}, { timeout: 3000 })).toBeTruthy();
   });
 });

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OEUVRES_LOUVRE } from '../louvre/oeuvres';
-import { cheminInterieur, prechargerInterieur } from '../interieurs';
+import { cheminInterieur, prechargerInterieur, prechargerPlanete } from '../interieurs';
 import CartelOeuvre from './CartelOeuvre';
 import Joystick from './Joystick';
 import { creerMateriaux, fusionner } from './modeles/fusion';
@@ -105,5 +105,6 @@ describe('modèles et données', () => {
     await expect(prechargerInterieur('/musee/metropolitan')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/musee-egyptien')).resolves.toBeTruthy();
     await expect(prechargerInterieur('/musee/musee-du-palais')).resolves.toBeTruthy();
+    await expect(prechargerPlanete()).resolves.toBeTruthy();
   });
 });

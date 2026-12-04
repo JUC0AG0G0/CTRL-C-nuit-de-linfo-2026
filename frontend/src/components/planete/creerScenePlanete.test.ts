@@ -342,6 +342,32 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     scene.dispose();
   });
 
+  it('au retour d’un musée, part zoomée dessus puis recule jusqu’à la planète entière', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.emergerDe(2.3, 48.9);
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    expect(rendu.boucle).not.toBeNull();
+    images(5);
+    expect(rendu.camera!.zoom).toBeLessThan(4);
+    expect(rendu.camera!.zoom).toBeGreaterThan(1);
+    images(30);
+    expect(rendu.camera!.zoom).toBeCloseTo(1);
+    // Fini : la planète reprend sa vie normale.
+    expect(rendu.boucle).not.toBeNull();
+    scene.dispose();
+  });
+
+  it('recule d’un coup quand les animations sont réduites', () => {
+    mouvementReduit(true);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.emergerDe(2.3, 48.9);
+    expect(rendu.camera!.zoom).toBeCloseTo(1);
+    scene.dispose();
+  });
+
   describe('musées', () => {
     function preparer(reduit: boolean) {
       mouvementReduit(reduit);

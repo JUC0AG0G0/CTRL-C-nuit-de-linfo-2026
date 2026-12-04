@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import TransitionNuages, { type PhaseNuages, dureeNuages } from '../../components/TransitionNuages';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import TransitionNuages, { type PhaseNuages, dureeAccumulation, dureeNuages } from '../../components/TransitionNuages';
+import { prechargerPlanete } from '../interieurs';
 import CartelOeuvre from './CartelOeuvre';
 import type { ControleMusee, InfoRendu } from './creerScene';
 import type { InterieurMusee } from './definition';
@@ -24,6 +25,9 @@ interface Props {
 export default function PageInterieur({ musee }: Readonly<Props>) {
   const { plan, oeuvres } = musee;
   const { search, state } = useLocation();
+  const navigate = useNavigate();
+  /** Sortie vers la planète : les nuages s'accumulent, puis on change de page sous leur couverture. */
+  const [sortie, setSortie] = useState(false);
   /** Arrivée depuis la planète : les nuages couvrent l'écran jusqu'à ce que la scène soit prête. */
   const [rideau, setRideau] = useState<PhaseNuages | null>(() =>
     (state as { nuages?: boolean } | null)?.nuages ? 'couvert' : null,
@@ -97,6 +101,23 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
     return () => clearTimeout(minuteur);
   }, [rideau, pret]);
 
+  useEffect(() => {
+    if (!sortie) return;
+    let actif = true;
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    const nuagesEnPlace = new Promise<void>((fini) => {
+      minuteur = setTimeout(fini, dureeAccumulation());
+    });
+    // On part quand l'écran est couvert ET que le code de la planète est chargé.
+    void Promise.all([nuagesEnPlace, prechargerPlanete()]).then(() => {
+      if (actif) void navigate('/exploration', { state: { musee: musee.id, nuages: true } });
+    });
+    return () => {
+      actif = false;
+      clearTimeout(minuteur);
+    };
+  }, [sortie, musee.id, navigate]);
+
   // Les annonces s'effacent d'elles-mêmes.
   useEffect(() => {
     if (!annonce) return;
@@ -110,6 +131,8 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
     const minuteur = setInterval(() => setStats(controle.current?.info() ?? null), 1000);
     return () => clearInterval(minuteur);
   }, [perf]);
+
+  const phaseNuages: PhaseNuages | null = sortie ? 'accumulation' : rideau;
 
   return (
     <div className="ciel-exploration fixed inset-0 overflow-hidden">
@@ -139,7 +162,14 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       </header>
 
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-        <Link to="/exploration" state={{ musee: musee.id }} className="jouet-bouton px-3 py-2 text-sm no-underline">
+        <Link
+          to="/exploration"
+          state={{ musee: musee.id }}
+          onClick={(e) => {
+            e.preventDefault();
+            setSortie(true);
+          }}
+          className="jouet-bouton px-3 py-2 text-sm no-underline">
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
         <span className="jouet-pastille bg-[var(--creme)] text-sm">
@@ -207,7 +237,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         {annonce}
       </p>
 
-      {rideau && <TransitionNuages phase={rideau} />}
+      {phaseNuages && <TransitionNuages phase={phaseNuages} />}
 
       {perf && stats && (
         <p className="jouet-pastille absolute right-3 bottom-3 m-0 bg-white font-mono text-xs">
