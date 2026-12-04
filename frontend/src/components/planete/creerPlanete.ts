@@ -349,6 +349,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     atmos.material.uniforms.intensite.value = 0.60 + 0.11 * Math.sin(temps * 0.85);
     soleil.intensity = 2.2 + 0.16 * Math.sin(temps * 0.7);
     espace.animer(temps);
+    lune.animer(temps);
     // Attends que la caméra montre l’océan pour que la sortie soit visible.
     const explorationCadree = !cible
       || Math.cos(cible.y - planete.rotation.y) * Math.cos(cible.x - planete.rotation.x) > 0.78;
