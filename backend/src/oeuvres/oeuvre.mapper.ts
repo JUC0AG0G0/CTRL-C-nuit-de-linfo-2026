@@ -1,3 +1,4 @@
+import { Musee } from '../musees/musee.entity';
 import { Salle } from '../salles/salle.entity';
 import { OeuvreDetailDto, OeuvreResumeDto } from './oeuvre.dto';
 import { Oeuvre } from './oeuvre.entity';
@@ -17,8 +18,16 @@ export function versOeuvreResume(
     domaine: oeuvre.domaine,
     imageUrl: oeuvre.imageUrl,
     imageAlt: oeuvre.imageAlt,
-    salle: salle ? { slug: salle.slug, nom: salle.nom } : null,
+    salle: versRef(salle),
+    musee: versRef(salle?.musee),
   };
+}
+
+/** Référence courte (slug et nom) vers une salle ou un musée. */
+export function versRef(
+  cible: Salle | Musee | null | undefined,
+): { slug: string; nom: string } | null {
+  return cible ? { slug: cible.slug, nom: cible.nom } : null;
 }
 
 export function versOeuvreDetail(oeuvre: Oeuvre): OeuvreDetailDto {

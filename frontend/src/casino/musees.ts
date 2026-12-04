@@ -45,7 +45,7 @@ export const MUSEES: readonly Musee[] = [
     slug: 'blackjack',
     jeu: 'Le XXIe Siècle',
     ordre: 3,
-    disponible: false,
+    disponible: true,
     continent: 'asie',
     exposition: 'Approche-toi de 21 sans le dépasser, et découvre les probabilités cachées dans le paquet.',
   }),

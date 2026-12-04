@@ -1,4 +1,4 @@
-import { OeuvreResumeDto } from '../oeuvres/oeuvre.dto';
+import { MuseeRefDto, OeuvreResumeDto } from '../oeuvres/oeuvre.dto';
 
 export class SalleResumeDto {
   slug: string;
@@ -11,6 +11,8 @@ export class SalleResumeDto {
   /** Texte alternatif de l'image (accessibilité). */
   imageAlt: string | null;
   nbOeuvres: number;
+  /** Musée qui abrite la salle (peut manquer). */
+  musee: MuseeRefDto | null;
 }
 
 export class SalleDetailDto extends SalleResumeDto {

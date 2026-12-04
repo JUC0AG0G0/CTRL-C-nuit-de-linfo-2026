@@ -17,24 +17,26 @@ Ce dossier rassemble tout ce qui concerne le défi casino. Le `README.md` à la 
 5. **Chaque jeu passe en deux PR** : une version « jouable », puis le coach et l'IA avancée. Le jeu est `disponible: true` dès la première, pour pouvoir le recetter à la main. Il n'est « fini » au sens de la §13 qu'après la seconde.
 6. **Les gains sont arrondis à l'entier inférieur** (`Math.floor`) : un blackjack naturel sur une mise de 5 rapporte `Math.floor(12.5) = 12`.
 7. **Pas de lien dans `Layout.tsx`** : `Layout` n'est pas une barre de navigation, il se contente d'englober le site avec `CasinoProvider`. On accède au casino par la planète, et une `BarreCasino` (solde, collection, boutique, secours) s'affiche sur `/exploration` et sur les pages du casino.
+8. **À terme, on entre physiquement dans le musée en 3D.** « Entrer » lancera une animation qui fait entrer le visiteur dans une salle 3D, où le jeu est une table avec un croupier, des cartes, des gobelets… Cette salle n'est pas encore codée et appartient à l'équipe 3D. **On commence par une version basique** : `/musees/:slug` est une page 2D qui affiche le jeu avec des composants HTML simples. Pour que la salle 3D puisse remplacer cette page sans réécrire les jeux :
+   - `/musees/:slug` reste le point d'entrée unique d'un musée : la planète y mène et le garde de déblocage y vit. Plus tard, cette page affichera la salle 3D à la place de la mise en page 2D, sans changer d'URL ;
+   - chaque jeu est découpé en trois couches (voir « Contraintes valables pour tous les plans ») : les règles pures, un hook contrôleur `use<Jeu>`, et une vue 2D. La table 3D sera une deuxième vue branchée sur le même hook.
 
 ## Coordination avec la branche 3D
 
 La branche `feature/exploration-3d-reprise` (l'aéroglisseur qui roule sur la planète) modifie aussi `Planete.tsx` et `Exploration.tsx`. Décisions prises avec l'équipe :
 
-1. **La 3D est mergée d'abord.** Elle est rebasée sur `main` (qui contient la PR #7), mergée, puis le plan 01 part de ce `main`.
+1. **Le casino n'attend plus la 3D.** La branche de l'aéroglisseur n'étant pas encore sur `main`, le plan 01 s'est branché sur ce qui existe : la fiche du musée (`FicheMusee`), ouverte par un clic dans la liste ou sur la planète, affiche le jeu du casino.
 2. **Deux façons d'ouvrir le panneau d'un musée**, qui alimentent le même état `choisi` de `Exploration.tsx` :
    - l'aéroglisseur arrive sur un continent : `Planete` appelle `onContinent(id)` ;
    - le joueur clique sur un continent dans la liste `<nav aria-label="Continents">`.
 3. **Le clic dans la liste n'ouvre que le panneau** : il ne déplace pas l'aéroglisseur. Le casino n'a donc pas besoin de `allerVers`.
 4. **Quand l'aéroglisseur quitte un continent** (`onContinent(null)`), le panneau se ferme.
-5. **Emplacement** : `BarreCasino` en haut à droite, `PanneauMusee` juste en dessous, la planète reste visible. Sur mobile, les deux passent en haut de l'écran, au-dessus de la planète.
+5. **Emplacement** : `BarreCasino` en haut à droite ; `PanneauMusee` dans la fiche du musée, sous sa présentation (la fiche occupe déjà la droite de l'écran).
 
-**Ce que l'équipe 3D fournit avant le plan 01 :**
+**Ce que l'équipe 3D fournit plus tard, sans bloquer le casino :**
 
-- la branche rebasée sur `main`, avec les tests d'`Exploration` verts ;
 - une prop facultative sur `Planete` : `onContinent?: (id: ContinentId | null) => void`, appelée seulement quand le continent sous l'aéroglisseur **change** (pas à chaque image) ;
-- plus tard, et sans bloquer le casino : les marqueurs 3D des musées, placés grâce à `museeDuContinent(id)`.
+- les marqueurs 3D des musées, placés grâce à `museeDuContinent(id)`.
 
 ## Ordre des plans
 
@@ -69,6 +71,7 @@ Une fois le 02 mergé, les blocs `03-04`, `05-06`, `07-08`, `09-10`, `11`, `12-1
 - Le hasard passe toujours par l'interface `Hasard` (`casino/commun/hasard.ts`), reçue en paramètre par les règles. **Jamais de `Math.random`** : c'est un « security hotspot » Sonar.
 - Le hasard, les débits et les crédits se font **dans les gestionnaires d'événements**, jamais dans un reducer ni dans une fonction passée à `setState` (`StrictMode` les exécute deux fois).
 - Les règles d'un jeu (`<jeu>.regles.ts`, `<jeu>.ia.ts`, `<jeu>.coach.ts`) sont des fonctions pures : pas de React, pas de `localStorage`, pas de solde.
+- **Un jeu = règles + hook contrôleur + vue** (décision 8). Le hook `use<Jeu>.ts` (dans `casino/jeux/<jeu>/`) porte tout ce qui n'est pas de l'affichage : l'état de la manche (`useEtatJeu`), le hasard, les débits et crédits (`useCasino`) et la protection contre le double clic. Il expose l'état et des actions (`distribuer(mise)`, `tirer()`…). La vue (`<Jeu>.tsx`) ne fait qu'afficher cet état et appeler ces actions : aucun `debiter`, `crediter` ni tirage au hasard dans une vue. La future table 3D réutilisera le hook tel quel.
 - Aucun nombre magique : chaque valeur d'économie ou de réglage est une constante exportée de `casino/economie.config.ts`.
 - Tous les noms sont en français (types, fonctions, composants). Messages de commit au format `feat(casino): …` ou `test(casino): …`.
 - Aucune nouvelle dépendance : React, Tailwind et SVG suffisent.

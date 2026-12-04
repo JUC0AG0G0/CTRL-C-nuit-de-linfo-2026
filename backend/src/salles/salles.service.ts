@@ -22,6 +22,7 @@ export class SallesService {
   async lister(): Promise<SalleResumeDto[]> {
     const salles = (await this.salles
       .createQueryBuilder('s')
+      .leftJoinAndSelect('s.musee', 'm')
       .loadRelationCountAndMap('s.nbOeuvres', 's.oeuvres')
       .orderBy('s.ordre', 'ASC')
       .addOrderBy('s.nom', 'ASC')
@@ -30,7 +31,10 @@ export class SallesService {
   }
 
   async parSlug(slug: string): Promise<SalleDetailDto> {
-    const salle = await this.salles.findOneBy({ slug });
+    const salle = await this.salles.findOne({
+      where: { slug },
+      relations: { musee: true },
+    });
     if (!salle) throw new NotFoundException(`Salle « ${slug} » introuvable`);
     const oeuvres = await this.oeuvres.find({
       where: { salleId: salle.id },

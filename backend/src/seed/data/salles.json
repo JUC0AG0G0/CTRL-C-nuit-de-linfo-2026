@@ -26,5 +26,237 @@
     "theme": "numérique",
     "description": "Les outils et les intelligences qui ont mis le numérique entre toutes les mains.",
     "ordre": 4
+  },
+  {
+    "slug": "louvre-physique",
+    "nom": "Physique",
+    "theme": "physique",
+    "description": "Les découvertes qui changent notre compréhension de la matière, de l'énergie et de l'espace.",
+    "ordre": 1,
+    "musee": "louvre"
+  },
+  {
+    "slug": "louvre-sport",
+    "nom": "Sport",
+    "theme": "sport",
+    "description": "Les exploits et les compétitions qui repoussent les limites humaines.",
+    "ordre": 2,
+    "musee": "louvre"
+  },
+  {
+    "slug": "louvre-musique",
+    "nom": "Musique",
+    "theme": "musique",
+    "description": "Les créations et les records qui font vibrer la planète.",
+    "ordre": 3,
+    "musee": "louvre"
+  },
+  {
+    "slug": "louvre-litterature-bd",
+    "nom": "Littérature et BD",
+    "theme": "littérature et BD",
+    "description": "Les livres et les bandes dessinées qui inventent de nouvelles façons de raconter.",
+    "ordre": 4,
+    "musee": "louvre"
+  },
+  {
+    "slug": "louvre-technologie",
+    "nom": "Technologie",
+    "theme": "technologie",
+    "description": "Les inventions qui transforment la vie quotidienne.",
+    "ordre": 5,
+    "musee": "louvre"
+  },
+  {
+    "slug": "louvre-art",
+    "nom": "Art",
+    "theme": "art",
+    "description": "Les œuvres monumentales qui célèbrent l'humanité.",
+    "ordre": 6,
+    "musee": "louvre"
+  },
+  {
+    "slug": "musee-egyptien-physique",
+    "nom": "Physique",
+    "theme": "physique",
+    "description": "Les découvertes qui changent notre compréhension de la matière, de l'énergie et de l'espace.",
+    "ordre": 1,
+    "musee": "musee-egyptien"
+  },
+  {
+    "slug": "musee-egyptien-biologie",
+    "nom": "Biologie",
+    "theme": "biologie",
+    "description": "Les avancées qui révèlent et réinventent le vivant.",
+    "ordre": 2,
+    "musee": "musee-egyptien"
+  },
+  {
+    "slug": "musee-egyptien-medecine",
+    "nom": "Médecine",
+    "theme": "médecine",
+    "description": "Les progrès qui permettent de mieux soigner et de mieux prévenir.",
+    "ordre": 3,
+    "musee": "musee-egyptien"
+  },
+  {
+    "slug": "musee-egyptien-archeologie-histoire",
+    "nom": "Archéologie et histoire",
+    "theme": "archéologie et histoire",
+    "description": "Les découvertes qui réécrivent notre passé.",
+    "ordre": 4,
+    "musee": "musee-egyptien"
+  },
+  {
+    "slug": "musee-du-palais-technologie",
+    "nom": "Technologie",
+    "theme": "technologie",
+    "description": "Les inventions qui transforment la vie quotidienne.",
+    "ordre": 1,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "musee-du-palais-physique",
+    "nom": "Physique",
+    "theme": "physique",
+    "description": "Les découvertes qui changent notre compréhension de la matière, de l'énergie et de l'espace.",
+    "ordre": 2,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "musee-du-palais-medecine",
+    "nom": "Médecine",
+    "theme": "médecine",
+    "description": "Les progrès qui permettent de mieux soigner et de mieux prévenir.",
+    "ordre": 3,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "musee-du-palais-jeux-video",
+    "nom": "Jeux vidéo",
+    "theme": "jeux vidéo",
+    "description": "Les mondes virtuels qui rassemblent les joueurs du monde entier.",
+    "ordre": 4,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "musee-du-palais-musique",
+    "nom": "Musique",
+    "theme": "musique",
+    "description": "Les créations et les records qui font vibrer la planète.",
+    "ordre": 5,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "musee-du-palais-litterature-bd",
+    "nom": "Littérature et BD",
+    "theme": "littérature et BD",
+    "description": "Les livres et les bandes dessinées qui inventent de nouvelles façons de raconter.",
+    "ordre": 6,
+    "musee": "musee-du-palais"
+  },
+  {
+    "slug": "metropolitan-technologie",
+    "nom": "Technologie",
+    "theme": "technologie",
+    "description": "Les inventions qui transforment la vie quotidienne.",
+    "ordre": 1,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-physique",
+    "nom": "Physique",
+    "theme": "physique",
+    "description": "Les découvertes qui changent notre compréhension de la matière, de l'énergie et de l'espace.",
+    "ordre": 2,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-medecine",
+    "nom": "Médecine",
+    "theme": "médecine",
+    "description": "Les progrès qui permettent de mieux soigner et de mieux prévenir.",
+    "ordre": 3,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-sport",
+    "nom": "Sport",
+    "theme": "sport",
+    "description": "Les exploits et les compétitions qui repoussent les limites humaines.",
+    "ordre": 4,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-jeux-video",
+    "nom": "Jeux vidéo",
+    "theme": "jeux vidéo",
+    "description": "Les mondes virtuels qui rassemblent les joueurs du monde entier.",
+    "ordre": 5,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-musique",
+    "nom": "Musique",
+    "theme": "musique",
+    "description": "Les créations et les records qui font vibrer la planète.",
+    "ordre": 6,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-series-television",
+    "nom": "Séries et télévision",
+    "theme": "séries et télévision",
+    "description": "Les séries qui repoussent les limites du petit écran.",
+    "ordre": 7,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "metropolitan-litterature-bd",
+    "nom": "Littérature et BD",
+    "theme": "littérature et BD",
+    "description": "Les livres et les bandes dessinées qui inventent de nouvelles façons de raconter.",
+    "ordre": 8,
+    "musee": "metropolitan"
+  },
+  {
+    "slug": "masp-musique",
+    "nom": "Musique",
+    "theme": "musique",
+    "description": "Les créations et les records qui font vibrer la planète.",
+    "ordre": 1,
+    "musee": "masp"
+  },
+  {
+    "slug": "masp-series-television",
+    "nom": "Séries et télévision",
+    "theme": "séries et télévision",
+    "description": "Les séries qui repoussent les limites du petit écran.",
+    "ordre": 2,
+    "musee": "masp"
+  },
+  {
+    "slug": "masp-art",
+    "nom": "Art",
+    "theme": "art",
+    "description": "Les œuvres monumentales qui célèbrent l'humanité.",
+    "ordre": 3,
+    "musee": "masp"
+  },
+  {
+    "slug": "masp-biologie",
+    "nom": "Biologie",
+    "theme": "biologie",
+    "description": "Les avancées qui révèlent et réinventent le vivant.",
+    "ordre": 4,
+    "musee": "masp"
+  },
+  {
+    "slug": "masp-litterature-bd",
+    "nom": "Littérature et BD",
+    "theme": "littérature et BD",
+    "description": "Les livres et les bandes dessinées qui inventent de nouvelles façons de raconter.",
+    "ordre": 5,
+    "musee": "masp"
   }
 ]
