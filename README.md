@@ -51,7 +51,7 @@ docker compose down -v          # arrêter et effacer la base
 
 ## Ce que fait le site
 
-Le **musée des réussites de l'Humanité** (2006 → 2046), sujet de la Nuit de l'info 2026 :
+Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de l'info 2026 :
 
 - `/` : ciel étoilé et bouton « Explorer » ;
 - `/exploration` : planète 3D, un musée par continent, chacun avec ses salles thématiques ;
