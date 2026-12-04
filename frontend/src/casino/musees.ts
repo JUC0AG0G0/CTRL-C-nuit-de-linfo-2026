@@ -37,7 +37,7 @@ export const MUSEES: readonly Musee[] = [
     slug: 'fusee',
     jeu: 'La Fusée',
     ordre: 2,
-    disponible: false,
+    disponible: true,
     continent: 'amerique-nord',
     exposition: 'Une fusée décolle, et chaque seconde de vol multiplie la mise… jusqu’à l’explosion.',
   }),
