@@ -21,6 +21,7 @@ import {
   estToucheDeplacement,
   hauteurSol,
   pointDeVue,
+  trajetLibre,
   voisines,
   zoneEn,
 } from './deplacement';
@@ -116,6 +117,8 @@ interface Acteur extends Personnage {
   aFaitPause: boolean;
   parcouru: number;
   total: number;
+  /** Le chat file vers son perchoir et s'y assoit (au lieu de traverser la salle). */
+  perchoir?: { regard: number };
 }
 
 const SEUIL_CLIC = 6;
@@ -231,10 +234,12 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   scene.add(corps, tetes);
   const couleur = new THREE.Color();
   const pointsDeVue = plan.emplacements.map((e) => ({ e, p: pointDeVue(e) }));
+  /** Buts de promenade : devant chaque œuvre, et les points de flânerie du plan. */
+  const buts: Point[] = [...pointsDeVue.map((c) => c.p), ...(plan.flanerie ?? [])];
   const visiteurs: Visiteur[] = [];
   for (let i = 0; i < VISITEURS; i++) {
     const foule = i < plan.foule.length;
-    const depart = foule ? plan.foule[i] : pointsDeVue[Math.floor(hasard() * pointsDeVue.length)].p;
+    const depart = foule ? plan.foule[i] : buts[Math.floor(hasard() * buts.length)];
     visiteurs.push({ x: depart.x, z: depart.z, cap: 0, phase: hasard() * 6, etapes: [], attente: 1 + hasard() * 5, foule });
     corps.setColorAt(i, couleur.setHex(COULEURS_VISITEURS[i % COULEURS_VISITEURS.length]));
     tetes.setColorAt(i, couleur.setHex(PEAUX[i % PEAUX.length]));
@@ -548,8 +553,8 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     if (v.etapes.length > 0) return suivre(v, 1.1, dt, false);
     v.attente -= dt;
     if (v.attente <= 0) {
-      const cible = pointsDeVue[Math.floor(hasard() * pointsDeVue.length)];
-      v.etapes = chemin(plan, v, { x: cible.p.x + (hasard() - 0.5), z: cible.p.z + (hasard() - 0.5) });
+      const cible = buts[Math.floor(hasard() * buts.length)];
+      v.etapes = chemin(plan, v, { x: cible.x + (hasard() - 0.5), z: cible.z + (hasard() - 0.5) });
       v.attente = 3 + hasard() * 5;
     } else {
       const proche = pointsDeVue.find((c) => Math.hypot(c.p.x - v.x, c.p.z - v.z) < 2);
@@ -610,9 +615,21 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     return null;
   };
 
+  /** Le chat file s'asseoir à son perchoir si la salle du perchoir est à l'écran (celle du héros ou une voisine). */
+  const versPerchoir = (type: TypeEvenement) => {
+    const perchoir = plan.perchoirChat;
+    if (type !== 'chat' || !perchoir || !visibles.has(perchoir.zone)) return null;
+    const zone = zoneParId.get(perchoir.zone);
+    const bords = zone && traversee(zone);
+    // Il arrive par le côté d'où il peut rejoindre le perchoir sans jamais mettre une patte dans l'eau.
+    const de = bords && [bords.de, bords.vers].find((p) => trajetLibre(plan, p, chemin(plan, p, perchoir)));
+    return zone && de ? { zone, de, vers: perchoir as Point, perchoir } : null;
+  };
+
   const lancerEvenement = (type: TypeEvenement) => {
-    const zone = zoneEn(plan, etatHeros.x, etatHeros.z);
-    const trajet = zone && traversee(zone);
+    const perche = versPerchoir(type);
+    const zone = perche?.zone ?? zoneEn(plan, etatHeros.x, etatHeros.z);
+    const trajet = perche ?? (zone && traversee(zone));
     if (!zone || !trajet) {
       planificateur.terminer();
       return;
@@ -640,10 +657,11 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       aFaitPause: false,
       parcouru: 0,
       total,
+      perchoir: perche ? { regard: perche.perchoir.regard } : undefined,
     };
     modelesActeurs[type].visible = true;
     const annonces: Record<TypeEvenement, string> = {
-      chat: `Un chat traverse ${zone.nom} !`,
+      chat: perche?.perchoir.annonce ?? `Un chat traverse ${zone.nom} !`,
       deambulateur: `Une visiteuse avance tranquillement avec son déambulateur dans ${zone.nom}.`,
       agent: `Un agent de sécurité fait sa ronde dans ${zone.nom}.`,
     };
@@ -654,7 +672,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const peutEtreUnePause = (a: Acteur) => {
     if (a.aFaitPause) return;
     const regarderHeros = () => Math.atan2(etatHeros.x - a.x, etatHeros.z - a.z);
-    if (a.type === 'chat' && a.parcouru >= a.total / 2) {
+    if (a.type === 'chat' && !a.perchoir && a.parcouru >= a.total / 2) {
       a.aFaitPause = true;
       a.pause = 3.5;
       a.cap = regarderHeros();
@@ -679,6 +697,13 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
     const cadence = a.type === 'chat' ? 16 : 7;
     if (marche) a.phase += dt * cadence;
     peutEtreUnePause(a);
+    if (!marche && a.perchoir && !a.aFaitPause) {
+      // Arrivé au perchoir : il s'assoit et regarde l'eau un moment.
+      a.aFaitPause = true;
+      a.pause = 6;
+      a.cap = a.perchoir.regard;
+      return true;
+    }
     return marche;
   };
 

@@ -132,6 +132,20 @@ export function chemin(plan: PlanMusee, de: Point, vers: Point): Point[] {
   return resultat;
 }
 
+/** Vrai si le trajet (départ puis étapes) ne passe jamais dans un mur, un bassin ou un obstacle (vérifié tous les 25 cm). */
+export function trajetLibre(plan: PlanMusee, de: Point, etapes: readonly Point[], rayon = 0.1): boolean {
+  let courant = de;
+  for (const etape of etapes) {
+    const n = Math.max(1, Math.ceil(Math.hypot(etape.x - courant.x, etape.z - courant.z) / 0.25));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (!estLibre(plan, courant.x + (etape.x - courant.x) * t, courant.z + (etape.z - courant.z) * t, rayon)) return false;
+    }
+    courant = etape;
+  }
+  return true;
+}
+
 /** Salles voisines (reliées par une porte), utilisées pour n'afficher que les salles proches. */
 export function voisines(plan: PlanMusee, zone: string): string[] {
   return plan.portes.filter((p) => p.zones.includes(zone)).map((p) => (p.zones[0] === zone ? p.zones[1] : p.zones[0]));

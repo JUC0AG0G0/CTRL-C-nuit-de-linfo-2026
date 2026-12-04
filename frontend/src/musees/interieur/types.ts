@@ -78,6 +78,14 @@ export interface Tableau extends Point {
   couleur: number;
 }
 
+export interface PerchoirChat extends Point {
+  zone: string;
+  /** Direction que le chat regarde une fois assis (radians, 0 = vers le sud). */
+  regard: number;
+  /** Annonce lue par les lecteurs d'écran (« Un chat s'assoit au bord du bassin… »). */
+  annonce: string;
+}
+
 export interface PlanMusee {
   zones: readonly Zone[];
   portes: readonly Porte[];
@@ -89,5 +97,9 @@ export interface PlanMusee {
   tableaux: readonly Tableau[];
   /** Points où la petite foule se tient (devant l'œuvre star). */
   foule: readonly Point[];
+  /** Points de promenade des visiteurs, en plus des œuvres (pour peupler davantage une salle). */
+  flanerie?: readonly Point[];
+  /** Endroit où le chat des événements va s'asseoir quand sa salle est visible (au bord d'un bassin…). */
+  perchoirChat?: PerchoirChat;
   depart: Point;
 }
