@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { SlugMusee } from '../types';
 import Blackjack from './blackjack/Blackjack';
+import Fusee from './fusee/Fusee';
 
 /**
  * Vue 2D de chaque jeu, par musée. Chaque plan de jeu ajoute UNE ligne à la fin.
@@ -8,4 +9,5 @@ import Blackjack from './blackjack/Blackjack';
  */
 export const COMPOSANTS_JEUX: Partial<Record<SlugMusee, ComponentType>> = {
   blackjack: Blackjack,
+  fusee: Fusee,
 };
