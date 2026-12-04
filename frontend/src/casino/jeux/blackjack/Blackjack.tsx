@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Carte from '../../../components/casino/Carte';
 import SelecteurMise from '../../../components/casino/SelecteurMise';
+import BoutonRegles from '../../commun/BoutonRegles';
 import { MISE_MIN } from '../../economie.config';
 import { useCasino } from '../../sauvegarde/CasinoContext';
 import type { Carte as CarteJeu } from '../../types';
@@ -70,6 +71,9 @@ export default function Blackjack() {
 
   return (
     <section aria-label="Table de blackjack" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
+      <div className="flex justify-end">
+        <BoutonRegles slug="blackjack" />
+      </div>
       {etat === null ? (
         <>
           <p className="m-0 text-lg">Choisis ta mise, puis distribue les cartes. Approche-toi de 21 sans le dépasser !</p>
