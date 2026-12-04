@@ -23,7 +23,7 @@ import {
   zoneEn,
 } from './deplacement';
 import { TYPES_EVENEMENTS, creerHasard, creerPlanificateur } from './evenements';
-import { ZOOM_DEFAUT, ZOOM_MAX, ZOOM_MIN, creerInspection } from './inspection';
+import { PAUSE_AUTO, VITESSE_AUTO, ZOOM_DEFAUT, ZOOM_MAX, ZOOM_MIN, creerInspection } from './inspection';
 import { creerMesureQualite } from './qualite';
 import { creerSols, segmentsMurs } from './modeles/decor';
 import { creerMateriaux } from './modeles/fusion';
@@ -215,7 +215,7 @@ describe('événements aléatoires', () => {
 
 describe('inspection d’une œuvre', () => {
   it('tourne dans tous les sens au glisser, avec de l’inertie', () => {
-    const insp = creerInspection({ inertie: true });
+    const insp = creerInspection({ inertie: true, rotationAuto: false });
     insp.glisser(40, 0, 0.016);
     const apresGlisser = insp.orientation.clone();
     expect(apresGlisser.w).toBeLessThan(1);
@@ -232,14 +232,33 @@ describe('inspection d’une œuvre', () => {
   });
 
   it('sans inertie quand les animations sont réduites', () => {
-    const insp = creerInspection({ inertie: false });
+    const insp = creerInspection({ inertie: false, rotationAuto: false });
     insp.glisser(40, 10, 0.016);
     insp.relacher();
     expect(insp.avancer(0.016)).toBe(false);
   });
 
+  it('tourne seule autour de la verticale, en pause pendant un geste et juste après', () => {
+    const insp = creerInspection({ inertie: false, rotationAuto: true });
+    expect(insp.avancer(0.1)).toBe(true);
+    expect(insp.orientation.y).toBeCloseTo(Math.sin((VITESSE_AUTO * 0.1) / 2));
+    expect(insp.orientation.x).toBe(0);
+    insp.glisser(20, 0, 0.016);
+    expect(insp.avancer(0.1)).toBe(false); // on tient l'œuvre
+    insp.relacher();
+    const apresGeste = insp.orientation.clone();
+    expect(insp.avancer(PAUSE_AUTO / 2)).toBe(false);
+    expect(insp.orientation.equals(apresGeste)).toBe(true);
+    insp.avancer(PAUSE_AUTO);
+    expect(insp.avancer(0.1)).toBe(true); // elle repart
+    insp.commande('gauche');
+    expect(insp.avancer(0.1)).toBe(false); // le clavier aussi la met en pause
+    insp.commande('recentrer');
+    expect(insp.avancer(0.1)).toBe(true); // une nouvelle œuvre tourne tout de suite
+  });
+
   it('obéit au clavier, zoome entre des bornes et se recentre', () => {
-    const insp = creerInspection({ inertie: true });
+    const insp = creerInspection({ inertie: true, rotationAuto: false });
     for (const c of ['gauche', 'droite', 'haut', 'bas'] as const) {
       const avant = insp.orientation.clone();
       insp.commande(c);
