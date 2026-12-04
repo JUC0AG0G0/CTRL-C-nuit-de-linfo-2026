@@ -103,7 +103,7 @@ describe('<Exploration />', () => {
     expect(faux.controle.allerVers).toHaveBeenCalledWith(...positionCarte(louvre));
     expect(bouton.getAttribute('aria-pressed')).toBe('true');
     const fiche = screen.getByRole('dialog', { name: 'Musée du Louvre' });
-    expect(within(fiche).getByText('1793')).toBeTruthy();
+    expect(within(fiche).getByText(/Paris, France/)).toBeTruthy();
 
     // À la fermeture, le focus revient sur le bouton du continent.
     fireEvent.click(within(fiche).getByRole('button', { name: 'Fermer la fiche' }));
