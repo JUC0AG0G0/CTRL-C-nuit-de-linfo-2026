@@ -21,7 +21,7 @@ export default function Connexion() {
     }
     try {
       localStorage.setItem(CLE_PROFIL, valeur);
-      void navigate('/exploration');
+      void navigate('/');
     } catch {
       setErreur('Ton navigateur bloque l’enregistrement. Tu peux continuer en invité.');
     }
@@ -75,7 +75,7 @@ export default function Connexion() {
         {erreur && <p role="alert" className="mt-4 text-red-800">{erreur}</p>}
         {efface && <p role="status" className="mt-4">Ton profil a été effacé.</p>}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link to="/exploration" className="py-2 font-semibold underline">
+          <Link to="/" className="py-2 font-semibold underline">
             {profil ? 'Reprendre la visite' : 'Continuer en invité'}
           </Link>
           {profil && <button type="button" className="py-2 underline" onClick={effacer}>Effacer mon profil</button>}

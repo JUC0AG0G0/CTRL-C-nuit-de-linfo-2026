@@ -39,7 +39,7 @@ vi.mock('three', async (importOriginal) => {
   return { ...original, WebGLRenderer: FauxRenderer };
 });
 
-import { creerScenePlanete } from './creerPlanete';
+import { POSITION_CAMERA, creerScenePlanete } from './creerPlanete';
 
 /** Fait tourner la boucle d'animation `n` fois (0,1 s par image). */
 function images(n: number) {
@@ -207,6 +207,9 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     expect(rendu.setSize).toHaveBeenCalledWith(800, 400, false);
     images(1);
     const distancePaysage = rendu.camera!.position.length();
+    // Un peu dézoomée : la planète garde de l'espace autour d'elle.
+    expect(distancePaysage).toBeCloseTo(POSITION_CAMERA.length());
+    expect(distancePaysage).toBeGreaterThan(4);
 
     // En portrait (mobile), la caméra recule pour garder la planète entière.
     scene.redimensionner(400, 800);

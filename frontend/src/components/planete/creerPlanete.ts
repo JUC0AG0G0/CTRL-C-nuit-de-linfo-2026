@@ -176,6 +176,8 @@ export interface OptionsScene {
 
 /** Au-delà de ce déplacement (px), un appui devient un glisser et non un clic. */
 const SEUIL_CLIC = 6;
+/** Place de la caméra en paysage : assez loin pour voir la planète entière avec un peu d'espace autour. */
+export const POSITION_CAMERA = new THREE.Vector3(0, 0.6, 3.6).multiplyScalar(1.3);
 
 /** Monte la scène dans le conteneur. Lève une erreur si WebGL est indisponible. */
 export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene = {}): ScenePlanete {
@@ -189,7 +191,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.set(0, 0.6, 3.6);
+  camera.position.copy(POSITION_CAMERA);
   camera.lookAt(0, 0, 0);
 
   scene.add(new THREE.HemisphereLight(0xdff3ff, 0x2a1f40, 1.2));
@@ -442,7 +444,7 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
       camera.aspect = largeur / hauteur;
       // En portrait, on recule la caméra pour que la planète tienne en largeur.
       const recul = camera.aspect < 1 ? 1 / camera.aspect : 1;
-      camera.position.set(0, 0.6, 3.6).multiplyScalar(recul);
+      camera.position.copy(POSITION_CAMERA).multiplyScalar(recul);
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       espace.cadrer(camera);

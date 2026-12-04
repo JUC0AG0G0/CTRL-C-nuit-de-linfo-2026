@@ -12,7 +12,7 @@ const faux = vi.hoisted(() => ({
     quitterInspection: vi.fn(),
     allerVersOeuvre: vi.fn(),
     joystick: vi.fn(),
-    commandeInspection: vi.fn(),
+    cadrerInspection: vi.fn(),
     info: vi.fn(() => ({ appels: 21, triangles: 7400, qualite: 'normal' as const })),
   },
 }));
@@ -93,7 +93,7 @@ describe('<MuseeLouvre />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Le Louvre' })).toBeTruthy();
     expect(screen.getByText(/Tu es dans le Hall Napoléon/)).toBeTruthy();
     expect(liste().getAllByRole('button', { pressed: false })).toHaveLength(OEUVRES_LOUVRE.length);
-    expect(screen.getByRole('link', { name: /planète/ }).getAttribute('href')).toBe('/exploration');
+    expect(screen.getByRole('link', { name: /planète/ }).getAttribute('href')).toBe('/');
     expect(screen.getByTestId('joystick')).toBeTruthy();
     fireEvent.click(bouton('zone galerie'));
     expect(screen.getByText(/Tu es dans la Grande Galerie/)).toBeTruthy();
@@ -114,9 +114,9 @@ describe('<MuseeLouvre />', () => {
     expect(roman.getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByTestId('joystick')).toBeNull();
 
-    // Les commandes de rotation passent à la scène.
-    fireEvent.click(bouton('Tourner vers la droite'));
-    expect(faux.controle.commandeInspection).toHaveBeenCalledWith('droite');
+    // L'œuvre se centre dans la place que laissent le cartel et la liste.
+    expect(faux.controle.cadrerInspection).toHaveBeenCalled();
+    expect(screen.getByText(/L’œuvre tourne toute seule/)).toBeTruthy();
 
     // Une autre œuvre depuis la liste, pendant l'inspection : directement.
     fireEvent.click(liste().getByRole('button', { name: /ITER/ }));
@@ -156,13 +156,13 @@ describe('<MuseeLouvre />', () => {
     expect(bascule.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('sans 3D : la liste ouvre directement le cartel, sans commandes de rotation', () => {
+  it('sans 3D : la liste ouvre directement le cartel, sans aide pour tourner l’objet', () => {
     faux.disponible = false;
     afficher();
     expect(screen.queryByTestId('joystick')).toBeNull();
     fireEvent.click(liste().getByRole('button', { name: /colonie lunaire/ }));
     expect(screen.getByRole('dialog', { name: /colonie lunaire/ })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Zoomer' })).toBeNull();
+    expect(screen.queryByText(/L’œuvre tourne toute seule/)).toBeNull();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });

@@ -53,8 +53,7 @@ docker compose down -v          # arrêter et effacer la base
 
 Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de l'info 2026 :
 
-- `/` : ciel étoilé et bouton « Explorer » ;
-- `/exploration` : planète 3D, un musée par continent, chacun avec ses salles thématiques ;
+- `/` : intro de l'astronaute à la première visite, puis planète 3D, un musée par continent, chacun avec ses salles thématiques (`/exploration` et toute adresse inconnue renvoient vers `/`) ;
 - `/musees/:slug` : le musée et ses mini-jeux (casino) pour gagner des jetons ;
 - `/guide-ia` : brancher un assistant IA sur le musée (serveur MCP) ;
 - `/a-propos`, `/mentions-legales`, `/confidentialite` : pages d'information, reliées par le pied de page.

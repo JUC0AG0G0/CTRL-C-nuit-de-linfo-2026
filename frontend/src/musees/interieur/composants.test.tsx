@@ -23,18 +23,16 @@ describe('<CartelOeuvre />', () => {
     expect(within(cartel).getByText('Anticipation')).toBeTruthy();
     expect(within(cartel).getByText(oeuvre.description)).toBeTruthy();
     expect(document.activeElement).toBe(cartel);
-    // Sans 3D : pas de boutons de rotation.
-    expect(within(cartel).queryByRole('button', { name: 'Zoomer' })).toBeNull();
+    // Sans 3D : pas d'aide pour faire tourner l'objet, et aucun bouton de vue.
+    expect(within(cartel).queryByText('L’œuvre tourne toute seule : fais-la glisser pour la regarder sous un autre angle.')).toBeNull();
+    expect(within(cartel).getAllByRole('button')).toHaveLength(1);
   });
 
-  it('transmet les commandes de rotation et se ferme au bouton ou avec Échap', () => {
+  it('explique que l’œuvre tourne seule, sans boutons de vue, et se ferme au bouton ou avec Échap', () => {
     const onFermer = vi.fn();
-    const onCommande = vi.fn();
-    render(<CartelOeuvre oeuvre={oeuvre} onFermer={onFermer} onCommande={onCommande} />);
-    for (const nom of ['Tourner vers la gauche', 'Tourner vers le haut', 'Zoomer', 'Recentrer']) {
-      fireEvent.click(screen.getByRole('button', { name: nom }));
-    }
-    expect(onCommande.mock.calls.map(([c]) => c)).toEqual(['gauche', 'haut', 'plus', 'recentrer']);
+    render(<CartelOeuvre oeuvre={oeuvre} onFermer={onFermer} tourne />);
+    expect(screen.getByText('L’œuvre tourne toute seule : fais-la glisser pour la regarder sous un autre angle.')).toBeTruthy();
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Fermer l’œuvre']);
     fireEvent.keyDown(window, { key: 'a' });
     expect(onFermer).not.toHaveBeenCalled();
     fireEvent.keyDown(window, { key: 'Escape' });

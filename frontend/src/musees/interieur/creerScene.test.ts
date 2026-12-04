@@ -11,6 +11,7 @@ import { MUR_BAS, segmentsMurs } from './modeles/decor';
 const rendu = vi.hoisted(() => ({
   boucle: null as null | (() => void),
   scenes: [] as unknown[],
+  cameras: [] as THREE.Camera[],
   camera: null as null | THREE.PerspectiveCamera,
   setPixelRatio: null as null | ReturnType<typeof vi.fn>,
   dispose: null as null | ReturnType<typeof vi.fn>,
@@ -37,6 +38,7 @@ vi.mock('three', async (importOriginal) => {
     }
     render(scene: unknown, camera: THREE.PerspectiveCamera) {
       rendu.scenes.push(scene);
+      rendu.cameras.push(camera);
       if (camera instanceof original.PerspectiveCamera && rendu.scenes.length > 0) rendu.camera ??= camera;
     }
   }
@@ -245,13 +247,16 @@ describe('scène d’un intérieur de musée', { timeout: 30_000 }, () => {
     expect(heros().visible).toBe(false);
     images(12); // transition de 0,8 s
     expect(objet('oeuvre-premiere-colonie-lunaire').visible).toBe(false); // elle a quitté son socle
+    // L'œuvre tourne seule : chaque image est redessinée.
     const nbRendus = rendu.scenes.length;
     images(2);
-    expect(rendu.scenes.length).toBe(nbRendus); // rien ne bouge : pas de nouveau rendu
-
-    scene.commandeInspection('droite');
-    images(1);
     expect(rendu.scenes.length).toBeGreaterThan(nbRendus);
+
+    // Les panneaux décalent la vue : l'œuvre se centre dans la place libre.
+    scene.redimensionner(1280, 800);
+    scene.cadrerInspection({ gauche: 300, droite: 400, haut: 0, bas: 0 });
+    images(1);
+    expect((rendu.cameras.at(-1) as THREE.PerspectiveCamera).view).toMatchObject({ offsetX: 50, offsetY: 0, enabled: true });
 
     // Glisser fait tourner l'œuvre (et l'inertie continue un peu).
     pointeur(canvas, 'pointerdown', 300, 300);

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
 import { DUREE_ARRIVEE_MS } from '../components/TransitionVitesse';
-import { CONTINENTS, centreContinent } from '../components/planete/continents';
+import { CONTINENTS } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
@@ -59,7 +59,7 @@ import Exploration, { ATTENTE_MAX_RETOUR } from './Exploration';
 
 function afficher(state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[{ pathname: '/exploration', state }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/', state }]}>
       <CasinoProvider>
         <Exploration />
       </CasinoProvider>
@@ -86,7 +86,7 @@ describe('<Exploration />', () => {
     afficher();
     expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
     expect(screen.getByTestId('planete')).toBeTruthy();
-    expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(CONTINENTS.length);
+    expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(MUSEES.length);
     // Chaque continent annonce son musée.
     expect(barreContinents().getByRole('button', { name: /Europe.*Louvre/ })).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
@@ -113,14 +113,10 @@ describe('<Exploration />', () => {
   });
 
   it.each(CONTINENTS.filter((c) => c.id === 'oceanie' || c.id === 'antarctique'))(
-    'oriente le globe vers $nom',
+    'ne liste pas $nom, qui n’a pas de musée',
     (continent) => {
       afficher();
-      const bouton = barreContinents().getByRole('button', { name: new RegExp(continent.nom) });
-      fireEvent.click(bouton);
-      expect(faux.controle.allerVers).toHaveBeenCalledWith(...centreContinent(continent));
-      expect(bouton.getAttribute('aria-pressed')).toBe('true');
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(barreContinents().queryByRole('button', { name: new RegExp(continent.nom) })).toBeNull();
     },
   );
 
@@ -180,22 +176,22 @@ describe('<Exploration />', () => {
     expect(within(jeu).getByRole('button', { name: 'Entrer (gratuit)' })).toBeTruthy();
   });
 
-  it('rabat la liste des continents puis la ressort', () => {
+  it('garde la liste des continents rabattue au départ, puis la ressort et la rabat', () => {
     afficher();
-    const bascule = screen.getByRole('button', { name: 'Masquer les continents' });
+    const bascule = screen.getByRole('button', { name: 'Afficher les continents' });
     const liste = document.getElementById('liste-continents')!;
-    expect(bascule.getAttribute('aria-expanded')).toBe('true');
-    expect(bascule.getAttribute('aria-controls')).toBe('liste-continents');
-    expect(liste.hasAttribute('inert')).toBe(false);
-
-    fireEvent.click(bascule);
     expect(bascule.getAttribute('aria-expanded')).toBe('false');
-    expect(bascule.getAttribute('aria-label')).toBe('Afficher les continents');
+    expect(bascule.getAttribute('aria-controls')).toBe('liste-continents');
     expect(liste.hasAttribute('inert')).toBe(true);
 
     fireEvent.click(bascule);
     expect(bascule.getAttribute('aria-expanded')).toBe('true');
+    expect(bascule.getAttribute('aria-label')).toBe('Masquer les continents');
     expect(liste.hasAttribute('inert')).toBe(false);
+
+    fireEvent.click(bascule);
+    expect(bascule.getAttribute('aria-expanded')).toBe('false');
+    expect(liste.hasAttribute('inert')).toBe(true);
   });
 
   it('efface le texte du haut quand on fait tourner la planète', () => {
