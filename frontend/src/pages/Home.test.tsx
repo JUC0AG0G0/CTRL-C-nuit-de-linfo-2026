@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DUREE_DEPART_MS, DUREE_REDUITE_MS } from '../components/TransitionVitesse';
@@ -22,7 +22,6 @@ function afficher() {
     <MemoryRouter initialEntries={['/']}>
       <Routes>
         <Route path="/" element={<PageAccueil />} />
-        <Route path="/connexion" element={<h1>Connexion</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -72,11 +71,16 @@ describe('<Home />', () => {
     expect(screen.getByText(/arrivée/i)).toBeTruthy();
   });
 
-  it('annule le départ si le visiteur ouvre son profil pendant le délai d’accueil', () => {
+  it('n’a plus de bouton « Mon profil »', () => {
     afficher();
-    fireEvent.click(screen.getByRole('link', { name: 'Mon profil' }));
-    act(() => vi.advanceTimersByTime(2500 + DUREE_DEPART_MS));
-    expect(screen.getByRole('heading', { name: 'Connexion' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Mon profil' })).toBeNull();
+  });
+
+  it('annule le départ si la page est quittée pendant le délai d’accueil', () => {
+    const { unmount } = afficher();
+    act(() => vi.advanceTimersByTime(1000));
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('annule la navigation si la page est quittée pendant le saut', () => {

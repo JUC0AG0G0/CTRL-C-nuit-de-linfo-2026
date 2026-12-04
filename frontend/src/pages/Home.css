@@ -42,13 +42,6 @@
     box-shadow: 0 -0.5rem 2.5rem rgb(111 143 242 / 0.35);
   }
 
-  .accueil__profil {
-    position: absolute;
-    z-index: 1;
-    top: clamp(0.75rem, 3vw, 2rem);
-    right: clamp(0.75rem, 3vw, 2rem);
-  }
-
   .accueil__contenu {
     display: grid;
     grid-template-areas: 'titre' 'astronaute';

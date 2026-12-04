@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Confidentialite from './Confidentialite';
@@ -24,10 +24,8 @@ describe('<Confidentialite />', () => {
     expect(casino.textContent).toContain('jamais envoyée');
   });
 
-  it('dit où effacer le profil et ce que reçoit le serveur MCP', () => {
-    expect(within(section('Ton profil de visite')).getByRole('link', { name: 'Mon profil' }).getAttribute('href')).toBe(
-      '/connexion',
-    );
+  it('ne parle plus de profil et dit ce que reçoit le serveur MCP', () => {
+    expect(screen.queryByRole('heading', { name: 'Ton profil de visite' })).toBeNull();
     expect(section('Assistant IA (MCP)').textContent).toContain('jamais tes messages');
     expect(section('Tes droits').textContent).toContain('CNIL');
   });

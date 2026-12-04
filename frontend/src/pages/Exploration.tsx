@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { museeDuContinent as museeCasinoDuContinent } from '../casino/musees';
 import BarreCasino from '../components/casino/BarreCasino';
 import PanneauMusee from '../components/casino/PanneauMusee';
@@ -13,7 +13,6 @@ import CarteSurprise from '../components/planete/CarteSurprise';
 import type { Surprise } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
-import { lirePseudo } from '../profil';
 import { cheminInterieur, prechargerInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
 import { useVeille } from '../components/planete/useVeille';
@@ -52,7 +51,6 @@ export default function Exploration() {
   const [pret, setPret] = useState(false);
   const [animations, setAnimations] = useState(true);
   const [reduit] = useState(mouvementReduit);
-  const [pseudo] = useState(lirePseudo);
   const [choisi, setChoisi] = useState<ContinentId | null>(null);
   const [listeOuverte, setListeOuverte] = useState(false);
   const [texteVisible, setTexteVisible] = useState(true);
@@ -188,7 +186,7 @@ export default function Exploration() {
       >
         <h1 className="jouet-titre m-0 text-4xl md:text-6xl xl:text-7xl">Le tour du monde</h1>
         <p className="jouet-pastille mx-auto mt-4 mb-0 max-w-xl bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
-          {pseudo && `Bonjour, ${pseudo} ! `}Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
+          Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
           Lune, le Soleil et les océans cachent des surprises !
         </p>
       </header>
@@ -205,7 +203,6 @@ export default function Exploration() {
               {animations ? 'Pause' : 'Animer'}
             </button>
           )}
-          <Link to="/connexion" className="jouet-bouton px-3 py-2 text-sm no-underline">Mon profil</Link>
         </div>
       </div>
 
@@ -276,7 +273,7 @@ export default function Exploration() {
         </div>
       </nav>
 
-      {/* Sous la barre du haut (Pause, Mon profil). */}
+      {/* Sous la barre du haut (Pause). */}
       <div className="absolute top-16 right-3">
         <BarreCasino />
       </div>
