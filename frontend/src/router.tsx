@@ -4,7 +4,7 @@ import APropos from './pages/APropos';
 import Confidentialite from './pages/Confidentialite';
 import GuideIa from './pages/GuideIa';
 import Connexion from './pages/Connexion';
-import Home from './pages/Home';
+import Accueil, { VersAccueil } from './pages/Accueil';
 import MentionsLegales from './pages/MentionsLegales';
 import Musee from './pages/casino/Musee';
 
@@ -14,17 +14,15 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <Home /> },
+      // Intro de l'astronaute à la première visite, puis la planète.
+      { index: true, element: <Accueil /> },
       { path: 'connexion', element: <Connexion /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
       { path: 'musees/:slug', element: <Musee /> },
-      // Chargée à la demande : Three.js reste hors du bundle principal.
-      {
-        path: 'exploration',
-        lazy: () => import('./pages/Exploration').then((m) => ({ Component: m.default })),
-      },
+      // Ancienne adresse de la planète, devenue la page d'accueil.
+      { path: 'exploration', element: <VersAccueil /> },
       // Intérieurs des musées, chargés à la demande eux aussi.
       {
         path: 'musee/musee-egyptien',
@@ -48,6 +46,8 @@ export const router = createBrowserRouter([
         path: 'parcours/:slug',
         lazy: () => import('./pages/Parcours').then((m) => ({ Component: m.default })),
       },
+      // Page inconnue : retour à l'accueil.
+      { path: '*', element: <VersAccueil /> },
     ],
   },
 ]);

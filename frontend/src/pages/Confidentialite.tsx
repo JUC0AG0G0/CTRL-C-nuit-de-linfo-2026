@@ -41,6 +41,10 @@ export default function Confidentialite() {
           peux l’effacer à tout moment avec le bouton « Recommencer » ou en supprimant les données du site dans ton
           navigateur.
         </p>
+        <p className="m-0">
+          Le site retient aussi, au même endroit, que tu as déjà vu l’intro de l’astronaute, pour ne pas te la
+          rejouer à chaque visite. Ce simple repère ne dit rien sur toi.
+        </p>
       </Section>
 
       <Section titre="Contributeurs affichés depuis GitHub">

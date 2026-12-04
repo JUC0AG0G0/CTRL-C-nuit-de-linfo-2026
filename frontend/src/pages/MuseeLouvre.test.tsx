@@ -88,7 +88,7 @@ describe('<MuseeLouvre />', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Le Louvre' })).toBeTruthy();
     expect(screen.getByText(/Tu es dans le Hall Napoléon/)).toBeTruthy();
     expect(liste().getAllByRole('button', { pressed: false })).toHaveLength(OEUVRES_LOUVRE.length);
-    expect(screen.getByRole('link', { name: /planète/ }).getAttribute('href')).toBe('/exploration');
+    expect(screen.getByRole('link', { name: /planète/ }).getAttribute('href')).toBe('/');
     expect(screen.getByTestId('joystick')).toBeTruthy();
     fireEvent.click(bouton('zone galerie'));
     expect(screen.getByText(/Tu es dans la Grande Galerie/)).toBeTruthy();

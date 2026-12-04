@@ -138,8 +138,9 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Pages et composants
 
-- `/` (`pages/Home.tsx`) : modèle Three.js de l’astronaute lunaire en apesanteur, avec une image de repli si WebGL est indisponible. Après 2,5 secondes, le demi-tour de l’astronaute lance le saut spatial (`components/TransitionVitesse.tsx`) qui dévoile `/exploration` par un fondu.
-- `/exploration` (`pages/Exploration.tsx`, chargée à la demande) : planète plein écran, titre qui s'efface dès qu'on fait tourner la planète, liste des continents rabattable (à gauche sur ordinateur, en bas sur mobile), fiche du musée (`components/planete/FicheMusee.tsx`).
+- `/` (`pages/Accueil.tsx`) : l'intro à la première visite seulement (repère `intro.ts` dans le `localStorage`), puis directement la planète. `/exploration` (ancienne adresse) et toute page inconnue redirigent vers `/`.
+- Intro (`pages/Home.tsx`) : modèle Three.js de l’astronaute lunaire en apesanteur, avec une image de repli si WebGL est indisponible. Après 2,5 secondes, le demi-tour de l’astronaute lance le saut spatial (`components/TransitionVitesse.tsx`) qui dévoile la planète par un fondu.
+- Planète (`pages/Exploration.tsx`, chargée à la demande) : planète plein écran, titre qui s'efface dès qu'on fait tourner la planète, liste des continents rabattable (à gauche sur ordinateur, en bas sur mobile), fiche du musée (`components/planete/FicheMusee.tsx`).
 - `components/planete/` :
   - `continents.ts` : contours et couleurs des continents ; `musees.ts` : un musée par continent (nom, ville, coordonnées, description, dates).
   - `creerPlanete.ts` : scène Three.js (rendu, rotation au glisser, survol et clic des musées par raycast). `maquetteMusee.ts` : maquettes lumineuses. `relief.ts` et `orientation.ts` : calculs purs.

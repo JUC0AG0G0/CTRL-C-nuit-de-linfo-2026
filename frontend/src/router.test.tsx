@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from './router';
@@ -15,6 +15,7 @@ describe('routes du site', { timeout: 20_000 }, () => {
   beforeEach(() => {
     // La page « À propos » interroge l'API GitHub : on la neutralise.
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+    localStorage.clear();
   });
 
   afterEach(() => {
@@ -28,7 +29,6 @@ describe('routes du site', { timeout: 20_000 }, () => {
     ['/a-propos', /à propos/i],
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],
-    ['/exploration', /exploration/i],
     ['/musee/louvre', /louvre/i],
     ['/musee/metropolitan', /le met/i],
     ['/guide-ia', /brancher une ia/i],
@@ -54,5 +54,21 @@ describe('routes du site', { timeout: 20_000 }, () => {
     expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
     // jsdom n'a pas WebGL : la page affiche le message de repli.
     expect(await screen.findByRole('alert', {}, ATTENTE)).toBeTruthy();
+  });
+
+  it('ne rejoue pas l’intro : à la visite suivante, « / » montre directement la planète', async () => {
+    afficher('/');
+    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+    cleanup();
+
+    afficher('/');
+    expect(screen.queryByRole('heading', { level: 1, name: /musée des réussites/i })).toBeNull();
+    expect(await screen.findByRole('heading', { level: 1, name: /exploration/i }, ATTENTE)).toBeTruthy();
+  });
+
+  it.each(['/exploration', '/page-qui-nexiste-pas', '/musee/inconnu'])('%s renvoie vers l’accueil', async (chemin) => {
+    const memoire = createMemoryRouter(router.routes, { initialEntries: [chemin] });
+    render(<RouterProvider router={memoire} />);
+    await waitFor(() => expect(memoire.state.location.pathname).toBe('/'));
   });
 });
