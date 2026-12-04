@@ -67,3 +67,12 @@ export const BLUFF_SEUIL_SUIVI = 0.8;
 export const BLUFF_BLUFF_MAX = 0.8;
 /** Le coach du Bluff parle toutes les N manches de la visite. */
 export const BLUFF_COACH_FREQUENCE = 5;
+
+// Dés menteurs (spec §10.5) : une partie = une mise ; gain = mise × DES_GAIN en cas de victoire
+export const DES_GAIN = 2;
+export const DES_NOMBRE = 5;
+export const DES_FACES = 6;
+/** L'IA crie « Menteur ! » face à une annonce dont la probabilité d'être vraie est sous ce seuil. */
+export const DES_SEUIL_MENTEUR = 0.35;
+/** Probabilité que l'IA surenchérisse sur une valeur absente de ses dés (bluff). */
+export const DES_TAUX_BLUFF = 0.2;
