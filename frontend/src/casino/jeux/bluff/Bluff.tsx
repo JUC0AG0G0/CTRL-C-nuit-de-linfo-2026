@@ -1,9 +1,11 @@
 import { useId } from 'react';
 import Carte from '../../../components/casino/Carte';
+import PanneauCoach from '../../../components/casino/PanneauCoach';
 import BoutonRegles from '../../commun/BoutonRegles';
 import { useFocusSurPhase } from '../../commun/useFocusSurPhase';
 import { BLUFF_UNITE } from '../../economie.config';
 import type { Carte as CarteJeu } from '../../types';
+import type { StyleIa } from './bluff.adaptation';
 import type { ActionBluff, ActionJouee, EtatBluff } from './bluff.regles';
 import { SOLDE_MIN_BLUFF, useBluff } from './useBluff';
 
@@ -12,6 +14,12 @@ const LIBELLES: Readonly<Record<ActionBluff, string>> = {
   miser: 'Miser',
   suivre: 'Suivre',
   'se-coucher': 'Se coucher',
+};
+
+const STYLES: Readonly<Record<StyleIa, string>> = {
+  equilibre: 'équilibre',
+  'bluff-plus': 'bluffe plus',
+  'bluff-jamais': 'ne bluffe plus',
 };
 
 /** Chaque action racontée, côté joueur puis côté IA. */
@@ -52,7 +60,7 @@ function Main({ titre, carte, cachee = false }: Readonly<{ titre: string; carte:
 
 /** Vue 2D du Bluff (poker de Kuhn) : affiche l'état de `useBluff` et appelle ses actions, rien de plus. */
 export default function Bluff() {
-  const { etat, actions, peutCommencer, nouvelleManche, agir } = useBluff();
+  const { etat, actions, style, coach, peutCommencer, nouvelleManche, agir } = useBluff();
   const idRaisonManche = useId();
 
   // Le focus suit chaque réplique : on joue toute la manche au clavier
@@ -61,53 +69,57 @@ export default function Bluff() {
   const soldeInsuffisant = !enCours && !peutCommencer;
 
   return (
-    <section aria-label="Table du Bluff" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
-      <div className="flex justify-end">
-        <BoutonRegles slug="bluff" />
-      </div>
-      {etat === null ? (
-        <p className="m-0 text-lg">
-          Une carte chacun : valet, dame ou roi. L'entrée coûte {BLUFF_UNITE} tokens, chaque mise aussi. Bluffe, ou
-          démasque les bluffs de l'IA !
-        </p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap justify-center gap-8">
-            <Main titre="Ta carte" carte={etat.carteJoueur} />
-            <Main titre="Carte de l'IA" carte={etat.carteIa} cachee={enCours} />
-          </div>
-          <p className="m-0 font-semibold">Pot : {etat.pot * BLUFF_UNITE} tokens</p>
-          <p className="m-0">{recit(etat.actions)}</p>
+    <>
+      <section aria-label="Table du Bluff" className="jouet-panneau flex flex-col gap-4 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="jouet-pastille m-0">Style de l'IA : {STYLES[style]}</p>
+          <BoutonRegles slug="bluff" />
         </div>
-      )}
-
-      <p aria-live="polite" className="m-0 min-h-6 text-lg font-bold">
-        {etat ? messageResultat(etat) : ''}
-      </p>
-
-      <div ref={zoneActions} className="flex flex-wrap items-center gap-3">
-        {actions.map((action) => (
-          <button key={action} type="button" className="jouet-bouton px-5 py-2" onClick={() => agir(action)}>
-            {LIBELLES[action]}
-          </button>
-        ))}
-        {!enCours && (
-          <button
-            type="button"
-            className="jouet-bouton px-5 py-2"
-            disabled={!peutCommencer}
-            aria-describedby={soldeInsuffisant ? idRaisonManche : undefined}
-            onClick={nouvelleManche}
-          >
-            Nouvelle manche
-          </button>
+        {etat === null ? (
+          <p className="m-0 text-lg">
+            Une carte chacun : valet, dame ou roi. L'entrée coûte {BLUFF_UNITE} tokens, chaque mise aussi. Bluffe, ou
+            démasque les bluffs de l'IA !
+          </p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap justify-center gap-8">
+              <Main titre="Ta carte" carte={etat.carteJoueur} />
+              <Main titre="Carte de l'IA" carte={etat.carteIa} cachee={enCours} />
+            </div>
+            <p className="m-0 font-semibold">Pot : {etat.pot * BLUFF_UNITE} tokens</p>
+            <p className="m-0">{recit(etat.actions)}</p>
+          </div>
         )}
-        {soldeInsuffisant && (
-          <span id={idRaisonManche} className="text-sm font-semibold">
-            Il faut {SOLDE_MIN_BLUFF} tokens pour jouer une manche
-          </span>
-        )}
-      </div>
-    </section>
+
+        <p aria-live="polite" className="m-0 min-h-6 text-lg font-bold">
+          {etat ? messageResultat(etat) : ''}
+        </p>
+
+        <div ref={zoneActions} className="flex flex-wrap items-center gap-3">
+          {actions.map((action) => (
+            <button key={action} type="button" className="jouet-bouton px-5 py-2" onClick={() => agir(action)}>
+              {LIBELLES[action]}
+            </button>
+          ))}
+          {!enCours && (
+            <button
+              type="button"
+              className="jouet-bouton px-5 py-2"
+              disabled={!peutCommencer}
+              aria-describedby={soldeInsuffisant ? idRaisonManche : undefined}
+              onClick={nouvelleManche}
+            >
+              Nouvelle manche
+            </button>
+          )}
+          {soldeInsuffisant && (
+            <span id={idRaisonManche} className="text-sm font-semibold">
+              Il faut {SOLDE_MIN_BLUFF} tokens pour jouer une manche
+            </span>
+          )}
+        </div>
+      </section>
+      <PanneauCoach message={coach} />
+    </>
   );
 }

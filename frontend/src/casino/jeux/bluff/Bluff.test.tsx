@@ -5,7 +5,7 @@ import { hasardCrypto, hasardSequence } from '../../commun/hasard';
 import { REGLES_JEUX } from '../../regles-jeux';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
-import type { CodeCarte } from '../../types';
+import type { CodeCarte, ResumeManche } from '../../types';
 import Bluff, { recit } from './Bluff';
 import { distribuer, distribuerDepuis } from './bluff.regles';
 
@@ -28,6 +28,23 @@ function preparer(carteJoueur: CodeCarte, carteIa: CodeCarte, ...tirages: number
   );
   vi.mocked(hasardCrypto.reel).mockImplementation(hasardSequence(tirages.length > 0 ? tirages : [0.9]).reel);
 }
+
+/** Une manche passée où le joueur s'est couché face à une mise de l'IA. */
+const coucheFaceAUneMise = (): ResumeManche => ({
+  mise: 5,
+  gain: 0,
+  termineeLe: '2026-12-04T00:00:00.000Z',
+  decisions: {
+    premier: 'ia',
+    actions: [
+      { acteur: 'ia', action: 'miser' },
+      { acteur: 'joueur', action: 'se-coucher' },
+    ],
+    carteJoueur: 'dame-coeur',
+    carteIa: 'roi-pique',
+  },
+});
+const historiqueDeCouches = (n: number) => ({ bluff: Array.from({ length: n }, coucheFaceAUneMise) });
 
 const bouton = (nom: string) => screen.getByRole('button', { name: nom });
 const carteIa = () => within(screen.getByRole('group', { name: "Carte de l'IA" })).getByRole('img');
@@ -157,6 +174,42 @@ describe('<Bluff />', () => {
         carteIa: 'valet-pique',
       },
     });
+  });
+
+  it("l'IA mise avec le valet à 0.5 contre un joueur qui se couche toujours", () => {
+    // À l'équilibre, le valet ne bluffe après un passe que sous 1/3 ; contre ce joueur, sous 0.8
+    preparer('dame-coeur', 'valet-pique', 0.5);
+    rendreAvecCasino(<Bluff />, { sauvegarde: { historique: historiqueDeCouches(10) } });
+    expect(screen.getByText("Style de l'IA : bluffe plus")).toBeTruthy();
+    fireEvent.click(bouton('Nouvelle manche'));
+    fireEvent.click(bouton('Passer'));
+    expect(screen.getByText("Tu passes. L'IA mise.")).toBeTruthy();
+  });
+
+  it("garde le style de l'IA jusqu'à la fin de la manche", () => {
+    // 9 couches observées : la 10e fait basculer l'IA, mais seulement pour la manche suivante
+    preparer('dame-coeur', 'roi-pique');
+    rendreAvecCasino(<Bluff />, { sauvegarde: { historique: historiqueDeCouches(9) } });
+    fireEvent.click(bouton('Nouvelle manche'));
+    fireEvent.click(bouton('Passer'));
+    expect(screen.getByText("Style de l'IA : équilibre")).toBeTruthy();
+    fireEvent.click(bouton('Se coucher'));
+    expect(screen.getByText("Style de l'IA : bluffe plus")).toBeTruthy();
+  });
+
+  it('affiche le coach après la 5e manche de la visite, pas avant', () => {
+    // Chaque manche : les deux joueurs passent (0.9 : le valet de l'IA ne bluffe pas)
+    preparer('roi-coeur', 'valet-pique', 0.9);
+    rendreAvecCasino(<Bluff />);
+    const coach = screen.getByRole('region', { name: 'Coach' });
+    for (let manche = 1; manche <= 5; manche++) {
+      expect(coach.textContent).toBe('');
+      fireEvent.click(bouton('Nouvelle manche'));
+      fireEvent.click(bouton('Passer'));
+    }
+    expect(coach.textContent).toContain("J'ai vu 0 réponses à mes mises. Encore 10");
+    fireEvent.click(bouton('Nouvelle manche'));
+    expect(coach.textContent).toBe('');
   });
 
   it('raconte une séquence complète', () => {
