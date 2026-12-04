@@ -22,3 +22,7 @@ export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
   bluff: 150,
   'des-menteurs': 250,
 };
+
+// Blackjack (spec §10.1) : montant crédité = mise × multiplicateur, arrondi à l'entier inférieur (décision 6)
+export const BLACKJACK_MULTIPLICATEUR_VICTOIRE = 2;
+export const BLACKJACK_MULTIPLICATEUR_NATUREL = 2.5;
