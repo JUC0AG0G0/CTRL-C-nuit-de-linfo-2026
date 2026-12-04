@@ -38,4 +38,9 @@ describe('<BarreCasino />', () => {
     rendreAvecCasino(<BarreCasino />, { sauvegarde: { solde: SEUIL_SECOURS - 1 } });
     expect(screen.getByRole('link', { name: 'Secours' }).getAttribute('href')).toBe('/secours');
   });
+
+  it('mène à la boutique', () => {
+    rendreAvecCasino(<BarreCasino />);
+    expect(screen.getByRole('link', { name: 'Boutique' }).getAttribute('href')).toBe('/boutique');
+  });
 });

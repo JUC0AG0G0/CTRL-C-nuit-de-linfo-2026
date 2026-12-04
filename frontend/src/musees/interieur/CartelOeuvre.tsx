@@ -6,10 +6,20 @@ interface Props {
   onFermer: () => void;
   /** L'objet 3D est affiché (il tourne seul et se fait glisser) ; faux si la 3D est indisponible. */
   tourne?: boolean;
+  referenceInventaire?: string;
+  referenceManquante?: boolean;
+  onOuvrirEnquete?: () => void;
 }
 
 /** Cartel d'une œuvre inspectée : titre, année, domaine, résumé, description et aide pour l'objet 3D. */
-export default function CartelOeuvre({ oeuvre, onFermer, tourne = false }: Readonly<Props>) {
+export default function CartelOeuvre({
+  oeuvre,
+  onFermer,
+  tourne = false,
+  referenceInventaire,
+  referenceManquante,
+  onOuvrirEnquete,
+}: Readonly<Props>) {
   const carte = useRef<HTMLElement>(null);
   const titreId = `cartel-${oeuvre.slug}`;
 
@@ -58,6 +68,18 @@ export default function CartelOeuvre({ oeuvre, onFermer, tourne = false }: Reado
         </h2>
         <p className="mt-3 mb-0 font-semibold">{oeuvre.resume}</p>
         <p className="mt-2 mb-0 leading-relaxed">{oeuvre.description}</p>
+
+        {referenceManquante ? (
+          <div className="mt-4 rounded-2xl border-2 border-[var(--encre)] bg-white p-3">
+            <p className="m-0 font-bold">Inventaire : ?</p>
+            <p className="m-0 text-sm">Cette fiche n’a pas de numéro. Vérifie le catalogue du défi Data Detective.</p>
+            <button type="button" className="jouet-bouton mt-2 px-3 py-2 text-sm" onClick={onOuvrirEnquete}>
+              Ouvrir l’enquête
+            </button>
+          </div>
+        ) : (
+          referenceInventaire && <p className="mt-4 mb-0 font-semibold">Inventaire : <code>{referenceInventaire}</code></p>
+        )}
 
         {tourne && (
           <p className="mt-4 mb-0 text-sm opacity-80">L’œuvre tourne toute seule : fais-la glisser pour la regarder sous un autre angle.</p>
