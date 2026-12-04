@@ -1,4 +1,4 @@
-import type { PlanMusee, Tableau } from '../interieur/types';
+import type { Obstacle, PlanMusee, Tableau } from '../interieur/types';
 
 /** Couleurs du Met en jouet (calcaire, crème, colonnes) et des galeries européennes. */
 const CALCAIRE = 0xe8dac0;
@@ -17,6 +17,21 @@ function cadres(x0: number, x1: number, pas: number, z: number): Tableau[] {
   for (let x = x0, i = 0; x <= x1; x += pas, i++) tableaux.push({ x, z, surMurX: false, couleur: TOILES[i % TOILES.length] });
   return tableaux;
 }
+
+/** Grandes urnes à bouquets du Great Hall (le décor les dessine à ces endroits). */
+export const URNES: readonly Obstacle[] = [
+  { x: -9.5, z: -3.5, rayon: 0.75 },
+  { x: 9.5, z: -3.5, rayon: 0.75 },
+  { x: -9.5, z: 3.5, rayon: 0.75 },
+  { x: 9.5, z: 3.5, rayon: 0.75 },
+];
+
+/** Plantes en pots de la cour américaine. */
+export const POTS: readonly Obstacle[] = [
+  { x: 22.5, z: 4.5, rayon: 0.8 },
+  { x: 22.5, z: 13, rayon: 0.8 },
+  { x: 17.5, z: 13, rayon: 0.8 },
+];
 
 /**
  * Le Metropolitan Museum, en jouet : une seule boucle.
@@ -102,17 +117,10 @@ export const PLAN_METROPOLITAN: PlanMusee = {
   obstacles: [
     // Banque d'accueil ronde au centre du Great Hall.
     { x: 0, z: 0, rayon: 1.6 },
-    // Grandes urnes à bouquets.
-    { x: -9.5, z: -3.5, rayon: 0.75 },
-    { x: 9.5, z: -3.5, rayon: 0.75 },
-    { x: -9.5, z: 3.5, rayon: 0.75 },
-    { x: 9.5, z: 3.5, rayon: 0.75 },
+    ...URNES,
     // Barrière devant l'œuvre-vedette de l'aile Dendour.
     { x: 37, z: 10, rayon: 1.8 },
-    // Plantes en pots de la cour américaine.
-    { x: 22.5, z: 4.5, rayon: 0.8 },
-    { x: 22.5, z: 13, rayon: 0.8 },
-    { x: 17.5, z: 13, rayon: 0.8 },
+    ...POTS,
   ],
   bancs: [
     { x: 10.5, z: -15 },

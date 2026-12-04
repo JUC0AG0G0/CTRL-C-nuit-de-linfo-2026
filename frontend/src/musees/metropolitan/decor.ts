@@ -4,6 +4,7 @@ import { hauteurSol } from '../interieur/deplacement';
 import { creerMassifs, creerVerriere } from '../interieur/modeles/decor';
 import { type Materiaux, type Piece, anneau, boite, boule, cone, cylindre, fusionner, piece } from '../interieur/modeles/fusion';
 import type { PlanMusee, Rect, Zone } from '../interieur/types';
+import { POTS, URNES } from './plan';
 
 /**
  * Décor propre au Met, évoqué en jouet (ni plan exact, ni photo, ni logo) :
@@ -87,7 +88,7 @@ function decorHall(plan: PlanMusee, zone: Zone, mats: Materiaux): ObjetDecor[] {
       piece(boule(0.22, 0), 0xff9f1c, [0.05, 2.25, -0.35]),
     ],
     mats.jouet,
-    plan.obstacles.filter((o) => o.rayon === 0.75).map((o): Instance => [o.x, 0, o.z]),
+    URNES.map((o): Instance => [o.x, 0, o.z]),
     'urnes',
   );
   const accueil = plan.obstacles[0];
@@ -235,10 +236,9 @@ function decorCour(plan: PlanMusee, zone: Zone, mats: Materiaux): ObjetDecor[] {
       piece(boule(0.35, 0), tons[(i + 2) % tons.length], [x0 + 0.24, 2.4, z], [0, 0, 0], [0.2, 1, 1]),
     );
   }
-  const pots = plan.obstacles.filter((o) => o.rayon === 0.8);
-  return [
+    return [
     { zone: zone.id, toit: true, objet: creerVerriere(zone, mats) },
-    { zone: zone.id, objet: creerMassifs(pots, mats) },
+    { zone: zone.id, objet: creerMassifs(POTS, mats) },
     { zone: zone.id, objet: fusion(facade, mats.jouet, 'facade-cour') },
     { zone: zone.id, objet: fusion(vitraux, mats.lumineux, 'vitraux') },
   ];
