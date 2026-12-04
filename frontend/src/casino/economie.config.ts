@@ -26,3 +26,5 @@ export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
 // Blackjack (spec §10.1) : montant crédité = mise × multiplicateur, arrondi à l'entier inférieur (décision 6)
 export const BLACKJACK_MULTIPLICATEUR_VICTOIRE = 2;
 export const BLACKJACK_MULTIPLICATEUR_NATUREL = 2.5;
+/** À partir de ce risque de dépasser 21, tirer déclenche une alerte du coach (spec §10.1). */
+export const BLACKJACK_SEUIL_ALERTE_RISQUE = 0.5;

@@ -172,4 +172,36 @@ describe('<Blackjack />', () => {
     fireEvent.click(bouton('Distribuer'));
     expect(nouvelleMain).not.toHaveBeenCalled();
   });
+
+  describe('risque et coach', () => {
+    // joueur 10 + 6 = 16 ; croupier 10 + 7 caché ; pioche : 2. Inconnues 7 et 2 : une sur deux fait dépasser 21
+    const PAQUET_16_CONTRE_10: CodeCarte[] = ['10-pique', '10-coeur', '6-trefle', '7-carreau', '2-pique'];
+    const coach = () => screen.getByRole('region', { name: 'Coach' });
+
+    it('affiche le risque de dépasser 21 pendant le tour du joueur', () => {
+      avecPaquet(...PAQUET_16_CONTRE_10);
+      distribuer();
+      expect(screen.getByText(/Risque de dépasser 21 si tu tires : 50\s%/)).toBeTruthy();
+      fireEvent.click(bouton('Rester'));
+      expect(screen.queryByText(/Risque de dépasser 21/)).toBeNull();
+    });
+
+    it('alerte quand on tire avec un risque élevé', () => {
+      avecPaquet(...PAQUET_16_CONTRE_10);
+      distribuer();
+      fireEvent.click(bouton('Tirer'));
+      expect(coach().textContent).toContain('Tu as tiré à 16 avec 50\u00a0% de risque de dépasser 21.');
+    });
+
+    it("cite la stratégie optimale, puis s'efface à la main suivante", () => {
+      avecPaquet(...PAQUET_16_CONTRE_10);
+      distribuer();
+      fireEvent.click(bouton('Rester'));
+      expect(coach().textContent).toMatch(/Avec 16 contre 10 de .+, la stratégie optimale était de tirer, pas de rester\./);
+
+      fireEvent.click(bouton('Nouvelle main'));
+      fireEvent.click(bouton('Distribuer'));
+      expect(coach().textContent).toBe('');
+    });
+  });
 });

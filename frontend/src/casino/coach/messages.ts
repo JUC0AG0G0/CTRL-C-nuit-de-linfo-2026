@@ -9,3 +9,10 @@ export function formater(gabarit: string, variables: Record<string, string | num
 export function pourcentage(p: number): string {
   return `${Math.round(p * 100)}\u00a0%`;
 }
+
+/** Blackjack (spec §10.1) : un gabarit par déclencheur, du plus prioritaire au moins prioritaire. */
+export const MESSAGES_BLACKJACK = {
+  'risque-eleve': 'Tu as tiré à {total} avec {risque} de risque de dépasser 21.',
+  'rester-sans-risque': "Tu es resté à {total} alors qu'aucune carte ne pouvait te faire dépasser 21 (risque {risque}).",
+  'hors-strategie': 'Avec {total} contre {croupier}, la stratégie optimale était de {conseil}, pas de {action}.',
+} as const;
