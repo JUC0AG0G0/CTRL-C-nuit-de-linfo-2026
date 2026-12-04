@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import FicheMusee from './FicheMusee';
 import { MUSEES } from './musees';
@@ -32,6 +33,31 @@ describe('<FicheMusee />', () => {
     expect(onFermer).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onFermer).toHaveBeenCalledTimes(2);
+  });
+
+  it('propose d’entrer dans le musée quand son intérieur est visitable', () => {
+    render(
+      <MemoryRouter>
+        <FicheMusee musee={louvre} onFermer={vi.fn()} lienEntree="/musee/louvre" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: /Entrer dans le musée/ }).getAttribute('href')).toBe('/musee/louvre');
+  });
+
+  it('ne propose pas d’entrer sinon', () => {
+    render(<FicheMusee musee={louvre} onFermer={vi.fn()} />);
+    expect(screen.queryByRole('link', { name: /Entrer dans le musée/ })).toBeNull();
+  });
+
+  it('laisse la page animer l’entrée quand elle le demande', () => {
+    const onEntrer = vi.fn();
+    render(
+      <MemoryRouter>
+        <FicheMusee musee={louvre} onFermer={vi.fn()} lienEntree="/musee/louvre" onEntrer={onEntrer} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('link', { name: /Entrer dans le musée/ }));
+    expect(onEntrer).toHaveBeenCalled();
   });
 
   it('affiche le contenu ajouté sous la présentation', () => {
