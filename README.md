@@ -56,6 +56,7 @@ Le **musée des réussites de l'Humanité** (2026 → 2046), sujet de la Nuit de
 - `/` : intro de l'astronaute à la première visite, puis planète 3D, un musée par continent, chacun avec ses salles thématiques (`/exploration` et toute adresse inconnue renvoient vers `/`) ;
 - `/musees/:slug` : le musée et ses mini-jeux (casino) pour gagner des jetons ;
 - `/guide-ia` : brancher un assistant IA sur le musée (serveur MCP) ;
+- `/parcours` : les visites guidées préparées par l'équipe ; `/parcours/:slug` : une visite, y compris celles publiées par une IA (badge « Composée par une IA ») ;
 - `/a-propos`, `/mentions-legales`, `/confidentialite` : pages d'information, reliées par le pied de page.
 
 ## Stack
@@ -171,7 +172,7 @@ Le back expose un serveur [MCP](https://modelcontextprotocol.io) : un assistant 
   ```
 - Tout autre client MCP compatible Streamable HTTP : renseigner l'URL ci-dessus, et l'en-tête `Authorization: Bearer <jeton>` pour écrire.
 
-Le jeton n'est utile que pour `enregistrer_visite` ; la lecture est publique. En dev, le jeton vaut `dev` (en-tête `Authorization: Bearer dev`). En prod : secret GitHub `MCP_TOKEN` (sans lui, l'écriture est désactivée).
+Le jeton n'est utile que pour `enregistrer_visite` ; la lecture est publique. En dev, le jeton vaut `dev` (en-tête `Authorization: Bearer dev`). En prod : variable `MCP_TOKEN` dans le `.env` du serveur, lue par `docker-compose.prod.yml` (le secret GitHub du même nom ne sert qu'à la CI) ; sans elle, l'écriture est désactivée.
 
 Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « Prépare-moi une visite de 20 minutes sur l'espace et la santé, puis publie-la sur le site ».
 
@@ -185,7 +186,7 @@ Exemples de demandes : « Qu'est-ce que l'Humanité a réussi en 2015 ? », « P
   - jeton obligatoire (`Authorization: Bearer`), comparé en temps constant ; sans jeton configuré côté serveur, l'écriture est fermée ;
   - en deux temps : un récapitulatif d'abord, l'enregistrement seulement avec `confirmer: true`, après accord de l'utilisateur ;
   - 30 visites créées par heure au maximum, textes bornés (titre 80 caractères, commentaires 500, 12 étapes) et nettoyés des caractères de contrôle ;
-  - les visites créées par une IA sont marquées `source: "mcp"` et n'apparaissent pas dans la liste publique des visites guidées (accessibles par leur lien).
+  - les visites créées par une IA sont marquées `source: "mcp"` et n'apparaissent pas dans la liste publique des visites guidées (accessibles par leur lien, `/parcours/<slug>`).
 
 ## Git : une branche par personne, une PR par idée
 

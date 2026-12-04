@@ -81,11 +81,12 @@ export default function GuideIa() {
           ))}
         </ul>
         <Remarque>
-          Les visites publiées par une IA apparaissent sur la page{' '}
+          Une visite publiée par une IA a sa propre page, dont l’IA te donne le lien. Pour éviter le spam, elle
+          n’apparaît pas dans la liste des{' '}
           <Link to="/parcours" className="underline">
             Visites guidées
-          </Link>
-          .
+          </Link>{' '}
+          du musée.
         </Remarque>
       </Section>
 
