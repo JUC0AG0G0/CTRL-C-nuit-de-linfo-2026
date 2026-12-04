@@ -26,7 +26,8 @@ import {
   zoneEn,
 } from './deplacement';
 import { type TypeEvenement, creerHasard, creerPlanificateur } from './evenements';
-import { type CommandeInspection, creerInspection } from './inspection';
+import { type CommandeInspection, ZOOM_DEFAUT, creerInspection } from './inspection';
+import { CHAMP_INSPECTION, type Encombrement, SANS_ENCOMBREMENT, cadrage } from './cadrage';
 import { type NiveauQualite, creerMesureQualite } from './qualite';
 import { ecartAngle } from '../../components/planete/orientation';
 import type { PlanMusee, Point, Zone } from './types';
@@ -91,7 +92,8 @@ export interface ControleMusee {
   allerVersOeuvre(slug: string): void;
   /** Joystick tactile : vecteur (x, z) de longueur ≤ 1, nord = -z. */
   joystick(x: number, z: number): void;
-  commandeInspection(c: CommandeInspection): void;
+  /** Place prise par les panneaux (cartel, liste) : l'œuvre inspectée se centre dans ce qui reste. */
+  cadrerInspection(e: Encombrement): void;
   info(): InfoRendu;
 }
 
@@ -305,7 +307,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   placerCamera(positionSpectateur(cibleLisse, distance), cibleLisse);
 
   // Inspection : l'œuvre est recopiée dans une petite scène à part, devant un voile sombre.
-  const inspection = creerInspection({ inertie: !mouvementReduit });
+  const inspection = creerInspection({ inertie: !mouvementReduit, rotationAuto: !mouvementReduit });
   const sceneInspection = new THREE.Scene();
   sceneInspection.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.8));
   const lampe = new THREE.PointLight(0xfff1d6, 30, 0, 2);
@@ -313,7 +315,20 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   sceneInspection.add(lampe);
   const pivot = new THREE.Group();
   sceneInspection.add(pivot);
-  const cameraInspection = new THREE.PerspectiveCamera(40, 1, 0.05, 50);
+  const cameraInspection = new THREE.PerspectiveCamera(CHAMP_INSPECTION, 1, 0.05, 50);
+  let taille = { largeur: 1, hauteur: 1 };
+  let encombrementInspection = SANS_ENCOMBREMENT;
+  let distanceCadrage = ZOOM_DEFAUT;
+  /** Centre l'œuvre inspectée dans la zone que les panneaux laissent libre, à une taille qui y tient. */
+  const cadrer = () => {
+    const { largeur, hauteur } = taille;
+    const c = cadrage(largeur, hauteur, encombrementInspection);
+    distanceCadrage = c.distance;
+    cameraInspection.aspect = largeur / hauteur;
+    cameraInspection.setViewOffset(largeur, hauteur, c.decalageX, c.decalageY, largeur, hauteur);
+    cameraInspection.updateProjectionMatrix();
+    sale = true;
+  };
   const voile = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.MeshBasicMaterial({ color: 0x0d102b, transparent: true, opacity: 0.6, depthTest: false }),
@@ -834,7 +849,8 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
 
   const rendreInspection = () => {
     pivot.quaternion.copy(inspection.orientation);
-    cameraInspection.position.set(0, 0, inspection.distance);
+    // Le zoom (molette, pincement, clavier) agit par rapport à la distance de cadrage.
+    cameraInspection.position.set(0, 0, (distanceCadrage * inspection.distance) / ZOOM_DEFAUT);
     cameraInspection.lookAt(0, 0, 0);
     renderer.autoClear = false;
     renderer.clear();
@@ -927,9 +943,9 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       joystick.x = x;
       joystick.z = z;
     },
-    commandeInspection(c) {
-      inspection.commande(c);
-      sale = true;
+    cadrerInspection(e) {
+      encombrementInspection = e;
+      cadrer();
     },
     info() {
       const rendu = renderer.info?.render;
@@ -940,12 +956,8 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
       renderer.setSize(largeur, hauteur, false);
       camera.aspect = largeur / hauteur;
       camera.updateProjectionMatrix();
-      cameraInspection.aspect = largeur / hauteur;
-      // L'œuvre inspectée se décale pour ne pas passer sous le cartel (à droite sur ordinateur, en bas sur mobile).
-      const mobile = largeur < 768;
-      cameraInspection.setViewOffset(largeur, hauteur, mobile ? 0 : largeur * 0.14, mobile ? hauteur * 0.22 : 0, largeur, hauteur);
-      cameraInspection.updateProjectionMatrix();
-      sale = true;
+      taille = { largeur, hauteur };
+      cadrer();
     },
     dispose() {
       renderer.setAnimationLoop(null);

@@ -5,7 +5,7 @@ import CartelOeuvre from './CartelOeuvre';
 import type { ControleMusee, InfoRendu } from './creerScene';
 import type { InterieurMusee } from './definition';
 import { zoneEn } from './deplacement';
-import type { CommandeInspection } from './inspection';
+import { encombrement } from './cadrage';
 import Joystick from './Joystick';
 import SceneMusee from './SceneMusee';
 import type { Oeuvre } from './types';
@@ -39,6 +39,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
   const [stats, setStats] = useState<InfoRendu | null>(null);
   /** Bouton qui a ouvert le cartel : il reprend le focus à la fermeture. */
   const declencheur = useRef<HTMLElement | null>(null);
+  const racine = useRef<HTMLDivElement>(null);
 
   const recevoirControle = useCallback((c: ControleMusee | null) => {
     controle.current = c;
@@ -85,7 +86,6 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
     }
   };
 
-  const commande = useCallback((c: CommandeInspection) => controle.current?.commandeInspection(c), []);
   const direction = useCallback((x: number, z: number) => controle.current?.joystick(x, z), []);
 
   // Les nuages restent tant que la scène n'est pas prête, puis s'écartent et disparaissent.
@@ -96,6 +96,28 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
     const minuteur = setTimeout(() => setRideau(rideau === 'couvert' ? 'sortie' : null), delai);
     return () => clearTimeout(minuteur);
   }, [rideau, pret]);
+
+  // L'œuvre inspectée se centre dans la place que laissent le cartel et la liste (mesurés après leur animation).
+  useEffect(() => {
+    if (!inspectee || !pret) return;
+    const mesurer = () => {
+      const el = racine.current;
+      if (!el) return;
+      const origine = el.getBoundingClientRect();
+      const panneaux = [...el.querySelectorAll('[data-panneau]')].map((p) => {
+        const r = p.getBoundingClientRect();
+        return { left: r.left - origine.left, right: r.right - origine.left, top: r.top - origine.top, bottom: r.bottom - origine.top };
+      });
+      controle.current?.cadrerInspection(encombrement(origine.width, origine.height, panneaux));
+    };
+    mesurer();
+    const minuteur = setTimeout(mesurer, 350);
+    window.addEventListener('resize', mesurer);
+    return () => {
+      clearTimeout(minuteur);
+      window.removeEventListener('resize', mesurer);
+    };
+  }, [inspectee, listeOuverte, pret]);
 
   // Les annonces s'effacent d'elles-mêmes.
   useEffect(() => {
@@ -112,7 +134,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
   }, [perf]);
 
   return (
-    <div className="ciel-exploration fixed inset-0 overflow-hidden">
+    <div ref={racine} className="ciel-exploration fixed inset-0 overflow-hidden">
       <div className="absolute inset-0 flex items-center justify-center">
         <SceneMusee
           plan={plan}
@@ -170,7 +192,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
           </span>
         </button>
 
-        <div id="liste-oeuvres" inert={!listeOuverte} className="jouet-panneau w-full p-3 md:w-72">
+        <div id="liste-oeuvres" inert={!listeOuverte} data-panneau className="jouet-panneau w-full p-3 md:w-72">
           <h2 className="m-0 mb-2 px-1 text-base font-bold">🖼️ Œuvres de la salle</h2>
           <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1.5 md:max-h-[calc(100dvh-10rem)] md:flex-col md:overflow-y-auto">
             {oeuvres.map((oeuvre) => (
@@ -195,7 +217,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
 
       {pret && !inspectee && <Joystick onDirection={direction} />}
 
-      {inspectee && <CartelOeuvre oeuvre={inspectee} onFermer={fermer} onCommande={pret ? commande : undefined} />}
+      {inspectee && <CartelOeuvre oeuvre={inspectee} onFermer={fermer} tourne={pret} />}
 
       <p
         role="status"
