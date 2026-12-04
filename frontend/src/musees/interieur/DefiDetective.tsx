@@ -52,12 +52,12 @@ export default function DefiDetective({ enquete, nomMusee }: Readonly<Props>) {
 
   return (
     <>
-      <section aria-label={`Défi Data Detective · ${nomMusee}`} className="jouet-panneau absolute top-36 right-3 z-10 w-[min(19rem,calc(100%-1.5rem))] p-3 md:top-20 md:right-4">
+      <section aria-label={`Défi Data Detective · ${nomMusee}`} className="jouet-panneau absolute top-3 right-3 z-10 w-[min(19rem,calc(100%-8rem))] p-3 md:right-4">
         <p className="m-0 text-xs font-bold uppercase tracking-wide">Défi Data Detective</p>
-        <p className="m-0 text-3xl leading-tight font-bold" aria-label={`${nombreAffiche} œuvres recensées`}>
+        <p className="m-0 text-lg leading-tight font-bold md:text-3xl" aria-label={`${nombreAffiche} œuvres recensées`}>
           {nombreAffiche} œuvres recensées
         </p>
-        <p className="m-0 text-xs">Le compteur suit les références inscrites sur les fiches.</p>
+        <p className="m-0 hidden text-xs md:block">Le compteur suit les références inscrites sur les fiches.</p>
         <button type="button" className="jouet-bouton mt-2 px-3 py-1 text-sm" onClick={() => document.querySelector<HTMLDialogElement>(`#${dialogueId}`)?.showModal()}>
           Ouvrir le catalogue
         </button>

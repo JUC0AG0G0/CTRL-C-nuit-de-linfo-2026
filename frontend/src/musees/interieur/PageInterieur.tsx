@@ -183,7 +183,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       </div>
 
       <header
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-20 text-center transition-opacity md:pt-4 ${ANIMATION} ${
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-32 text-center transition-opacity md:pt-4 ${ANIMATION} ${
           inspectee ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -205,10 +205,12 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
         >
           ← <span className="hidden sm:inline">Retour à la </span>planète
         </Link>
-        <span className="jouet-pastille bg-[var(--creme)] text-sm">
-          <span aria-hidden="true">📍 </span>Tu es dans {zone}
-        </span>
       </div>
+
+      {/* Sous le défi Data Detective, qui occupe le coin en haut à droite. */}
+      <p className="jouet-pastille absolute top-60 right-3 z-10 m-0 bg-[var(--creme)] text-sm md:top-48 md:right-4">
+        <span aria-hidden="true">📍 </span>Tu es dans {zone}
+      </p>
 
       {/* Mobile : en bas, se rabat vers le bas. Ordinateur : à gauche, se rabat vers la gauche. */}
       <nav
@@ -274,7 +276,7 @@ export default function PageInterieur({ musee }: Readonly<Props>) {
       <p
         role="status"
         aria-live="polite"
-        className={`jouet-pastille pointer-events-none absolute top-36 left-1/2 z-10 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
+        className={`jouet-pastille pointer-events-none absolute top-72 left-1/2 z-10 m-0 -translate-x-1/2 bg-[var(--creme)] px-4 py-1 text-sm transition-opacity md:top-auto md:bottom-6 ${ANIMATION} ${
           annonce && !inspectee ? 'opacity-100' : 'opacity-0'
         }`}
       >
