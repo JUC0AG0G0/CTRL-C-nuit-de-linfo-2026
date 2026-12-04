@@ -134,11 +134,11 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 - **Ton des textes** : simple et chaleureux, tutoiement dans les consignes (« Fais tourner la planète… »).
 - **Couches CSS** : `jouet.css` est rangé dans `@layer base` / `@layer components`, pour que les classes Tailwind gardent la priorité. Un nouveau fichier CSS global doit faire de même ; sinon il écrase les utilitaires Tailwind.
 - **Sonar CSS** : pas de valeur à rallonge (par exemple une dizaine de `radial-gradient` empilés dans un `background`). L'analyseur CSS de Sonar abandonne et signale un bug bloquant (`css:S9424`), ce qui fait échouer le Quality Gate. Pour des décors répétés (étoiles…), utiliser de petits éléments positionnés en TSX.
-- **Mouvement réduit** : toute animation (transition, rebond, rotation, nuages) est raccourcie ou coupée avec `prefers-reduced-motion: reduce`.
+- **Mouvement réduit** : toute animation (transition, rebond, rotation, saut spatial) est raccourcie ou coupée avec `prefers-reduced-motion: reduce`.
 
 ### Pages et composants
 
-- `/` (`pages/Home.tsx`) : ciel étoilé et gros bouton « Explorer », qui lance la transition de nuages (`components/TransitionNuages.tsx`) vers `/exploration`.
+- `/` (`pages/Home.tsx`) : modèle Three.js de l’astronaute lunaire en apesanteur, avec une image de repli si WebGL est indisponible. Après 2,5 secondes, le demi-tour de l’astronaute lance le saut spatial (`components/TransitionVitesse.tsx`) qui dévoile `/exploration` par un fondu.
 - `/exploration` (`pages/Exploration.tsx`, chargée à la demande) : planète plein écran, titre qui s'efface dès qu'on fait tourner la planète, liste des continents rabattable (à gauche sur ordinateur, en bas sur mobile), fiche du musée (`components/planete/FicheMusee.tsx`).
 - `components/planete/` :
   - `continents.ts` : contours et couleurs des continents ; `musees.ts` : un musée par continent (nom, ville, coordonnées, description, dates).

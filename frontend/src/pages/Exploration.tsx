@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { museeDuContinent as museeCasinoDuContinent } from '../casino/musees';
 import BarreCasino from '../components/casino/BarreCasino';
 import PanneauMusee from '../components/casino/PanneauMusee';
-import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages, mouvementReduit } from '../components/TransitionNuages';
+import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages } from '../components/TransitionNuages';
+import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
+import { mouvementReduit } from '../components/mouvementReduit';
 import { CONTINENTS, centreContinent, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
@@ -31,11 +33,13 @@ export default function Exploration() {
   const navigate = useNavigate();
   /** Adresse du musée dans lequel on entre (plongeon puis nuages), ou null. */
   const [entree, setEntree] = useState<string | null>(null);
-  const etat = location.state as { nuages?: boolean; musee?: string } | null;
-  const arriveeEnNuages = Boolean(etat?.nuages);
+  const etat = location.state as { arriveeVitesse?: boolean; nuages?: boolean; musee?: string } | null;
+  const [arrivee, setArrivee] = useState<'vitesse' | 'nuages' | null>(() => {
+    if (etat?.arriveeVitesse) return 'vitesse';
+    return etat?.nuages ? 'nuages' : null;
+  });
   /** Retour depuis l'intérieur d'un musée : la planète se tourne vers lui. */
   const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
-  const [nuages, setNuages] = useState(arriveeEnNuages);
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
   const [animations, setAnimations] = useState(true);
@@ -57,12 +61,12 @@ export default function Exploration() {
     return () => paysage?.removeEventListener?.('change', ajusterListe);
   }, []);
 
-  // Les nuages de la page d'accueil s'écartent, puis disparaissent.
   useEffect(() => {
-    if (!nuages) return;
-    const minuteur = setTimeout(() => setNuages(false), dureeNuages());
+    if (!arrivee) return;
+    const duree = arrivee === 'vitesse' ? dureeTransition('arrivee') : dureeNuages();
+    const minuteur = setTimeout(() => setArrivee(null), duree);
     return () => clearTimeout(minuteur);
-  }, [nuages]);
+  }, [arrivee]);
 
   const recevoirControle = useCallback((c: ControlePlanete | null) => {
     controle.current = c;
@@ -269,7 +273,8 @@ export default function Exploration() {
       )}
       {surprise && <CarteSurprise id={surprise} fermer={fermerSurprise} />}
 
-      {nuages && <TransitionNuages phase="sortie" />}
+      {arrivee === 'nuages' && <TransitionNuages phase="sortie" />}
+      {arrivee === 'vitesse' && <TransitionVitesse phase="arrivee" />}
       {entree && <TransitionNuages phase="accumulation" attente={attentePlongeon()} />}
     </div>
   );

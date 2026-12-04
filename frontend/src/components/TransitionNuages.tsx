@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { mouvementReduit } from './mouvementReduit';
 import './TransitionNuages.css';
 
 /** Durée de la transition (ms) quand les animations sont autorisées. */
@@ -10,11 +11,6 @@ export const DUREE_NUAGES_REDUITE_MS = 150;
 export const DUREE_ACCUMULATION_MS = 1600;
 /** Avant l'accumulation, on laisse voir le plongeon de la planète vers le musée (ms). */
 export const ATTENTE_PLONGEON_MS = 1000;
-
-/** Vrai si l'utilisateur a demandé à réduire les animations. */
-export function mouvementReduit(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
 
 /** Durée effective de la transition, selon la préférence de l'utilisateur. */
 export function dureeNuages(): number {
