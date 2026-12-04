@@ -11,7 +11,7 @@ function estTableauDeChaines(valeur: unknown): valeur is string[] {
   return Array.isArray(valeur) && valeur.every((element) => typeof element === 'string');
 }
 
-function estObjet(valeur: unknown): valeur is Record<string, unknown> {
+export function estObjet(valeur: unknown): valeur is Record<string, unknown> {
   return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
 }
 

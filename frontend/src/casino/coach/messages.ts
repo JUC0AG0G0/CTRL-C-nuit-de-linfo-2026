@@ -16,3 +16,11 @@ export const MESSAGES_BLACKJACK = {
   'rester-sans-risque': "Tu es resté à {total} alors qu'aucune carte ne pouvait te faire dépasser 21 (risque {risque}).",
   'hors-strategie': 'Avec {total} contre {croupier}, la stratégie optimale était de {conseil}, pas de {action}.',
 } as const;
+
+/** Fusée (spec §10.2) : un gabarit par déclencheur, du plus prioritaire au moins prioritaire. */
+export const MESSAGES_FUSEE = {
+  refaire:
+    'Après une perte, tu vises en moyenne ×{apresPerte}, contre ×{apresGain} après un gain. Viser plus haut pour te refaire ne change rien : chaque vol est indépendant.',
+  esperance:
+    "Quel que soit ton objectif ×m, tu as 0,99 / m de chances de l'atteindre ({chance} pour le ×{cible} du bot) : l'espérance reste de −1 % par vol. Sur tes {n} derniers vols : {joueur} tokens, contre {bot} pour le bot.",
+} as const;
