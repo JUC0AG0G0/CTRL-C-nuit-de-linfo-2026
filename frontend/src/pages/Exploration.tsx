@@ -6,7 +6,7 @@ import PanneauMusee from '../components/casino/PanneauMusee';
 import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages } from '../components/TransitionNuages';
 import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
 import { mouvementReduit } from '../components/mouvementReduit';
-import { CONTINENTS, centreContinent, type ContinentId } from '../components/planete/continents';
+import { CONTINENTS, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
 import CarteSurprise from '../components/planete/CarteSurprise';
@@ -23,10 +23,11 @@ const ANIMATION = 'duration-300 ease-out motion-reduce:transition-none';
 
 const enHex = (couleur: number) => `#${couleur.toString(16).padStart(6, '0')}`;
 
-const DESTINATIONS = CONTINENTS.map((continent) => ({
-  continent,
-  musee: museeDuContinent(continent.id),
-}));
+/** Seuls les continents qui ont un musée figurent dans la liste. */
+const DESTINATIONS = CONTINENTS.flatMap((continent) => {
+  const musee = museeDuContinent(continent.id);
+  return musee ? [{ continent, musee }] : [];
+});
 
 export default function Exploration() {
   const location = useLocation();
@@ -46,7 +47,7 @@ export default function Exploration() {
   const [reduit] = useState(mouvementReduit);
   const [pseudo] = useState(lirePseudo);
   const [choisi, setChoisi] = useState<ContinentId | null>(null);
-  const [listeOuverte, setListeOuverte] = useState(() => !window.matchMedia?.(PAYSAGE_BAS).matches);
+  const [listeOuverte, setListeOuverte] = useState(false);
   const [texteVisible, setTexteVisible] = useState(true);
   const [surprise, setSurprise] = useState<Surprise | null>(null);
   const origineSurprise = useRef<HTMLElement | null>(null);
@@ -56,7 +57,9 @@ export default function Exploration() {
 
   useEffect(() => {
     const paysage = window.matchMedia?.(PAYSAGE_BAS);
-    const ajusterListe = (e: MediaQueryListEvent) => setListeOuverte(!e.matches);
+    const ajusterListe = (e: MediaQueryListEvent) => {
+      if (e.matches) setListeOuverte(false);
+    };
     paysage?.addEventListener?.('change', ajusterListe);
     return () => paysage?.removeEventListener?.('change', ajusterListe);
   }, []);
@@ -224,19 +227,7 @@ export default function Exploration() {
                 <button
                   type="button"
                   aria-pressed={choisi === continent.id}
-                  disabled={!musee && !pret}
-                  onClick={(e) => {
-                    if (musee) {
-                      ouvrirMusee(musee, e.currentTarget);
-                    } else {
-                      setMuseeOuvert(null);
-                      setSurprise(null);
-                      controle.current?.revelerSurprise(null);
-                      setChoisi(continent.id);
-                      masquerTexte();
-                      controle.current?.allerVers(...centreContinent(continent));
-                    }
-                  }}
+                  onClick={(e) => ouvrirMusee(musee, e.currentTarget)}
                   className="jouet-bouton flex w-full items-center gap-3 px-3 py-2 text-left"
                 >
                   <span
@@ -246,7 +237,7 @@ export default function Exploration() {
                   />
                   <span className="flex flex-col leading-tight">
                     <span className="font-bold">{continent.nom}</span>
-                    <span className="text-xs font-medium opacity-75">{musee?.nom ?? 'Voir sur le globe'}</span>
+                    <span className="text-xs font-medium opacity-75">{musee.nom}</span>
                   </span>
                 </button>
               </li>

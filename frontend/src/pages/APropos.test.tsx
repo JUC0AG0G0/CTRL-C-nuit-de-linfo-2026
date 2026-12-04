@@ -28,7 +28,7 @@ describe('<APropos />', () => {
   it('mène à l’exploration, au guide IA et aux pages légales', () => {
     const cible = (nom: RegExp | string) => screen.getByRole('link', { name: nom }).getAttribute('href');
 
-    expect(cible('Exploration')).toBe('/exploration');
+    expect(cible('Exploration')).toBe('/');
     expect(cible('guide IA')).toBe('/guide-ia');
     expect(cible(/mentions\s+légales/)).toBe('/mentions-legales');
     expect(cible('politique de confidentialité')).toBe('/confidentialite');

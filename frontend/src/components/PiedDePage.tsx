@@ -9,11 +9,11 @@ const LIENS = [
 
 /**
  * Liens vers les pages d'information, en bas de chaque page.
- * Sur la planète, ils laissent la place à la liste des continents sur petit écran.
+ * Sur la planète (page d'accueil), ils laissent la place à la liste des continents sur petit écran.
  */
 export default function PiedDePage() {
   const { pathname } = useLocation();
-  const masqueSurMobile = pathname === '/exploration' ? 'hidden md:flex' : 'flex';
+  const masqueSurMobile = pathname === '/' ? 'hidden md:flex' : 'flex';
 
   return (
     <footer

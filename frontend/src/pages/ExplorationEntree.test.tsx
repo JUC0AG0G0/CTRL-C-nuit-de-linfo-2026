@@ -52,9 +52,9 @@ describe('entrer dans un musée depuis la planète', () => {
     vi.useFakeTimers();
     render(
       <CasinoProvider>
-        <MemoryRouter initialEntries={['/exploration']}>
+        <MemoryRouter initialEntries={['/']}>
           <Routes>
-            <Route path="/exploration" element={<Exploration />} />
+            <Route path="/" element={<Exploration />} />
             <Route path="/musee/louvre" element={<Musee />} />
           </Routes>
         </MemoryRouter>
