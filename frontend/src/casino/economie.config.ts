@@ -46,3 +46,9 @@ export const BONNETEAU_GAIN = 2;
 export const BONNETEAU_AUTORISER_DOUBLE = true;
 /** Durée du noir pendant lequel les gobelets sont mélangés (décoratif). */
 export const BONNETEAU_DUREE_NOIR_MS = 1500;
+/** Le bilan du coach (taux en gardant et en changeant) s'affiche toutes les N manches de la visite. */
+export const BONNETEAU_COACH_FREQUENCE = 5;
+/** Nombre de « garder » de suite qui déclenche l'alerte du coach. */
+export const BONNETEAU_GARDES_ALERTE = 4;
+/** Nombre de parties jouées par le bouton de simulation. */
+export const BONNETEAU_SIMULATIONS = 1000;
