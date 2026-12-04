@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { museeDuContinent as museePlaneteDuContinent } from '../components/planete/musees';
+import { PRIX_ENTREE_MUSEE } from './economie.config';
 import { COMPOSANTS_JEUX } from './jeux';
 import { MUSEES, museeDuContinent, museeParSlug } from './musees';
 
@@ -23,7 +24,15 @@ describe('musées du casino', () => {
   });
 
   it("n'ouvre que les musées dont le jeu est jouable", () => {
-    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['fusee', 'blackjack', 'bluff']);
+    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['bonneteau', 'fusee', 'blackjack', 'bluff']);
+  });
+
+  it('au moins un musée disponible est gratuit', () => {
+    expect(MUSEES.some((m) => m.disponible && PRIX_ENTREE_MUSEE[m.slug] === 0)).toBe(true);
+  });
+
+  it('le Blackjack coûte 100 tokens une fois le Bonneteau jouable', () => {
+    expect(PRIX_ENTREE_MUSEE.blackjack).toBe(100);
   });
 
   it('chaque musée disponible a un composant de jeu', () => {

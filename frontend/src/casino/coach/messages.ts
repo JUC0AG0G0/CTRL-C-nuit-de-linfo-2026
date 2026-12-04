@@ -30,6 +30,14 @@ export const MESSAGES_FUSEE = {
     "Quel que soit ton objectif ×m, tu as 0,99 / m de chances de l'atteindre ({chance} pour le ×{cible} du bot) : l'espérance reste de −1 % par vol. Sur tes {n} derniers vols : {joueur} tokens, contre {bot} pour le bot.",
 } as const;
 
+/** Bonneteau (spec §10.4) : un gabarit par déclencheur, du plus prioritaire au moins prioritaire. */
+export const MESSAGES_BONNETEAU = {
+  'garde-repetee':
+    "Tu as gardé ton gobelet {n} fois de suite. Garder ne gagne qu'une fois sur 3 : ton premier choix avait 1 chance sur 3, et la révélation n'y change rien.",
+  bilan:
+    "En changeant : {changer}. En gardant : {garder}. Pourquoi changer gagne 2 fois sur 3 : ton premier choix est faux 2 fois sur 3, et dans ce cas le jeu soulève l'autre gobelet vide, donc changer tombe forcément sur la carte.",
+} as const;
+
 /** Bluff (spec §10.3) : ce que l'IA a observé, puis ce qu'elle a changé ; `tes-bluffs` complète le message. */
 export const MESSAGES_BLUFF = {
   observation:

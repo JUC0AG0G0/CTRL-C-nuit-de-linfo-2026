@@ -9,7 +9,7 @@ import {
 import { Salle } from '../salles/salle.entity';
 
 /**
- * Réussite de l'Humanité exposée dans le musée (2006 → 2046).
+ * Réussite de l'Humanité exposée dans le musée (2026 → 2046).
  * `annee` et `salle` sont volontairement nullables : les anomalies de données
  * doivent rester possibles pour le défi Data Detective.
  */

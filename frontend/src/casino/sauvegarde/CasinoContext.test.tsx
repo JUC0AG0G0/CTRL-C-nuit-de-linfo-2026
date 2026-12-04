@@ -81,7 +81,7 @@ describe('CasinoContext', () => {
     rendreAvecCasino(<Sonde />);
     let resultats: boolean[] = [];
     act(() => {
-      resultats = [casino.debloquerMusee('fusee'), casino.debloquerMusee('fusee'), casino.debloquerMusee('bonneteau')];
+      resultats = [casino.debloquerMusee('fusee'), casino.debloquerMusee('fusee'), casino.debloquerMusee('des-menteurs')];
     });
     expect(resultats).toEqual([true, false, false]);
     expect(casino.museesDebloques).toEqual(['fusee']);
