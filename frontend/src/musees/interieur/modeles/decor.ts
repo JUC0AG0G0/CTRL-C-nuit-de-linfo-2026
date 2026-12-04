@@ -10,12 +10,38 @@ export const EPAISSEUR_MUR = 0.4;
 /** Hauteur d'un mur abaissé (côté caméra). */
 export const MUR_BAS = 0.6;
 
+/**
+ * Couches posées à plat, du plus bas au plus haut (en mètres, par rapport au sol de la salle).
+ * Deux surfaces au même niveau se disputent l'affichage et scintillent : chaque couche a donc son étage,
+ * assez écarté des autres pour rester net de loin, même sur un téléphone.
+ */
+export const COUCHES_SOL = {
+  /** Dallage du dehors, sous tout le musée. */
+  dehors: -0.08,
+  /** Seuil des portes, sous les sols des deux salles qu'il relie. */
+  seuil: -0.03,
+  sol: 0,
+  /** Dessus des tapis (leur bordure dorée est un peu plus basse). */
+  tapis: 0.04,
+  /** Ombres rondes des personnages : visibles aussi sur un tapis. */
+  ombre: 0.06,
+  /** Halos dorés autour des œuvres. */
+  halo: 0.08,
+} as const;
+
 export interface SegmentMur extends Mur {
   /** Hauteur du haut du mur, depuis le rez-de-chaussée (altitude de la salle comprise). */
   hauteur: number;
   /** Altitude du sol au pied du mur : un mur abaissé descend jusqu'à `base + MUR_BAS`. */
   base: number;
   couleur: number;
+  /**
+   * Longueur ajoutée au début (x0 ou z0) et à la fin (x1 ou z1) du mur, le long de son axe :
+   * + une demi-épaisseur pour fermer un coin, 0 contre un mur aligné, - une demi-épaisseur contre un mur qui le croise.
+   * Ainsi deux murs ne se recouvrent jamais : pas de faces superposées qui scintillent.
+   */
+  prolongeDebut: number;
+  prolongeFin: number;
 }
 
 /** Hauteur du socle d'une œuvre. */
@@ -41,45 +67,125 @@ function soustraire(a: number, b: number, trous: readonly [number, number][]): [
   return morceaux.filter(([m0, m1]) => m1 - m0 > 0.05);
 }
 
-/** Murs de toutes les salles, troués par les portes, sans doublons. */
-export function segmentsMurs(plan: PlanMusee): SegmentMur[] {
-  const vus = new Map<string, SegmentMur>();
-  const murs: SegmentMur[] = [];
-  const ajouter = (zone: Zone, mur: Mur) => {
-    const cle = [mur.x0, mur.z0, mur.x1, mur.z1].map((n) => n.toFixed(2)).join(',');
-    const base = zone.altitude ?? 0;
-    const hauteur = base + zone.hauteurMur;
-    const deja = vus.get(cle);
-    if (deja) {
-      // Mur commun à deux salles de niveaux différents : il monte jusqu'au plus haut des deux.
-      deja.hauteur = Math.max(deja.hauteur, hauteur);
-      deja.base = Math.max(deja.base, base);
-      return;
-    }
-    const segment = { ...mur, hauteur, base, couleur: zone.couleurMur };
-    vus.set(cle, segment);
-    murs.push(segment);
-  };
+const PRECISION = 0.001;
+const egal = (a: number, b: number) => Math.abs(a - b) < PRECISION;
+
+/** Morceau de mur le long d'une ligne : axe 'x' (mur est-ouest, z constant) ou 'z' (mur nord-sud, x constant). */
+interface Troncon {
+  axe: 'x' | 'z';
+  ligne: number;
+  a: number;
+  b: number;
+  hauteur: number;
+  base: number;
+  couleur: number;
+}
+
+/** Côtés des salles, troués par les portes (deux salles voisines donnent deux tronçons qui se recouvrent). */
+function tronconsBruts(plan: PlanMusee): Troncon[] {
+  const troncons: Troncon[] = [];
   for (const zone of plan.zones) {
     const { x0, z0, x1, z1 } = zone.rect;
-    const cotesZ: [number, Cote][] = [
-      [z0, 'nord'],
-      [z1, 'sud'],
+    const base = zone.altitude ?? 0;
+    const props = { hauteur: base + zone.hauteurMur, base, couleur: zone.couleurMur };
+    const cotes: [Troncon['axe'], number, Cote, number, number][] = [
+      ['x', z0, 'nord', x0, x1],
+      ['x', z1, 'sud', x0, x1],
+      ['z', x0, 'ouest', z0, z1],
+      ['z', x1, 'est', z0, z1],
     ];
-    const cotesX: [number, Cote][] = [
-      [x0, 'ouest'],
-      [x1, 'est'],
-    ];
-    for (const [z] of cotesZ.filter(([, c]) => c !== zone.murVitre)) {
-      const trous = plan.portes.filter((p) => p.rect.z0 < z && p.rect.z1 > z).map((p): [number, number] => [p.rect.x0, p.rect.x1]);
-      for (const [a, b] of soustraire(x0, x1, trous)) ajouter(zone, { x0: a, z0: z, x1: b, z1: z });
-    }
-    for (const [x] of cotesX.filter(([, c]) => c !== zone.murVitre)) {
-      const trous = plan.portes.filter((p) => p.rect.x0 < x && p.rect.x1 > x).map((p): [number, number] => [p.rect.z0, p.rect.z1]);
-      for (const [a, b] of soustraire(z0, z1, trous)) ajouter(zone, { x0: x, z0: a, x1: x, z1: b });
+    for (const [axe, ligne, cote, a, b] of cotes.filter(([, , c]) => c !== zone.murVitre)) {
+      const trous = plan.portes
+        .map((p) => (axe === 'x' ? [p.rect.z0, p.rect.z1, p.rect.x0, p.rect.x1] : [p.rect.x0, p.rect.x1, p.rect.z0, p.rect.z1]))
+        .filter(([l0, l1]) => l0 < ligne && l1 > ligne)
+        .map(([, , t0, t1]): [number, number] => [t0, t1]);
+      for (const [m0, m1] of soustraire(a, b, trous)) troncons.push({ axe, ligne, a: m0, b: m1, ...props });
     }
   }
-  return murs;
+  return troncons;
+}
+
+/**
+ * Fusionne les tronçons d'une même ligne en morceaux qui ne se recouvrent pas :
+ * chaque morceau prend la couleur du premier tronçon qui le couvre et monte jusqu'au plus haut.
+ */
+function fusionnerLigne(troncons: readonly Troncon[]): Troncon[] {
+  const bornes = [...new Set(troncons.flatMap((t) => [t.a, t.b]))].sort((p, q) => p - q);
+  const morceaux: Troncon[] = [];
+  for (let i = 0; i + 1 < bornes.length; i++) {
+    const [p, q] = [bornes[i], bornes[i + 1]];
+    const couvrants = troncons.filter((t) => t.a <= p + PRECISION && t.b >= q - PRECISION);
+    if (couvrants.length === 0) continue;
+    const morceau = {
+      ...couvrants[0],
+      a: p,
+      b: q,
+      hauteur: Math.max(...couvrants.map((t) => t.hauteur)),
+      base: Math.max(...couvrants.map((t) => t.base)),
+    };
+    const dernier = morceaux.at(-1);
+    const memes = dernier && egal(dernier.b, p) && dernier.hauteur === morceau.hauteur && dernier.base === morceau.base && dernier.couleur === morceau.couleur;
+    if (memes) dernier.b = q;
+    else morceaux.push(morceau);
+  }
+  return morceaux;
+}
+
+/** Longueur ajoutée à l'extrémité `bout` d'un tronçon, selon les murs qui s'y rejoignent. */
+function prolongement(t: Troncon, bout: number, tous: readonly Troncon[]): number {
+  const demi = EPAISSEUR_MUR / 2;
+  const autre = t.axe === 'x' ? 'z' : 'x';
+  /** Tronçons d'un axe qui touchent le point (ligne de l'un = position sur l'autre). */
+  const surLigne = (axe: Troncon['axe'], ligne: number, position: number) =>
+    tous.filter((u) => u.axe === axe && egal(u.ligne, ligne) && u.a <= position + PRECISION && u.b >= position - PRECISION);
+  /** Un axe « traverse » le point si un tronçon le contient ou s'il continue des deux côtés. */
+  const traverse = (liste: readonly Troncon[], position: number) =>
+    liste.some((u) => u.a < position - PRECISION && u.b > position + PRECISION) ||
+    (liste.some((u) => egal(u.b, position)) && liste.some((u) => egal(u.a, position)));
+  const memes = surLigne(t.axe, t.ligne, bout);
+  const croises = surLigne(autre, bout, t.ligne);
+  const nousTraversons = traverse(memes, bout);
+  const ilsTraversent = traverse(croises, t.ligne);
+  // Croisement en +, en T, ou mur qui continue : les murs est-ouest gardent la priorité au croisement.
+  if (ilsTraversent && (!nousTraversons || t.axe === 'z')) return -demi;
+  if (nousTraversons) return 0;
+  if (croises.length === 0) return demi;
+  // Coin en L : le plus haut des deux (est-ouest à égalité) remplit le coin, l'autre s'arrête contre lui.
+  const coin = croises[0];
+  const proprietaire = t.hauteur > coin.hauteur || (t.hauteur === coin.hauteur && t.axe === 'x');
+  return proprietaire ? demi : -demi;
+}
+
+/** Murs de toutes les salles, troués par les portes, sans doublons ni recouvrements. */
+export function segmentsMurs(plan: PlanMusee): SegmentMur[] {
+  const lignes = new Map<string, Troncon[]>();
+  for (const t of tronconsBruts(plan)) {
+    const cle = `${t.axe}${t.ligne.toFixed(2)}`;
+    lignes.set(cle, [...(lignes.get(cle) ?? []), t]);
+  }
+  const troncons = [...lignes.values()].flatMap(fusionnerLigne);
+  return troncons.map((t) => ({
+    ...(t.axe === 'x' ? { x0: t.a, x1: t.b, z0: t.ligne, z1: t.ligne } : { x0: t.ligne, x1: t.ligne, z0: t.a, z1: t.b }),
+    hauteur: t.hauteur,
+    base: t.base,
+    couleur: t.couleur,
+    prolongeDebut: prolongement(t, t.a, troncons),
+    prolongeFin: prolongement(t, t.b, troncons),
+  }));
+}
+
+/** Boîte occupée par un mur de hauteur `h` (en mètres, du sol du rez-de-chaussée à `h`). */
+export function boiteMur(m: SegmentMur, h: number) {
+  const demi = EPAISSEUR_MUR / 2;
+  const estOuest = m.z0 === m.z1;
+  return {
+    x0: estOuest ? m.x0 - m.prolongeDebut : m.x0 - demi,
+    x1: estOuest ? m.x1 + m.prolongeFin : m.x1 + demi,
+    z0: estOuest ? m.z0 - demi : m.z0 - m.prolongeDebut,
+    z1: estOuest ? m.z1 + demi : m.z1 + m.prolongeFin,
+    y0: 0,
+    y1: h,
+  };
 }
 
 const matrice = new THREE.Matrix4();
@@ -101,10 +207,8 @@ export function creerMurs(murs: readonly SegmentMur[], mats: Materiaux) {
   const hauteurs = murs.map((m) => m.hauteur);
   const couleur = new THREE.Color();
   const poser = (i: number, h: number) => {
-    const m = murs[i];
-    const l = Math.abs(m.x1 - m.x0) + EPAISSEUR_MUR;
-    const p = Math.abs(m.z1 - m.z0) + EPAISSEUR_MUR;
-    placerBoite(mesh, i, (m.x0 + m.x1) / 2, h / 2, (m.z0 + m.z1) / 2, l, h, p);
+    const b = boiteMur(murs[i], h);
+    placerBoite(mesh, i, (b.x0 + b.x1) / 2, h / 2, (b.z0 + b.z1) / 2, b.x1 - b.x0, h, b.z1 - b.z0);
   };
   murs.forEach((m, i) => {
     poser(i, m.hauteur);
@@ -190,7 +294,7 @@ export function creerSols(plan: PlanMusee, mats: Materiaux) {
     if (zone.rampe) pierre.push(...solRampe({ ...zone, rampe: zone.rampe }));
     else (zone.parquet ? parquet : pierre).push(dalle(zone.rect, zone.couleurSol, zone.altitude ?? 0));
   }
-  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, hauteurSol(plan, (p.rect.x0 + p.rect.x1) / 2, (p.rect.z0 + p.rect.z1) / 2) - 0.01));
+  for (const p of plan.portes) pierre.push(dalle(p.rect, 0xe6dcc6, hauteurSol(plan, (p.rect.x0 + p.rect.x1) / 2, (p.rect.z0 + p.rect.z1) / 2) + COUCHES_SOL.seuil));
 
   const solPierre = new THREE.Mesh(fusionner(pierre), mats.jouet);
   solPierre.name = 'sol-pierre';
@@ -264,7 +368,7 @@ export function creerHalos(plan: PlanMusee, mats: Materiaux): THREE.InstancedMes
   plan.emplacements.forEach((e, i) => {
     const sol = hauteurSol(plan, e.x, e.z);
     const r = e.vitrine ? 1.3 : (e.rayon ?? RAYON_SOCLE) / RAYON_SOCLE;
-    mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol + 0.03, e.z), quat.identity(), ech.set(r, 1, r)));
+    mesh.setMatrixAt(i, matrice.compose(pos.set(e.x, sol + COUCHES_SOL.halo, e.z), quat.identity(), ech.set(r, 1, r)));
   });
   mesh.name = 'halos';
   return mesh;
@@ -392,8 +496,8 @@ function piecesDecor(d: Decor): { jouet: Piece[]; lumineux: Piece[] } {
     case 'tapis':
       return {
         jouet: [
-          piece(boite(3.2, 0.03, 1.8), 0xf6ae30, [x, 0.015, z], [0, r, 0]),
-          piece(boite(3, 0.04, 1.6), d.couleur ?? 0xc72530, [x, 0.02, z], [0, r, 0]),
+          piece(boite(3.2, COUCHES_SOL.tapis - 0.015, 1.8), 0xf6ae30, [x, (COUCHES_SOL.tapis - 0.015) / 2, z], [0, r, 0]),
+          piece(boite(3, COUCHES_SOL.tapis, 1.6), d.couleur ?? 0xc72530, [x, COUCHES_SOL.tapis / 2, z], [0, r, 0]),
         ],
         lumineux: [],
       };
@@ -478,7 +582,7 @@ export function creerSolExterieur(plan: PlanMusee): THREE.Mesh {
   const texture = textureDalles();
   texture.repeat.set(taille / 1.5, taille / 1.5);
   const sol = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xd8c6a2, map: texture }));
-  sol.position.set(cx, -0.05, cz);
+  sol.position.set(cx, COUCHES_SOL.dehors, cz);
   sol.name = 'sol-exterieur';
   return sol;
 }

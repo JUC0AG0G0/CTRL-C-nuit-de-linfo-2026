@@ -110,24 +110,24 @@ function decorHall(plan: PlanMusee, zone: Zone, mats: Materiaux): ObjetDecor[] {
   ];
 }
 
-/** Grand escalier : plafond à caissons (poutres croisées). */
+/** Grand escalier : plafond à caissons (poutres croisées, juste sous le plafond pour ne pas le recouper). */
 function decorEscalier(plan: PlanMusee, zone: Zone, mats: Materiaux): ObjetDecor[] {
   const { x0, x1, z0, z1 } = zone.rect;
   const y = zone.hauteurMur;
   const pieces: Piece[] = [piece(boite(x1 - x0, 0.2, z1 - z0), CREME, [(x0 + x1) / 2, y + 0.5, (z0 + z1) / 2])];
-  for (let x = x0; x <= x1 + 0.01; x += 2) pieces.push(piece(boite(0.3, 0.5, z1 - z0), CALCAIRE, [x, y + 0.2, (z0 + z1) / 2]));
-  for (let z = z0; z <= z1 + 0.01; z += 2) pieces.push(piece(boite(x1 - x0, 0.5, 0.3), CALCAIRE, [(x0 + x1) / 2, y + 0.2, z]));
+  for (let x = x0; x <= x1 + 0.01; x += 2) pieces.push(piece(boite(0.3, 0.5, z1 - z0), CALCAIRE, [x, y + 0.15, (z0 + z1) / 2]));
+  for (let z = z0; z <= z1 + 0.01; z += 2) pieces.push(piece(boite(x1 - x0, 0.5, 0.3), CALCAIRE, [(x0 + x1) / 2, y + 0.15, z]));
   return [{ zone: zone.id, toit: true, objet: fusion(pieces, mats.jouet, 'caissons') }];
 }
 
-/** Galeries européennes : puits de lumière au plafond. */
+/** Galeries européennes : puits de lumière au plafond (le cadre dépasse un peu de la vitre, sans face commune). */
 function decorGalerie(plan: PlanMusee, zone: Zone, mats: Materiaux): ObjetDecor[] {
   const { x0, x1, z0, z1 } = zone.rect;
   const y = plafond(plan, zone);
   const puits: Instance[] = [];
   for (let x = x0 + 3; x < x1 - 1; x += 3.5) puits.push([x, y, (z0 + z1) / 2]);
   const lumiere = instancier(
-    [piece(boite(1.8, 0.1, 3), 0xfff6d0), piece(boite(0.12, 0.15, 3), 0xd8c08a, [0, 0.04, 0])],
+    [piece(boite(1.8, 0.1, 3), 0xfff6d0), piece(boite(0.12, 0.15, 3.06), 0xd8c08a, [0, 0.04, 0])],
     mats.lumineux,
     puits,
     `puits-${zone.id}`,

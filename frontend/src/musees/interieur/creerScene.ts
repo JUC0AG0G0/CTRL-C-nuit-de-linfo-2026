@@ -33,6 +33,7 @@ import { ecartAngle } from '../../components/planete/orientation';
 import type { PlanMusee, Point, Zone } from './types';
 import type { DecorMusee } from './definition';
 import {
+  COUCHES_SOL,
   COULEUR_DEHORS,
   MUR_BAS,
   creerBancs,
@@ -131,6 +132,8 @@ const SEUIL_CLIC = 6;
 const DUREE_TRANSITION = 0.8;
 /** Peu de visiteurs : le musée reste vivant sans alourdir le rendu. */
 const VISITEURS = 4;
+/** Plan proche de la caméra : pas plus près que nécessaire, pour garder la précision de profondeur (sinon les surfaces voisines scintillent). */
+const PROCHE_CAMERA = 0.3;
 /** Les sculptures sont un peu réduites pour tenir dans les petites salles. */
 const ECHELLE_OEUVRE = 0.78;
 const COULEURS_VISITEURS = [0xef6f8e, 0x6bbf73, 0xf2c14e, 0x9b6cf0, 0x4fc3f7, 0xff9f1c, 0xc72530, 0x2f6fb3];
@@ -159,7 +162,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   // Brouillard couleur pierre : le dallage du dehors se fond dans le fond, aucun vide visible.
   const brouillard = new THREE.Fog(COULEUR_DEHORS, 16, 34);
   scene.fog = brouillard;
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(45, 1, PROCHE_CAMERA, 120);
   scene.add(new THREE.HemisphereLight(0xfff8e7, 0x8a7a66, 1.6));
   const soleil = new THREE.DirectionalLight(0xffffff, 1.4);
   soleil.position.set(12, 25, 10);
@@ -580,7 +583,7 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const vPos = new THREE.Vector3();
   const vEch = new THREE.Vector3(1, 1, 1);
   const ombre = (i: number, x: number, z: number, taille = 1) => {
-    ombres.setMatrixAt(i, matrice.compose(vPos.set(x, hauteurSol(plan, x, z) + 0.02, z), quat.identity(), vEch.set(taille, 1, taille)));
+    ombres.setMatrixAt(i, matrice.compose(vPos.set(x, hauteurSol(plan, x, z) + COUCHES_SOL.ombre, z), quat.identity(), vEch.set(taille, 1, taille)));
   };
 
   /** Un visiteur : foule immobile, marche vers une œuvre, ou pause devant elle. Renvoie vrai s'il marche. */
