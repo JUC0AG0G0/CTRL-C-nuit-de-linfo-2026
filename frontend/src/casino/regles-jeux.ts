@@ -42,10 +42,10 @@ export const REGLES_JEUX: Readonly<Record<SlugMusee, ReglesJeu>> = {
   bonneteau: {
     but: "Trouve le gobelet qui cache la carte.",
     etapes: [
-      "Mise, puis regarde la carte avant que la lumière s’éteigne.",
+      "Mise, regarde bien la carte, puis éteins la lumière : la carte se cache sous un gobelet.",
       "Choisis un des 3 gobelets.",
       "Un gobelet vide que tu n’as pas choisi est soulevé.",
-      "Garde ton gobelet ou change. Si tu trouves la carte, tu gagnes.",
+      "Tu peux doubler ta mise, puis garde ton gobelet ou change. Si tu trouves la carte, tu gagnes 2 fois ta mise.",
     ],
     astuce: "Changer fait gagner 2 fois sur 3.",
   },

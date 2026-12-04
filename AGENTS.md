@@ -6,7 +6,7 @@ Langue : réponds, commente et écris les messages de commit **en français**.
 
 ## Le projet
 
-Nuit de l'Info 2026, équipe **CTRL+C**. Sujet : le musée des réussites de l'Humanité (2006 → 2046).
+Nuit de l'Info 2026, équipe **CTRL+C**. Sujet : le musée des réussites de l'Humanité (2026 → 2046).
 
 | Partie | Dossier | Techno |
 | --- | --- | --- |

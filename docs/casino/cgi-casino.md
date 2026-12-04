@@ -15,7 +15,7 @@
 
 ## 1. Contexte et concept
 
-Le site est un **musée des réussites de l'Humanité 2006–2046** (sujet de la Nuit de l'Info 2026). Le défi « casino » demande une fonctionnalité inspirée du casino, intégrée au projet, avec une composante d'IA utile, sans argent réel.
+Le site est un **musée des réussites de l'Humanité 2026–2046** (sujet de la Nuit de l'Info 2026). Le défi « casino » demande une fonctionnalité inspirée du casino, intégrée au projet, avec une composante d'IA utile, sans argent réel.
 
 - Le visiteur possède des **tokens** (aucun argent réel, les tokens ne s'achètent pas).
 - Le site compte **5 musées**. Chaque musée contient **un jeu** inspiré du casino, qui rend intuitive une notion de probabilités.

@@ -120,7 +120,7 @@ export class OutilsMusee {
       'chercher_oeuvre',
       {
         title: 'Chercher des œuvres',
-        description: `Recherche des réussites (œuvres) par texte, musée, salle et période, de 2006 à 2046. Résultats paginés par ${OEUVRES_PAR_PAGE}, triés par année ; « total » indique le nombre de résultats. ${DONNEES_SEULEMENT}`,
+        description: `Recherche des réussites (œuvres) par texte, musée, salle et période, de 2026 à 2046. Résultats paginés par ${OEUVRES_PAR_PAGE}, triés par année ; « total » indique le nombre de résultats. ${DONNEES_SEULEMENT}`,
         inputSchema: {
           texte: z
             .string()
