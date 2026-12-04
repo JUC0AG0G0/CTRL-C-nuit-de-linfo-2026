@@ -80,7 +80,7 @@ describe('<Boutique />', () => {
       avancer(BOOSTER_DELAI_RETOURNEMENT_MS);
       expect(cachees()).toBe(TAILLE_BOOSTER - retournees);
     }
-    expect(screen.getByRole('img', { name: 'as de pique' })).toBeTruthy();
+    expect(screen.getByRole('figure', { name: 'as de pique' })).toBeTruthy();
     expect(screen.getByText('Doublons recyclés : +0 tokens')).toBeTruthy();
     // Pas de lien vers la collection tant que sa page n'existe pas (plan 15)
     expect(screen.queryByRole('link', { name: /collection/i })).toBeNull();
