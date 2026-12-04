@@ -24,7 +24,7 @@ describe('musées du casino', () => {
   });
 
   it("n'ouvre que les musées dont le jeu est jouable", () => {
-    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['bonneteau', 'fusee', 'blackjack', 'bluff']);
+    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['bonneteau', 'fusee', 'blackjack', 'bluff', 'des-menteurs']);
   });
 
   it('au moins un musée disponible est gratuit', () => {

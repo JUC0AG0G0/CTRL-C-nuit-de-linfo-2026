@@ -50,3 +50,11 @@ export const MESSAGES_BLUFF = {
     "Tu suis {suivi} du temps quand je mise, alors je ne bluffe plus : quand je mise, j'ai forcément le roi.",
   'tes-bluffs': 'De ton côté, tu bluffes avec le valet {bluffs} du temps.',
 } as const;
+
+// {k}, {n} et {manque} arrivent accordés (« 1 dé », « 3 dés ») : un gabarit ne peut pas accorder lui-même
+export const MESSAGES_DES = {
+  'accusation-probable':
+    "Tu as crié « Menteur ! » alors que l'annonce avait {proba} de chances d'être vraie. Tu avais déjà {k} montrant {valeur}, et l'IA avait encore {n} sous son gobelet.",
+  'annonce-improbable':
+    "Ton annonce n'avait que {proba} de chances d'être vraie, vu tes dés : il fallait que l'IA ait au moins {manque} montrant {valeur} sur {n}.",
+} as const;
