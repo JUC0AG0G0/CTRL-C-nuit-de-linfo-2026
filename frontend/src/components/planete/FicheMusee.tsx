@@ -70,7 +70,6 @@ export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer, chil
           {musee.ville}, {musee.pays}
         </p>
         <p className="mt-3 mb-0 text-base leading-relaxed">{musee.description}</p>
-        {children}
 
         {lienEntree && (
           <Link
@@ -82,9 +81,10 @@ export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer, chil
             }}
             className="jouet-bouton mt-5 block bg-[var(--soleil)] px-4 py-3 text-center font-bold no-underline"
           >
-            🏛️ Entrer dans le musée
+            <span aria-hidden="true">🏛️ </span>Visiter le musée en 3D
           </Link>
         )}
+        {children}
       </div>
     </section>
   );

@@ -7,17 +7,18 @@ interface Props {
   musee: Musee | undefined;
 }
 
-/** Jeu du musée et accès à sa salle : « Bientôt », « Entrer (prix) » ou « Visiter » s'il est déjà débloqué. */
+/** Jeu du musée : « Bientôt disponible », « Débloquer le jeu (prix) » ou « Jouer » s'il est déjà débloqué. */
 export default function PanneauMusee({ musee }: Readonly<Props>) {
   if (!musee) return null;
   return (
     <section aria-label="Jeu du musée" className="mt-4 rounded-2xl border-2 border-[var(--encre)] bg-white p-3">
+      <p className="m-0 text-xs font-bold tracking-wide uppercase opacity-70">Le jeu du musée</p>
       <h3 className="m-0 text-lg font-bold">
         <span aria-hidden="true">🎲 </span>
         {musee.jeu}
       </h3>
       <p className="mt-1 mb-3 text-sm leading-snug">{musee.exposition}</p>
-      {musee.disponible ? <AccesMusee musee={musee} /> : <span className="jouet-pastille text-sm">Bientôt</span>}
+      {musee.disponible ? <AccesMusee musee={musee} /> : <span className="jouet-pastille text-sm">Bientôt disponible</span>}
     </section>
   );
 }
@@ -30,7 +31,7 @@ function AccesMusee({ musee }: Readonly<{ musee: Musee }>) {
   if (museesDebloques.includes(musee.slug)) {
     return (
       <Link to={chemin} className="jouet-bouton inline-block px-4 py-2 no-underline">
-        Visiter
+        Jouer
       </Link>
     );
   }
@@ -44,9 +45,12 @@ function AccesMusee({ musee }: Readonly<{ musee: Musee }>) {
   return (
     <>
       <button type="button" disabled={manque > 0} onClick={entrer} className="jouet-bouton px-4 py-2">
-        {prix === 0 ? 'Entrer (gratuit)' : `Entrer (${prix} tokens)`}
+        {prix === 0 ? 'Jouer (gratuit)' : `Débloquer le jeu (${prix} tokens)`}
       </button>
-      {manque > 0 && <p className="mt-2 mb-0 text-sm font-semibold">{`Il te manque ${manque} tokens`}</p>}
+      {prix > 0 && manque <= 0 && <p className="mt-2 mb-0 text-sm">Tu ne paies qu’une fois : le jeu reste ouvert ensuite.</p>}
+      {manque > 0 && (
+        <p className="mt-2 mb-0 text-sm font-semibold">{`Il te manque ${manque} tokens : gagne-les dans les autres jeux.`}</p>
+      )}
     </>
   );
 }
