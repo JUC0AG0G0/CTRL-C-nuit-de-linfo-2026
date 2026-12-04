@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import Layout from './components/Layout';
 import APropos from './pages/APropos';
 import Confidentialite from './pages/Confidentialite';
+import GuideIa from './pages/GuideIa';
 import Connexion from './pages/Connexion';
 import Home from './pages/Home';
 import MentionsLegales from './pages/MentionsLegales';
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
         path: 'exploration',
         lazy: () => import('./pages/Exploration').then((m) => ({ Component: m.default })),
       },
+      { path: 'guide-ia', element: <GuideIa /> },
     ],
   },
 ]);
