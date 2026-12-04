@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Carte from '../../../components/casino/Carte';
 import PanneauCoach from '../../../components/casino/PanneauCoach';
 import { pourcentage } from '../../coach/messages';
@@ -60,6 +60,7 @@ export default function Blackjack() {
   const [mise, setMise] = useState(MISE_MIN);
   const idRaisonDoubler = useId();
 
+  // À chaque changement de phase, le focus passe au premier bouton actif : on joue tout au clavier
   const phase: Phase = etat === null ? 'mise' : etat.statut;
   const zoneActions = useFocusSurPhase(phase);
 
