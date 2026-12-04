@@ -96,7 +96,11 @@ jobs:
 
       - name: Installer Claude Code
         working-directory: ${{ runner.temp }}
-        run: npm install --global @anthropic-ai/claude-code@latest
+        # Version figée et aucun script lancé par npm (règles Sonar githubactions:S8543 et S6505) ;
+        # le script d'installation du paquet, qui pose le binaire natif, est lancé explicitement.
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code@2.1.336
+          node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"
 
       - name: Analyser avec Claude
         id: review
@@ -104,8 +108,8 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          if [[ -z "$ANTHROPIC_API_KEY" ]]; then
-            echo "::error::Le secret ANTHROPIC_API_KEY doit être configuré."
+          if [[ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]]; then
+            echo "::error::Le secret CLAUDE_CODE_OAUTH_TOKEN doit être configuré."
             exit 1
           fi
           schema='{"type":"object","properties":{"status":{"type":"string","enum":["Rien à signaler","À vérifier","À corriger","Analyse incomplète"]},"report":{"type":"string"}},"required":["status","report"],"additionalProperties":false}'

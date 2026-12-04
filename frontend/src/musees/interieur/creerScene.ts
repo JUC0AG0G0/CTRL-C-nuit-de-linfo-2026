@@ -596,11 +596,11 @@ export function creerSceneMusee(conteneur: HTMLElement, options: OptionsSceneMus
   const majVisiteur = (v: Visiteur, dt: number): boolean => {
     if (v.foule) {
       // Les visiteurs déclarés dans la foule restent dans le champ et regardent une œuvre proche.
-      const oeuvre = etoile ?? pointsDeVue.reduce((proche, candidate) =>
-        Math.hypot(candidate.p.x - v.x, candidate.p.z - v.z) < Math.hypot(proche.p.x - v.x, proche.p.z - v.z)
+      const oeuvre = etoile ?? pointsDeVue.reduce<(typeof pointsDeVue)[number] | undefined>((proche, candidate) =>
+        !proche || Math.hypot(candidate.p.x - v.x, candidate.p.z - v.z) < Math.hypot(proche.p.x - v.x, proche.p.z - v.z)
           ? candidate
           : proche,
-      ).e;
+      undefined)?.e;
       if (oeuvre) v.cap = Math.atan2(oeuvre.x - v.x, oeuvre.z - v.z);
       v.phase += dt * 2;
       return false;
