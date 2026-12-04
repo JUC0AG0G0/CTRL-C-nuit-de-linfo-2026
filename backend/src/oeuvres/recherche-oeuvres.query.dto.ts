@@ -15,6 +15,12 @@ export class RechercheOeuvresQueryDto extends PaginationQueryDto {
   @MaxLength(120)
   salle?: string;
 
+  /** Slug du musée. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  musee?: string;
+
   /** Année minimale (incluse). */
   @IsOptional()
   @Type(() => Number)

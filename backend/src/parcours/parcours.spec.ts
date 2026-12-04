@@ -70,7 +70,7 @@ describe('ParcoursService.suggerer', () => {
         },
       ],
     });
-    expect(oeuvres.find).toHaveBeenCalledWith({ where: { salleId: Not(IsNull()) }, relations: { salle: true } });
+    expect(oeuvres.find).toHaveBeenCalledWith({ where: { salleId: Not(IsNull()) }, relations: { salle: { musee: true } } });
   });
 
   it('prend tout le musée sans thème', async () => {
