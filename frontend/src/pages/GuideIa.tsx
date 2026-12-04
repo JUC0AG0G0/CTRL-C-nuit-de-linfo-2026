@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
