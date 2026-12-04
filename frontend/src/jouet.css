@@ -155,6 +155,16 @@
     }
   }
 
+  /* Carte d'un booster qui se retourne (boutique du casino). */
+  @keyframes casino-retournement {
+    from {
+      transform: perspective(400px) rotateY(90deg);
+    }
+    to {
+      transform: perspective(400px) rotateY(0);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .jouet-bouton {
       transition: none;
