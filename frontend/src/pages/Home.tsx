@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
 import { retenirIntroVue } from '../intro';
 import './Home.css';
@@ -47,9 +47,6 @@ export default function Home() {
         ))}
         <div className="accueil__horizon" />
       </div>
-      <Link to="/connexion" className="jouet-bouton accueil__profil px-4 py-2 no-underline">
-        Mon profil
-      </Link>
       <div className="accueil__contenu">
         <h1 className="jouet-titre accueil__titre">Le musée des réussites de l’Humanité</h1>
         <div className="accueil__flottaison" role="img" aria-label="Un astronaute flotte dans l’espace">

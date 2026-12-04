@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { museeDuContinent as museeCasinoDuContinent } from '../casino/musees';
 import BarreCasino from '../components/casino/BarreCasino';
 import PanneauMusee from '../components/casino/PanneauMusee';
 import TransitionNuages, { attentePlongeon, dureeAccumulation, dureeNuages } from '../components/TransitionNuages';
 import TransitionVitesse, { dureeTransition } from '../components/TransitionVitesse';
-import { mouvementReduit } from '../components/mouvementReduit';
 import { CONTINENTS, type ContinentId } from '../components/planete/continents';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 import { positionCarte } from '../components/planete/implantation';
@@ -13,7 +12,6 @@ import CarteSurprise from '../components/planete/CarteSurprise';
 import type { Surprise, SurpriseMarine } from '../components/planete/surprises';
 import FicheMusee from '../components/planete/FicheMusee';
 import { type Musee, museeDuContinent, museeParId } from '../components/planete/musees';
-import { lirePseudo } from '../profil';
 import { cheminInterieur, prechargerInterieur } from '../musees/interieurs';
 import Planete from '../components/planete/Planete';
 import { useVeille } from '../components/planete/useVeille';
@@ -50,9 +48,6 @@ export default function Exploration() {
   const [museeRetour] = useState(() => (etat?.musee ? museeParId(etat.musee) : undefined));
   const controle = useRef<ControlePlanete | null>(null);
   const [pret, setPret] = useState(false);
-  const [animations, setAnimations] = useState(true);
-  const [reduit] = useState(mouvementReduit);
-  const [pseudo] = useState(lirePseudo);
   const [choisi, setChoisi] = useState<ContinentId | null>(null);
   const [listeOuverte, setListeOuverte] = useState(false);
   const [texteVisible, setTexteVisible] = useState(true);
@@ -195,26 +190,10 @@ export default function Exploration() {
       >
         <h1 className="jouet-titre m-0 text-4xl md:text-6xl xl:text-7xl">Le tour du monde</h1>
         <p className="jouet-pastille mx-auto mt-4 mb-0 max-w-xl bg-[var(--creme)] px-4 py-1 text-sm md:text-base">
-          {pseudo && `Bonjour, ${pseudo} ! `}Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
+          Fais tourner la planète et clique sur un musée pour y entrer. Psst… la
           Lune, le Soleil et les océans cachent des surprises !
         </p>
       </header>
-
-      <div className="absolute inset-x-3 top-3 flex items-center justify-end gap-2">
-        <div className="flex items-center gap-2">
-          {pret && !reduit && (
-            <button type="button" className="jouet-bouton px-3 py-2 text-sm"
-              aria-label={animations ? 'Mettre les animations en pause' : 'Reprendre les animations'}
-              onClick={() => {
-                controle.current?.animationsActives(!animations);
-                setAnimations(!animations);
-              }}>
-              {animations ? 'Pause' : 'Animer'}
-            </button>
-          )}
-          <Link to="/connexion" className="jouet-bouton px-3 py-2 text-sm no-underline">Mon profil</Link>
-        </div>
-      </div>
 
       <button type="button" aria-label="Explorer la Lune"
         className={`lune-surprise absolute top-[35%] left-[88%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 md:top-[65%] md:h-19 md:w-19 ${pret ? 'lune-surprise--3d' : ''}`}
@@ -274,8 +253,7 @@ export default function Exploration() {
         </div>
       </nav>
 
-      {/* Sous la barre du haut (Pause, Mon profil). */}
-      <div className="absolute top-16 right-3">
+      <div className="absolute top-3 right-3">
         <BarreCasino />
       </div>
 

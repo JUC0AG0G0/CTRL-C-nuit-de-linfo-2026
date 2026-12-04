@@ -21,15 +21,6 @@ export default function Confidentialite() {
         </p>
       </Section>
 
-      <Section titre="Ton profil de visite">
-        <p className="m-0">
-          Le profil est facultatif : tu peux visiter en invité. Si tu choisis un pseudo, il est gardé dans le
-          stockage local de ton navigateur pour t’accueillir par ton nom, et il ne quitte jamais cet appareil. Pour
-          le retirer, ouvre <Link to="/connexion" className="underline">Mon profil</Link> puis « Effacer mon
-          profil ».
-        </p>
-      </Section>
-
       <Section titre="Progression du casino">
         <p className="m-0">
           Ta progression dans le casino (solde de jetons, musées débloqués, collection de cartes et historique des

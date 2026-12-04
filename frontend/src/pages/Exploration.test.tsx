@@ -261,12 +261,10 @@ describe('<Exploration />', () => {
     expect(faux.controle.allerVers).not.toHaveBeenCalled();
   });
 
-  it('met en pause et reprend les animations', () => {
+  it('n’affiche plus de bouton Pause ni Mon profil', () => {
     afficher();
-    fireEvent.click(screen.getByRole('button', { name: 'Mettre les animations en pause' }));
-    expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Reprendre les animations' }));
-    expect(faux.controle.animationsActives).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole('button', { name: 'Mettre les animations en pause' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Mon profil' })).toBeNull();
   });
 
   it('dévoile la planète par un fondu en arrivant depuis l’accueil', () => {

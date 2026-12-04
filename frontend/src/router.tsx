@@ -3,7 +3,6 @@ import Layout from './components/Layout';
 import APropos from './pages/APropos';
 import Confidentialite from './pages/Confidentialite';
 import GuideIa from './pages/GuideIa';
-import Connexion from './pages/Connexion';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import MentionsLegales from './pages/MentionsLegales';
 import Musee from './pages/casino/Musee';
@@ -18,7 +17,6 @@ export const router = createBrowserRouter([
     children: [
       // Intro de l'astronaute à la première visite, puis la planète.
       { index: true, element: <Accueil /> },
-      { path: 'connexion', element: <Connexion /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
