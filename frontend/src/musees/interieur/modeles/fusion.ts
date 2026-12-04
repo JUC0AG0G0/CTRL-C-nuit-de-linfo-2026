@@ -79,7 +79,15 @@ export function creerMateriaux() {
       depthWrite: false,
       side: THREE.DoubleSide,
     }),
-    ombre: new THREE.MeshBasicMaterial({ color: 0x1a1d40, transparent: true, opacity: 0.22, depthWrite: false }),
+    ombre: new THREE.MeshBasicMaterial({
+      color: 0x1a1d40,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
     /** Pour les objets instanciés teintés par instance. */
     teinte: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
   };

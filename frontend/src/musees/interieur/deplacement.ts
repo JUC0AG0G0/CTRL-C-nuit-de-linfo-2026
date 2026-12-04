@@ -10,6 +10,10 @@ const RAYON_DECOR: Record<TypeDecor, number> = {
   potelet: 0.15,
   tapis: 0,
   applique: 0,
+  'pilier-masp': 0.55,
+  'volume-masp': 0,
+  'cavalete-masp': 0,
+  'maquette-masp': 0.5,
 };
 
 /** Rayon au sol du socle d'une œuvre. */
