@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGLES_JEUX } from '../../regles-jeux';
+import { useCasino } from '../../sauvegarde/CasinoContext';
 import { lireSauvegarde } from '../../sauvegarde/stockage';
 import { rendreAvecCasino } from '../../test/rendreAvecCasino';
 import { vol } from '../../test/volsFusee';
@@ -41,6 +42,17 @@ function avancer(ms: number) {
 }
 
 const bouton = (nom: string) => screen.getByRole('button', { name: nom });
+const selecteurVisuel = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Visuel de la fusée' });
+const optionsVisuel = () => Array.from(selecteurVisuel().options, (option) => option.textContent);
+
+function BoutonRecommencer() {
+  const { recommencer } = useCasino();
+  return (
+    <button type="button" onClick={recommencer}>
+      Recommencer
+    </button>
+  );
+}
 
 function rendre(solde = 100) {
   return rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { solde } });
@@ -195,7 +207,7 @@ describe('<Fusee />', () => {
   it('affiche le repère du bot pendant le vol', () => {
     avecExplosion(3);
     decollerAvec();
-    expect(screen.getByText('bot ×1.5')).toBeTruthy();
+    expect(screen.getByText('bot de référence ×1.5')).toBeTruthy();
   });
 
   it('affiche le bilan et l’espérance après le 10e vol de la visite, pas au 11e', () => {
@@ -232,5 +244,49 @@ describe('<Fusee />', () => {
   it('désactive Décoller si le solde ne couvre pas la mise minimale', () => {
     rendre(2);
     expect(bouton('Décoller')).toHaveProperty('disabled', true);
+  });
+
+  it('propose seulement la fusée par défaut quand la collection est vide', () => {
+    rendre();
+    expect(optionsVisuel()).toEqual(['Fusée par défaut']);
+  });
+
+  it('fait voler la carte de la collection choisie comme visuel', () => {
+    avecExplosion(3);
+    rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { collection: ['roi-pique', '7-coeur'] } });
+    expect(optionsVisuel()).toEqual(['Fusée par défaut', 'roi de pique', '7 de cœur']);
+
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    fireEvent.click(bouton('Décoller'));
+    const courbe = screen.getByRole('img', { name: /Courbe du vol/ });
+    expect(courbe.textContent).toContain('R♠');
+    expect(courbe.textContent).not.toContain('🚀');
+  });
+
+  it('revient à la fusée par défaut quand la carte choisie quitte la collection', () => {
+    rendreAvecCasino(
+      <>
+        <Fusee maintenant={() => horloge} />
+        <BoutonRecommencer />
+      </>,
+      { sauvegarde: { collection: ['roi-pique'] } },
+    );
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    expect(selecteurVisuel().value).toBe('roi-pique');
+
+    fireEvent.click(bouton('Recommencer'));
+    expect(selecteurVisuel().value).toBe('');
+    expect(optionsVisuel()).toEqual(['Fusée par défaut']);
+
+    avecExplosion(3);
+    fireEvent.click(bouton('Décoller'));
+    expect(screen.getByRole('img', { name: /Courbe du vol/ }).textContent).toContain('🚀');
+  });
+
+  it('revient à la fusée par défaut quand on choisit à nouveau « Fusée par défaut »', () => {
+    rendreAvecCasino(<Fusee maintenant={() => horloge} />, { sauvegarde: { collection: ['roi-pique'] } });
+    fireEvent.change(selecteurVisuel(), { target: { value: 'roi-pique' } });
+    fireEvent.change(selecteurVisuel(), { target: { value: '' } });
+    expect(selecteurVisuel().value).toBe('');
   });
 });
