@@ -47,6 +47,15 @@ export default function Confidentialite() {
         </p>
       </Section>
 
+      <Section titre="Défi Data Detective">
+        <p className="m-0">
+          Dans les défis Data Detective des musées visitables, le choix de correction, le motif éventuel, la preuve et la date sont conservés dans le
+          stockage local (<code>localStorage</code>) de ton navigateur pour que tu puisses consulter la décision. Ces
+          informations restent sur cet appareil et peuvent être effacées en supprimant les données du site dans ton
+          navigateur.
+        </p>
+      </Section>
+
       <Section titre="Contributeurs affichés depuis GitHub">
         <p className="m-0">
           La page <Link to="/a-propos" className="underline">À propos</Link> affiche les contributeurs du projet :
