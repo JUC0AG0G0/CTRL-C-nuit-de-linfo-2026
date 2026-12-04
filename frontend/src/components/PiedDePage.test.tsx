@@ -23,9 +23,13 @@ describe('<PiedDePage />', () => {
     expect(liens).toEqual(['/a-propos', '/mentions-legales', '/confidentialite', '/guide-ia']);
   });
 
-  it('reste visible partout, sauf sur petit écran pendant l’exploration de la planète', () => {
+  it('reste visible partout, sauf sur petit écran sur la planète et dans les musées en 3D', () => {
     expect(afficherSur('/a-propos').className).toMatch(/^flex /);
     cleanup();
+    expect(afficherSur('/musees/bonneteau').className).toMatch(/^flex /);
+    cleanup();
     expect(afficherSur('/').className).toMatch(/^hidden md:flex /);
+    cleanup();
+    expect(afficherSur('/musee/louvre').className).toMatch(/^hidden md:flex /);
   });
 });

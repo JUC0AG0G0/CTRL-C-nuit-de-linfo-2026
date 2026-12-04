@@ -9,11 +9,13 @@ const LIENS = [
 
 /**
  * Liens vers les pages d'information, en bas de chaque page.
- * Sur la planète (page d'accueil), ils laissent la place à la liste des continents sur petit écran.
+ * Sur la planète et dans les musées en 3D, ils laissent la place à la liste rabattable
+ * (continents ou œuvres) sur petit écran.
  */
 export default function PiedDePage() {
   const { pathname } = useLocation();
-  const masqueSurMobile = pathname === '/' ? 'hidden md:flex' : 'flex';
+  const pleinEcran = pathname === '/' || pathname.startsWith('/musee/');
+  const masqueSurMobile = pleinEcran ? 'hidden md:flex' : 'flex';
 
   return (
     <footer
