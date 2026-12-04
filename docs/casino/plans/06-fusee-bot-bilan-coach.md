@@ -96,6 +96,7 @@ Dans `Fusee.tsx` :
 - une ligne horizontale « bot ×1.5 » sur la courbe du vol ;
 - après chaque vol, `coachRefaire(historique)`, puis `coachEsperance(nbVols)` en second ;
 - quand `nbVols % FUSEE_VOLS_BILAN === 0`, le bilan des 10 derniers vols. `nbVols` compte les vols de la visite (un `useState` du composant), et **pas** `historique.fusee.length` : l'historique plafonne à `HISTORIQUE_MAX = 50`, sa longueur cesse donc d'augmenter, et le bilan s'afficherait à chaque vol ;
+- le bouton « Règles » (`BoutonRegles`) reste en haut du panneau ; ajouter au besoin une étape sur le repère du bot dans `REGLES_JEUX.fusee` ;
 - avant le décollage, un `<select>` « Visuel de la fusée » : « Fusée par défaut », puis les cartes de `collection`. Si la carte choisie n'est plus dans la collection, retour à « Fusée par défaut ».
 
 - [ ] **Étape 1 : écrire les tests**

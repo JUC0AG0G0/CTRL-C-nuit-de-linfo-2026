@@ -34,3 +34,9 @@ export const FUSEE_MULTIPLICATEUR_MAX = 100;
 export const FUSEE_CROISSANCE = 0.06;
 /** À partir de ce risque de dépasser 21, tirer déclenche une alerte du coach (spec §10.1). */
 export const BLACKJACK_SEUIL_ALERTE_RISQUE = 0.5;
+/** Le bot de référence de la Fusée encaisse toujours à ce multiplicateur. */
+export const FUSEE_CIBLE_BOT = 1.5;
+/** Nombre de derniers vols où le coach cherche la tentation de se refaire. */
+export const FUSEE_FENETRE_REFAIRE = 5;
+/** Le bilan (courbes et espérance) s'affiche tous les N vols de la visite. */
+export const FUSEE_VOLS_BILAN = 10;

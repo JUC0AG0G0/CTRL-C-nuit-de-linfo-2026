@@ -144,7 +144,7 @@ it('renvoie toujours une action de actionsPossibles');   // toutes les cartes et
 - Modifier `frontend/src/casino/musees.ts` : `bluff`, `disponible: true`
 
 **Interfaces :**
-- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, le composant `Carte`, les tâches 1 et 2.
+- Consomme : `useCasino`, `useEtatJeu`, `hasardCrypto`, `BoutonRegles`, le composant `Carte`, les tâches 1 et 2.
 - Produit : `export default function Bluff()`. Le plan 08 remplacera `STRATEGIE_NASH` par la stratégie adaptée : la stratégie utilisée est donc lue à un seul endroit du composant (une constante locale `strategie`).
 
 Déroulé :
@@ -152,6 +152,8 @@ Déroulé :
 2. Le joueur clique une action de `actionsPossibles` : un `debiter(BLUFF_UNITE)` pour `miser` ou `suivre` (désactivé si le débit échoue), puis `jouer(etat, 'joueur', action)`, puis, si la manche continue, la réponse de l'IA dans le même gestionnaire.
 3. Manche terminée : révéler la carte de l'IA, annoncer le gagnant et le pot dans `aria-live`, puis `crediter(gagnant === 'joueur' ? pot × BLUFF_UNITE : 0, 'bluff', { mise: versementsJoueur × BLUFF_UNITE, gain, decisions })`. Alterner `premier`.
 4. Afficher l'historique des actions de la manche en texte (« Tu passes. L'IA mise. »), pour que la séquence se comprenne sans regarder les boutons.
+
+Bouton des règles : en haut du panneau, `<div className="flex justify-end"><BoutonRegles slug="bluff" /></div>`, comme dans `Blackjack.tsx` et `Fusee.tsx`. Il reste hors de la zone d'actions, pour que le focus de phase n'y aille pas. Les textes existent déjà dans `REGLES_JEUX.bluff` (`casino/regles-jeux.ts`) : les relire et les corriger si l'implémentation diffère.
 
 - [ ] **Étape 1 : écrire les tests** (mock de `distribuer` pour fixer les cartes, et de `hasardCrypto` via `hasardSequence` pour fixer l'IA)
 
@@ -164,6 +166,11 @@ it('fait parler l\'IA d\'abord à la manche suivante');
 it('un double clic sur Suivre ne débite et ne crédite qu\'une fois');
 it('désactive « Nouvelle manche » sous 2 × BLUFF_UNITE tokens');
 it('enregistre la manche avec ses décisions dans l\'historique du bluff');
+it('propose les règles du jeu', () => {
+  // la modale est dans le DOM même fermée : son texte prouve que le bouton ouvre les règles de ce jeu
+  expect(screen.getByRole('button', { name: 'Règles' })).toBeTruthy();
+  expect(screen.getByText(REGLES_JEUX.bluff.but)).toBeTruthy();
+});
 ```
 
 - [ ] **Étape 2 : lancer les tests et vérifier qu'ils échouent**
