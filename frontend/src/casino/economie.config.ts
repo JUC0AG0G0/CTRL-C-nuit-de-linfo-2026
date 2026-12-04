@@ -40,3 +40,9 @@ export const FUSEE_CIBLE_BOT = 1.5;
 export const FUSEE_FENETRE_REFAIRE = 5;
 /** Le bilan (courbes et espérance) s'affiche tous les N vols de la visite. */
 export const FUSEE_VOLS_BILAN = 10;
+
+// Bonneteau (spec §10.4) : gain = mise × BONNETEAU_GAIN quand la carte est trouvée
+export const BONNETEAU_GAIN = 2;
+export const BONNETEAU_AUTORISER_DOUBLE = true;
+/** Durée du noir pendant lequel les gobelets sont mélangés (décoratif). */
+export const BONNETEAU_DUREE_NOIR_MS = 1500;
