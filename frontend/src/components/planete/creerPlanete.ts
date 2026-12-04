@@ -149,7 +149,13 @@ export interface ControlePlanete {
   rotationAuto(active: boolean): void;
   animationsActives(active: boolean): void;
   revelerSurprise(id: Surprise | null): void;
+  /** Tourne vers (lon, lat) puis plonge dessus en zoomant, pour entrer dans un musée. */
+  plongerVers(lon: number, lat: number): void;
 }
+
+/** Durée du plongeon vers un musée (s) et grossissement final. */
+const DUREE_PLONGEE = 1.4;
+const ZOOM_PLONGEE = 4;
 
 export interface ScenePlanete extends ControlePlanete {
   /** Adapte le rendu à la taille du conteneur (en pixels CSS). */
@@ -235,6 +241,15 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
   let cible: Orientation | null = null;
   let auto = !mouvementReduit;
   let animations = !mouvementReduit;
+  /** Avancement du plongeon vers un musée (de 0 à 1 ; -1 = pas de plongeon). */
+  let plongee = -1;
+  const cadrerPlongee = () => {
+    const k = plongee * plongee * (3 - 2 * plongee);
+    camera.zoom = 1 + (ZOOM_PLONGEE - 1) * k;
+    // La visée glisse du centre de la planète vers le musée, qui reste au milieu de l'écran.
+    camera.lookAt(0, 0, k * RAYON);
+    camera.updateProjectionMatrix();
+  };
   const orientationActuelle = (): Orientation => ({ y: planete.rotation.y, x: planete.rotation.x });
   const viser = (o: Orientation) => {
     auto = false;
@@ -331,6 +346,10 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
     const explorationCadree = !cible
       || Math.cos(cible.y - planete.rotation.y) * Math.cos(cible.x - planete.rotation.x) > 0.78;
     creatures.animer(temps, explorationCadree ? dt : 0);
+    if (plongee >= 0 && plongee < 1) {
+      plongee = Math.min(1, plongee + dt / DUREE_PLONGEE);
+      cadrerPlongee();
+    }
     dessiner();
   };
   const reglerBoucle = () => {
@@ -364,6 +383,18 @@ export function creerScenePlanete(conteneur: HTMLElement, options: OptionsScene 
         cible = null;
       }
       reglerBoucle();
+    },
+    plongerVers(lon, lat) {
+      viser(orientationVers(lon, lat));
+      if (animations) {
+        plongee = 0;
+        // Même si les animations sont en pause, le plongeon doit se jouer.
+        renderer.setAnimationLoop(image);
+      } else {
+        plongee = 1;
+        cadrerPlongee();
+        redessinerSiArret();
+      }
     },
     revelerSurprise(id) {
       const marine = id === 'astronaute' ? null : id;

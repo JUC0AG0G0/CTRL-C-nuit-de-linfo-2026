@@ -58,11 +58,12 @@ vi.mock('../musees/interieur/SceneMusee', () => ({
   },
 }));
 
-import MuseeLouvre, { DUREE_ANNONCE } from './MuseeLouvre';
+import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
+import MuseeLouvre, { ATTENTE_MAX_CHARGEMENT, DUREE_ANNONCE } from './MuseeLouvre';
 
-function afficher(chemin = '/musee/louvre') {
+function afficher(chemin = '/musee/louvre', state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[chemin]}>
+    <MemoryRouter initialEntries={[{ pathname: chemin.split('?')[0], search: chemin.includes('?') ? `?${chemin.split('?')[1]}` : '', state }]}>
       <MuseeLouvre />
     </MemoryRouter>,
   );
@@ -165,5 +166,25 @@ describe('<MuseeLouvre />', () => {
     afficher('/musee/louvre?perf');
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText(/21 appels · 7 k triangles · normal/)).toBeTruthy();
+  });
+
+  it('arrivée depuis la planète : les nuages s’écartent quand la scène est prête', () => {
+    vi.useFakeTimers();
+    afficher('/musee/louvre', { nuages: true });
+    expect(screen.getByTestId('nuages').className).toContain('nuages--couvert');
+    act(() => vi.advanceTimersByTime(250));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
+    act(() => vi.advanceTimersByTime(DUREE_NUAGES_MS));
+    expect(screen.queryByTestId('nuages')).toBeNull();
+  });
+
+  it('sans 3D, les nuages s’écartent quand même au bout d’un moment', () => {
+    vi.useFakeTimers();
+    faux.disponible = false;
+    afficher('/musee/louvre', { nuages: true });
+    act(() => vi.advanceTimersByTime(ATTENTE_MAX_CHARGEMENT - 1));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--couvert');
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByTestId('nuages').className).toContain('nuages--sortie');
   });
 });

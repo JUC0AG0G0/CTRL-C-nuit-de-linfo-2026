@@ -1,4 +1,4 @@
-import type { PlanMusee, Tableau } from '../interieur/types';
+import type { Decor, PlanMusee, Tableau } from '../interieur/types';
 
 const PIERRE = 0xffe2ab;
 
@@ -18,90 +18,141 @@ function colonne(z0: number, z1: number, pas: number, x: number, couleurs: reado
 
 const TOILES = [0x4f8ef7, 0xef6f8e, 0x6bbf73, 0xf2c14e, 0x9b6cf0, 0x2f6fb3];
 
+const decors = (type: Decor['type'], points: readonly (readonly [number, number])[], couleur?: number, rot?: number): Decor[] =>
+  points.map(([x, z]) => ({ type, x, z, couleur, rot }));
+
 /**
- * Le Louvre, en jouet : une boucle compacte de six salles.
+ * Le Louvre, en jouet et resserré : une boucle de six petites salles bien remplies.
  * Hall Napoléon → Grande Galerie → Salle des États → Salles rouges → cour Marly → Hall,
  * avec l'escalier Daru en cul-de-sac au nord du hall.
  */
 export const PLAN_LOUVRE: PlanMusee = {
   zones: [
-    { id: 'hall', nom: 'le Hall Napoléon', rect: { x0: -8, z0: -8, x1: 8, z1: 8 }, hauteurMur: 5.5, couleurMur: PIERRE, couleurSol: 0xf4ead6 },
+    { id: 'hall', nom: 'le Hall Napoléon', rect: { x0: -5, z0: -5, x1: 5, z1: 5 }, hauteurMur: 4.2, couleurMur: PIERRE, couleurSol: 0xf4ead6 },
     {
       id: 'daru',
       nom: 'l’escalier Daru',
-      rect: { x0: -4, z0: -21, x1: 4, z1: -8 },
-      hauteurMur: 7,
+      rect: { x0: -2.5, z0: -13, x1: 2.5, z1: -5 },
+      hauteurMur: 5.5,
       couleurMur: 0xe9d9bd,
       couleurSol: 0xe3d3b5,
-      rampe: { de: -9.5, a: -16, hauteur: 2.4 },
+      rampe: { de: -6, a: -10.5, hauteur: 1.8 },
     },
     {
       id: 'galerie',
       nom: 'la Grande Galerie',
-      rect: { x0: 8, z0: -3, x1: 40, z1: 3 },
-      hauteurMur: 5,
+      rect: { x0: 5, z0: -2.5, x1: 23, z1: 2.5 },
+      hauteurMur: 4,
       couleurMur: 0xf3e6cf,
       couleurSol: 0xc98b4e,
       parquet: true,
     },
-    { id: 'etats', nom: 'la Salle des États', rect: { x0: 40, z0: -8, x1: 54, z1: 8 }, hauteurMur: 5, couleurMur: 0x8fa3b8, couleurSol: 0xd8cdb9 },
+    { id: 'etats', nom: 'la Salle des États', rect: { x0: 23, z0: -5, x1: 31, z1: 5 }, hauteurMur: 4, couleurMur: 0x8fa3b8, couleurSol: 0xd8cdb9 },
     {
       id: 'rouges',
       nom: 'les Salles rouges',
-      rect: { x0: 40, z0: 8, x1: 54, z1: 18 },
-      hauteurMur: 5,
+      rect: { x0: 23, z0: 5, x1: 31, z1: 11 },
+      hauteurMur: 4,
       couleurMur: 0xa3242c,
       couleurSol: 0xb97a43,
       parquet: true,
     },
-    { id: 'cour', nom: 'la cour Marly', rect: { x0: 8, z0: 3, x1: 40, z1: 18 }, hauteurMur: 6, couleurMur: 0xf6eedd, couleurSol: 0xece6da },
+    { id: 'cour', nom: 'la cour Marly', rect: { x0: 5, z0: 2.5, x1: 23, z1: 11 }, hauteurMur: 4.5, couleurMur: 0xf6eedd, couleurSol: 0xece6da },
   ],
   portes: [
-    { zones: ['hall', 'daru'], rect: { x0: -3, z0: -9.5, x1: 3, z1: -6.5 } },
-    { zones: ['hall', 'galerie'], rect: { x0: 6.5, z0: -2, x1: 9.5, z1: 2 } },
-    { zones: ['hall', 'cour'], rect: { x0: 6.5, z0: 5.6, x1: 9.5, z1: 7.6 } },
-    { zones: ['galerie', 'etats'], rect: { x0: 38.5, z0: -2, x1: 41.5, z1: 2 } },
-    { zones: ['etats', 'rouges'], rect: { x0: 44, z0: 6.5, x1: 50, z1: 9.5 } },
-    { zones: ['rouges', 'cour'], rect: { x0: 38.5, z0: 11, x1: 41.5, z1: 15 } },
+    { zones: ['hall', 'daru'], rect: { x0: -1.8, z0: -6, x1: 1.8, z1: -4 } },
+    { zones: ['hall', 'galerie'], rect: { x0: 4, z0: -1.4, x1: 6, z1: 1.4 } },
+    { zones: ['hall', 'cour'], rect: { x0: 4, z0: 3, x1: 6, z1: 4.6 } },
+    { zones: ['galerie', 'etats'], rect: { x0: 22, z0: -1.4, x1: 24, z1: 1.4 } },
+    { zones: ['etats', 'rouges'], rect: { x0: 25, z0: 4, x1: 29, z1: 6 } },
+    { zones: ['rouges', 'cour'], rect: { x0: 22, z0: 7, x1: 24, z1: 9.5 } },
   ],
   emplacements: [
-    { slug: 'premiere-femme-sur-la-lune', zone: 'daru', x: 0, z: -18.6, regard: 0 },
-    { slug: 'premiere-colonie-lunaire', zone: 'galerie', x: 13, z: -2, regard: 0 },
-    { slug: 'competition-sportive-lunaire', zone: 'galerie', x: 19, z: 2, regard: Math.PI },
-    { slug: 'jeux-olympiques-multicontinentaux', zone: 'galerie', x: 25, z: -2, regard: 0 },
-    { slug: 'iter-etape-fusion', zone: 'galerie', x: 31, z: 2, regard: Math.PI },
-    { slug: 'roman-le-plus-vendu', zone: 'galerie', x: 37, z: -2, regard: 0 },
-    { slug: 'nouvelle-forme-energie', zone: 'etats', x: 51.5, z: 0, regard: -Math.PI / 2, vitrine: true },
-    { slug: 'plus-grand-concert-histoire', zone: 'rouges', x: 44, z: 14.5, regard: 0 },
-    { slug: 'nouveau-genre-litteraire', zone: 'rouges', x: 50.5, z: 14.5, regard: 0 },
-    { slug: 'memorial-civilisations-humaines', zone: 'cour', x: 24, z: 11.5, regard: 0 },
+    { slug: 'premiere-femme-sur-la-lune', zone: 'daru', x: 0, z: -11.8, regard: 0 },
+    { slug: 'premiere-colonie-lunaire', zone: 'galerie', x: 7.8, z: -1.6, regard: 0 },
+    { slug: 'competition-sportive-lunaire', zone: 'galerie', x: 11.2, z: 1.6, regard: Math.PI },
+    { slug: 'jeux-olympiques-multicontinentaux', zone: 'galerie', x: 14.6, z: -1.6, regard: 0 },
+    { slug: 'iter-etape-fusion', zone: 'galerie', x: 18, z: 1.6, regard: Math.PI },
+    { slug: 'roman-le-plus-vendu', zone: 'galerie', x: 21.2, z: -1.6, regard: 0 },
+    { slug: 'nouvelle-forme-energie', zone: 'etats', x: 29.6, z: 0, regard: -Math.PI / 2, vitrine: true },
+    { slug: 'plus-grand-concert-histoire', zone: 'rouges', x: 25.6, z: 7.4, regard: 0 },
+    { slug: 'nouveau-genre-litteraire', zone: 'rouges', x: 28.6, z: 7.4, regard: 0 },
+    { slug: 'memorial-civilisations-humaines', zone: 'cour', x: 14, z: 6.8, regard: 0, rayon: 0.75 },
   ],
   obstacles: [
     // Escalier en colimaçon au centre du hall.
-    { x: 0, z: 0, rayon: 2.2 },
+    { x: 0, z: -0.8, rayon: 1.5 },
     // Barrière devant l'œuvre star de la Salle des États.
-    { x: 51.5, z: 0, rayon: 2.6 },
-    // Massifs de la cour Marly.
-    { x: 14, z: 15.5, rayon: 1 },
-    { x: 34, z: 15.5, rayon: 1 },
+    { x: 29.6, z: 0, rayon: 1.8 },
   ],
   bancs: [
-    { x: 46, z: -5.5 },
-    { x: 46, z: 5.5 },
-    { x: 18, z: 9 },
-    { x: 30, z: 9 },
+    { x: 24.6, z: -3.2 },
+    { x: 24.6, z: 3.2 },
+    { x: 10, z: 9.6 },
+    { x: 18, z: 9.6 },
   ],
   // Seulement sur les murs du fond (nord, est, ouest) : les murs côté caméra sont abaissés.
   tableaux: [
-    ...rangee(10, 38, 6, -3, TOILES),
-    ...rangee(43, 51, 4, -8, [0x6bbf73, 0xc72530, 0x4f8ef7]),
-    ...colonne(10, 16, 3, 54, [0xf2c14e, 0x2f6fb3, 0xef6f8e]),
-    ...colonne(-6, 6, 12, 54, TOILES.slice(2)),
+    ...rangee(9.5, 20, 3.5, -2.5, TOILES),
+    ...rangee(25, 29, 4, -5, [0x6bbf73, 0xc72530]),
+    ...colonne(-3.5, -2, 1.5, 31, TOILES.slice(2)),
+    ...colonne(2, 3.5, 1.5, 31, TOILES.slice(3)),
+    ...colonne(6.5, 9.5, 3, 31, [0xf2c14e, 0x2f6fb3]),
+    ...rangee(-3, 3, 6, -5, [0x9b6cf0, 0xef6f8e]),
+  ],
+  decors: [
+    // Hall : accueil, plantes, colonnes.
+    { type: 'accueil', x: -3.2, z: 3, rot: 0 },
+    ...decors('plante', [
+      [-4.2, -4.2],
+      [4.2, -4.2],
+      [-4.2, -1.2],
+    ]),
+    ...decors('colonne', [
+      [-1.9, -4.4],
+      [1.9, -4.4],
+    ]),
+    ...decors('tapis', [[0, 2.6]], 0xc72530),
+    // Escalier Daru : tapis rouge sur les marches, colonnes en haut.
+    ...decors('colonne', [
+      [-2, -12.4],
+      [2, -12.4],
+    ]),
+    // Grande Galerie : bustes entre les œuvres, appliques.
+    ...decors('buste', [
+      [9.5, 1.9],
+      [16.3, 1.9],
+      [19.8, -1.9],
+    ]),
+    ...decors('applique', [
+      [11.2, -2.4],
+      [18.2, -2.4],
+    ]),
+    // Salle des États : potelets, tapis, vases.
+    ...decors('tapis', [[26.4, 0]], 0x2f6fb3, Math.PI / 2),
+    ...decors('vase', [
+      [30.3, -4.3],
+      [30.3, 4.3],
+    ], 0x4f8ef7),
+    // Salles rouges : vases, plante, applique.
+    ...decors('vase', [[30.3, 5.8]], 0xf6ae30),
+    ...decors('plante', [[23.8, 10.3]]),
+    // Cour Marly : bustes sur socles, plantes en pots, tapis de gravier.
+    ...decors('buste', [
+      [8.5, 4],
+      [19.5, 4],
+      [8.5, 9.8],
+    ]),
+    ...decors('plante', [
+      [6, 10.2],
+      [22, 3.4],
+      [12, 10.2],
+      [16, 10.2],
+    ]),
   ],
   foule: [
-    { x: 47.6, z: -1.2 },
-    { x: 47.2, z: 0.6 },
-    { x: 48, z: 1.8 },
+    { x: 26.9, z: -0.7 },
+    { x: 27.1, z: 0.8 },
   ],
-  depart: { x: 0, z: 5 },
+  depart: { x: 0, z: 3.4 },
 };

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OEUVRES_LOUVRE } from '../louvre/oeuvres';
-import { cheminInterieur } from '../interieurs';
+import { cheminInterieur, prechargerInterieur } from '../interieurs';
 import CartelOeuvre from './CartelOeuvre';
 import Joystick from './Joystick';
 import { creerMateriaux, fusionner } from './modeles/fusion';
@@ -95,8 +95,10 @@ describe('modèles et données', () => {
     }
   });
 
-  it('connaît les musées visitables', () => {
+  it('connaît les musées visitables et précharge leur page', async () => {
     expect(cheminInterieur('louvre')).toBe('/musee/louvre');
     expect(cheminInterieur('masp')).toBeUndefined();
+    await expect(prechargerInterieur('/inconnu')).resolves.toBeUndefined();
+    await expect(prechargerInterieur('/musee/louvre')).resolves.toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import TransitionNuages, { type PhaseNuages, dureeNuages } from '../components/TransitionNuages';
 import CartelOeuvre from '../musees/interieur/CartelOeuvre';
 import type { ControleMusee, InfoRendu } from '../musees/interieur/creerScene';
 import type { CommandeInspection } from '../musees/interieur/inspection';
@@ -12,11 +13,17 @@ import { PLAN_LOUVRE } from '../musees/louvre/plan';
 const ANIMATION = 'duration-300 ease-out motion-reduce:transition-none';
 /** Durée d'affichage d'une annonce (ms). */
 export const DUREE_ANNONCE = 5000;
+/** Au-delà, les nuages s'écartent même si la 3D n'a pas démarré (WebGL absent). */
+export const ATTENTE_MAX_CHARGEMENT = 4000;
 
 const oeuvreParSlug = (slug: string) => OEUVRES_LOUVRE.find((o) => o.slug === slug);
 
 export default function MuseeLouvre() {
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  /** Arrivée depuis la planète : les nuages couvrent l'écran jusqu'à ce que la scène soit prête. */
+  const [rideau, setRideau] = useState<PhaseNuages | null>(() =>
+    (state as { nuages?: boolean } | null)?.nuages ? 'couvert' : null,
+  );
   const [perf] = useState(() => new URLSearchParams(search).has('perf'));
   const controle = useRef<ControleMusee | null>(null);
   const [pret, setPret] = useState(false);
@@ -76,6 +83,15 @@ export default function MuseeLouvre() {
 
   const commande = useCallback((c: CommandeInspection) => controle.current?.commandeInspection(c), []);
   const direction = useCallback((x: number, z: number) => controle.current?.joystick(x, z), []);
+
+  // Les nuages restent tant que la scène n'est pas prête, puis s'écartent et disparaissent.
+  useEffect(() => {
+    if (!rideau) return;
+    let delai = dureeNuages();
+    if (rideau === 'couvert') delai = pret ? 250 : ATTENTE_MAX_CHARGEMENT;
+    const minuteur = setTimeout(() => setRideau(rideau === 'couvert' ? 'sortie' : null), delai);
+    return () => clearTimeout(minuteur);
+  }, [rideau, pret]);
 
   // Les annonces s'effacent d'elles-mêmes.
   useEffect(() => {
@@ -184,6 +200,8 @@ export default function MuseeLouvre() {
       >
         {annonce}
       </p>
+
+      {rideau && <TransitionNuages phase={rideau} />}
 
       {perf && stats && (
         <p className="jouet-pastille absolute right-3 bottom-3 m-0 bg-white font-mono text-xs">

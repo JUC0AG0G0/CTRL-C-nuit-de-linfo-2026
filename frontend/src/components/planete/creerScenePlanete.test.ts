@@ -314,6 +314,34 @@ describe('scène de la planète', { timeout: 20_000 }, () => {
     scene.dispose();
   });
 
+  it('plonge vers un musée en zoomant, même si les animations sont en pause', () => {
+    mouvementReduit(false);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.animationsActives(false);
+    scene.animationsActives(true);
+    scene.plongerVers(2.3, 48.9);
+    expect(rendu.boucle).not.toBeNull();
+    images(5);
+    const zoomMilieu = rendu.camera!.zoom;
+    expect(zoomMilieu).toBeGreaterThan(1);
+    images(20);
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    images(2); // plongeon terminé : le zoom ne bouge plus
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    scene.dispose();
+  });
+
+  it('plonge d’un coup quand les animations sont réduites', () => {
+    mouvementReduit(true);
+    const scene = creerScenePlanete(conteneur);
+    images(1);
+    scene.plongerVers(2.3, 48.9);
+    images(1);
+    expect(rendu.camera!.zoom).toBeCloseTo(4);
+    scene.dispose();
+  });
+
   describe('musées', () => {
     function preparer(reduit: boolean) {
       mouvementReduit(reduit);

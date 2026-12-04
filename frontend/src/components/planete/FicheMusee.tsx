@@ -8,12 +8,14 @@ interface Props {
   onFermer: () => void;
   /** Adresse de l'intérieur du musée, s'il est visitable. */
   lienEntree?: string;
+  /** Entrée animée (plongeon et nuages) ; sans elle, le lien mène directement au musée. */
+  onEntrer?: () => void;
 }
 
 const enHex = (couleur: number) => `#${couleur.toString(16).padStart(6, '0')}`;
 
 /** Fiche d'un musée : nom, lieu, présentation et quelques dates clés. */
-export default function FicheMusee({ musee, onFermer, lienEntree }: Readonly<Props>) {
+export default function FicheMusee({ musee, onFermer, lienEntree, onEntrer }: Readonly<Props>) {
   const carte = useRef<HTMLElement>(null);
   const titreId = `fiche-${musee.id}`;
   const continent = CONTINENTS.find((c) => c.id === musee.continent)?.nom ?? '';
@@ -80,7 +82,15 @@ export default function FicheMusee({ musee, onFermer, lienEntree }: Readonly<Pro
         </ol>
 
         {lienEntree && (
-          <Link to={lienEntree} className="jouet-bouton mt-5 block bg-[var(--soleil)] px-4 py-3 text-center font-bold no-underline">
+          <Link
+            to={lienEntree}
+            onClick={(e) => {
+              if (!onEntrer) return;
+              e.preventDefault();
+              onEntrer();
+            }}
+            className="jouet-bouton mt-5 block bg-[var(--soleil)] px-4 py-3 text-center font-bold no-underline"
+          >
             🏛️ Entrer dans le musée
           </Link>
         )}

@@ -155,16 +155,25 @@ Le site doit ressembler à un jouet : rond, coloré, rassurant, très facile à 
 
 ### Intérieurs de musées (`frontend/src/musees/`)
 
-Le Louvre se visite sur `/musee/louvre` (bouton « Entrer dans le musée » de sa fiche). Le moteur est commun à tous les musées : pour en ajouter un, il suffit d'écrire ses données et une page.
+Le Louvre se visite sur `/musee/louvre`. Le bouton « Entrer dans le musée » de sa fiche lance l'entrée :
+1. la planète plonge sur le musée (`plongerVers`) ;
+2. des nuages s'accumulent pendant que le code du musée se charge (`prechargerInterieur`) ;
+3. le musée s'ouvre sous les nuages, qui s'écartent dès que la 3D est prête.
 
-- **Données** (`musees/<musee>/`) : `oeuvres.ts` (slug, année, domaine, titre, résumé, description) et `plan.ts` (salles, portes, emplacements des œuvres, obstacles, bancs, tableaux, point de départ). Les œuvres sont les réussites imaginées du tableur « Brainstorming contenus musées ». **Ne jamais publier les notes de l'équipe** (« à préciser », « devra être défini ») : un test le vérifie.
+Le moteur est commun à tous les musées : pour en ajouter un, il suffit d'écrire ses données et une page. Le héros est un petit astronaute.
+
+- **Données** (`musees/<musee>/`) : `oeuvres.ts` (slug, année, domaine, titre, résumé, description) et `plan.ts` (salles, portes, emplacements des œuvres, obstacles, bancs, tableaux, décor, point de départ). Les œuvres sont les réussites imaginées du tableur « Brainstorming contenus musées ». **Ne jamais publier les notes de l'équipe** (« à préciser », « devra être défini ») : un test le vérifie.
+- **Salles petites et remplies** : peu d'espace vide. Le décor (`colonne`, `buste`, `vase`, `plante`, `tapis`, `accueil`, `applique`, `potelet`) se déclare dans `plan.ts`, et son encombrement au sol est pris en compte automatiquement.
+- **Pas de vide autour** : un dallage, un brouillard et un fond de la même couleur pierre (`COULEUR_DEHORS`) entourent le musée.
 - **Moteur** (`musees/interieur/`) :
   - logique pure, testée sans WebGL : `deplacement.ts` (collisions, chemins entre salles, rampes, touches ZQSD/WASD/flèches), `camera.ts` (vue 3/4, murs abaissés, transitions), `evenements.ts` (chat, déambulateur, agent ; hasard à graine `creerHasard`), `inspection.ts` (rotation trackball, zoom), `qualite.ts` (niveau « léger ») ;
   - rendu : `creerScene.ts` ; modèles générés dans le code dans `modeles/` (`decor.ts`, `personnages.ts`, `sculptures.ts`, `fusion.ts`) ;
   - interface : `SceneMusee.tsx`, `CartelOeuvre.tsx`, `Joystick.tsx`.
 - **Nouvelle œuvre** : son entrée dans `oeuvres.ts`, son emplacement dans `plan.ts` (un test vérifie qu'elle est atteignable depuis le départ), et sa sculpture dans `sculptures.ts`. **Pas de marque protégée** (anneaux olympiques, logos) ni de drapeau national.
 - **Vue spectateur** : la caméra regarde toujours vers le nord. Les murs côté caméra s'abaissent, et les toits (pyramide, arcs, verrière) se masquent près de la caméra. **On n'ajoute pas de plafond.**
-- **Budget de rendu** (mesuré avec `?perf` dans l'adresse) : moins de 150 appels de dessin et de 150 000 triangles. Aujourd'hui : environ 20 appels et 7 000 triangles.
+- **Budget de rendu** (mesuré avec `?perf` dans l'adresse) : moins de 150 appels de dessin et de 150 000 triangles. Aujourd'hui : environ 22 appels et 11 000 triangles.
+  - Matériaux Lambert (plus légers que Standard), et seulement 4 visiteurs.
+  - Les obstacles sont calculés une seule fois par plan.
   - Ce qui se répète est instancié (`InstancedMesh`), le reste est fusionné en un maillage à couleurs par sommet (`fusionner`), avec des matériaux partagés.
   - Aucune ombre en temps réel : des disques au sol.
   - Boucle de rendu en pause quand l'onglet est caché ; en inspection, on ne redessine que si l'œuvre bouge.

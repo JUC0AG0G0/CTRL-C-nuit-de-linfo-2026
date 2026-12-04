@@ -10,7 +10,14 @@ import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
   disponible: true,
-  controle: { allerVers: vi.fn(), tourner: vi.fn(), rotationAuto: vi.fn(), animationsActives: vi.fn(), revelerSurprise: vi.fn() },
+  controle: {
+    allerVers: vi.fn(),
+    tourner: vi.fn(),
+    rotationAuto: vi.fn(),
+    animationsActives: vi.fn(),
+    revelerSurprise: vi.fn(),
+    plongerVers: vi.fn(),
+  },
 }));
 
 // La vraie planète a besoin de WebGL : on la remplace par un double qui fournit ses commandes

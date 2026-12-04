@@ -28,13 +28,36 @@ function tete(peau = PEAU, cheveux = 0x5a3825) {
   ];
 }
 
-/** Le héros : petit visiteur bleu avec un sac à dos. */
+/** Le héros : un petit astronaute (combinaison blanche, casque à visière dorée, sac de survie). */
 export function geometrieHeros(): THREE.BufferGeometry {
+  const COMBI = 0xf7f7f7;
+  const GRIS = 0xb7c0d0;
   return fusionner([
-    ...corps(0x4f8ef7),
-    ...tete(),
-    piece(boite(0.36, 0.42, 0.2), 0xf6ae30, [0, 0.78, -0.3]),
-    piece(boite(0.1, 0.06, 0.06), 0xfff8e7, [0, 0.62, -0.42]),
+    // Bottes et jambes.
+    piece(boite(0.17, 0.12, 0.26), 0x5a6a85, [-0.12, 0.06, 0.03]),
+    piece(boite(0.17, 0.12, 0.26), 0x5a6a85, [0.12, 0.06, 0.03]),
+    piece(cylindre(0.11, 0.12, 0.34, 8), COMBI, [-0.12, 0.29, 0]),
+    piece(cylindre(0.11, 0.12, 0.34, 8), COMBI, [0.12, 0.29, 0]),
+    // Combinaison, ceinture et écusson.
+    piece(new THREE.CapsuleGeometry(0.3, 0.3, 3, 10), COMBI, [0, 0.74, 0]),
+    piece(cylindre(0.31, 0.31, 0.08, 10), GRIS, [0, 0.56, 0]),
+    piece(boite(0.12, 0.08, 0.02), 0x4f8ef7, [0.14, 0.86, 0.29]),
+    piece(boite(0.08, 0.06, 0.02), 0xef6f8e, [-0.12, 0.84, 0.29]),
+    // Bras et gants.
+    piece(cylindre(0.08, 0.09, 0.42, 8), COMBI, [-0.36, 0.74, 0], [0, 0, 0.2]),
+    piece(cylindre(0.08, 0.09, 0.42, 8), COMBI, [0.36, 0.74, 0], [0, 0, -0.2]),
+    piece(boule(0.09, 1), GRIS, [-0.41, 0.52, 0]),
+    piece(boule(0.09, 1), GRIS, [0.41, 0.52, 0]),
+    // Casque, collerette et visière dorée.
+    piece(cylindre(0.2, 0.24, 0.1, 10), GRIS, [0, 1.08, 0]),
+    piece(boule(0.33, 2), COMBI, [0, 1.36, 0]),
+    piece(boule(0.25, 2), 0xf6ae30, [0, 1.36, 0.13], [0, 0, 0], [1, 0.8, 0.75]),
+    piece(boule(0.05, 0), 0xfff8e7, [0.08, 1.44, 0.31]),
+    // Sac de survie et antenne.
+    piece(boite(0.44, 0.5, 0.22), 0xdcdcdc, [0, 0.82, -0.32]),
+    piece(boite(0.2, 0.12, 0.03), 0x4f8ef7, [0, 0.9, -0.44]),
+    piece(cylindre(0.015, 0.015, 0.3, 4), GRIS, [0.15, 1.2, -0.32]),
+    piece(boule(0.04, 0), 0xef6f8e, [0.15, 1.36, -0.32]),
   ]);
 }
 
