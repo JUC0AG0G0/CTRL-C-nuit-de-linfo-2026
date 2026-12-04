@@ -8,6 +8,7 @@ import { DUREE_ARRIVEE_MS } from '../components/TransitionVitesse';
 import { CONTINENTS } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
+import { DELAI_VEILLE_MS } from '../components/planete/useVeille';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
@@ -83,7 +84,7 @@ describe('<Exploration />', () => {
 
   it('affiche la planète plein écran, un titre et la liste des continents, sans pad de déplacement', () => {
     afficher();
-    expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
     expect(screen.getByTestId('planete')).toBeTruthy();
     expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(MUSEES.length);
     // Chaque continent annonce son musée.
@@ -128,6 +129,38 @@ describe('<Exploration />', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(lune);
+  });
+
+  it('ouvre le message du Soleil et lui rend le focus', () => {
+    afficher();
+    const soleil = screen.getByRole('button', { name: 'Saluer le Soleil' });
+    fireEvent.click(soleil);
+    const carte = screen.getByRole('dialog', { name: /Le Soleil/ });
+    expect(carte.textContent).toMatch(/énergie/);
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('soleil');
+    fireEvent.click(within(carte).getByRole('button', { name: 'Fermer la surprise' }));
+    expect(document.activeElement).toBe(soleil);
+  });
+
+  it('sans geste, relance la rotation après 30 s puis fait revenir le message 30 s plus tard', () => {
+    vi.useFakeTimers();
+    afficher();
+    fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
+    expect(texteHaut().className).toContain('opacity-0');
+    act(() => vi.advanceTimersByTime(DELAI_VEILLE_MS));
+    expect(faux.controle.rotationAuto).toHaveBeenLastCalledWith(true);
+    expect(texteHaut().className).toContain('opacity-0');
+    act(() => vi.advanceTimersByTime(DELAI_VEILLE_MS));
+    expect(texteHaut().className).toContain('opacity-100');
+  });
+
+  it('reste en place tant qu’une fiche de musée est ouverte', () => {
+    vi.useFakeTimers();
+    afficher();
+    fireEvent.click(barreContinents().getByRole('button', { name: /^Europe/ }));
+    act(() => vi.advanceTimersByTime(3 * DELAI_VEILLE_MS));
+    expect(faux.controle.rotationAuto).not.toHaveBeenCalled();
+    expect(texteHaut().className).toContain('opacity-0');
   });
 
   it('révèle les créatures depuis les commandes des océans', () => {
@@ -199,7 +232,7 @@ describe('<Exploration />', () => {
     fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
     expect(texteHaut().className).toContain('opacity-0');
     // Le titre reste dans la page pour les lecteurs d'écran.
-    expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
   });
 
   it('efface aussi le texte quand on choisit un continent', () => {

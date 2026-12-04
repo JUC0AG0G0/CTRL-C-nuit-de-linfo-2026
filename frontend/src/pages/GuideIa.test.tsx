@@ -42,6 +42,6 @@ describe('page Guide IA', () => {
       'En cas de problème',
     ]);
     expect(screen.getByText(/\$\{input:jeton-musee\}/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Retour au musée' }).getAttribute('href')).toBe('/');
+    expect(screen.getAllByRole('link', { name: 'Retour à la planète' })[0].getAttribute('href')).toBe('/');
   });
 });

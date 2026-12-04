@@ -161,9 +161,6 @@ export default function GuideIa() {
         </ul>
       </Section>
 
-      <Link to="/" className="jouet-bouton self-center px-5 py-2 no-underline">
-        Retour au musée
-      </Link>
     </PageInfo>
   );
 }

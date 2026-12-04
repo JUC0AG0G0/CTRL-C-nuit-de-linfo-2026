@@ -24,6 +24,6 @@ describe('<MentionsLegales />', () => {
       `mailto:${legalInfo.publisherEmail}`,
     );
     expect(section('Hébergeur').textContent).toContain(legalInfo.hostRcs);
-    expect(screen.getByRole('link', { name: '← Retourner sur le site' }).getAttribute('href')).toBe('/');
+    expect(screen.getAllByRole('link', { name: 'Retour à la planète' })[0].getAttribute('href')).toBe('/');
   });
 });
