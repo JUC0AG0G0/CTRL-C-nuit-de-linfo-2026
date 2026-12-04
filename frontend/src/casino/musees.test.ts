@@ -23,7 +23,7 @@ describe('musées du casino', () => {
   });
 
   it("n'ouvre que les musées dont le jeu est jouable", () => {
-    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['blackjack']);
+    expect(MUSEES.filter((m) => m.disponible).map((m) => m.slug)).toEqual(['fusee', 'blackjack']);
   });
 
   it('chaque musée disponible a un composant de jeu', () => {

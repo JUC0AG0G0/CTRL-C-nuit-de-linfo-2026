@@ -26,5 +26,11 @@ export const PRIX_ENTREE_MUSEE: Record<SlugMusee, number> = {
 // Blackjack (spec §10.1) : montant crédité = mise × multiplicateur, arrondi à l'entier inférieur (décision 6)
 export const BLACKJACK_MULTIPLICATEUR_VICTOIRE = 2;
 export const BLACKJACK_MULTIPLICATEUR_NATUREL = 2.5;
+
+// Fusée (spec §10.2) : point d'explosion = FACTEUR_MAISON / (1 - U), plafonné ; m(t) = e^(CROISSANCE × t), t en secondes
+export const FUSEE_FACTEUR_MAISON = 0.99;
+export const FUSEE_MULTIPLICATEUR_MAX = 100;
+/** Le multiplicateur double en ln 2 / 0,06 ≈ 11,5 s. */
+export const FUSEE_CROISSANCE = 0.06;
 /** À partir de ce risque de dépasser 21, tirer déclenche une alerte du coach (spec §10.1). */
 export const BLACKJACK_SEUIL_ALERTE_RISQUE = 0.5;
