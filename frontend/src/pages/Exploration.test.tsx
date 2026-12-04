@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CasinoProvider } from '../casino/sauvegarde/CasinoContext';
 import { DUREE_NUAGES_MS } from '../components/TransitionNuages';
 import { DUREE_ARRIVEE_MS } from '../components/TransitionVitesse';
-import { CONTINENTS, centreContinent } from '../components/planete/continents';
+import { CONTINENTS } from '../components/planete/continents';
 import { positionCarte } from '../components/planete/implantation';
 import { MUSEES } from '../components/planete/musees';
+import { DELAI_VEILLE_MS } from '../components/planete/useVeille';
 import type { ControlePlanete } from '../components/planete/creerPlanete';
 
 const faux = vi.hoisted(() => ({
@@ -58,7 +59,7 @@ import Exploration from './Exploration';
 
 function afficher(state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[{ pathname: '/exploration', state }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/', state }]}>
       <CasinoProvider>
         <Exploration />
       </CasinoProvider>
@@ -83,9 +84,9 @@ describe('<Exploration />', () => {
 
   it('affiche la planète plein écran, un titre et la liste des continents, sans pad de déplacement', () => {
     afficher();
-    expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
     expect(screen.getByTestId('planete')).toBeTruthy();
-    expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(CONTINENTS.length);
+    expect(barreContinents().getAllByRole('button', { pressed: false })).toHaveLength(MUSEES.length);
     // Chaque continent annonce son musée.
     expect(barreContinents().getByRole('button', { name: /Europe.*Louvre/ })).toBeTruthy();
     expect(screen.queryByRole('complementary')).toBeNull();
@@ -112,14 +113,10 @@ describe('<Exploration />', () => {
   });
 
   it.each(CONTINENTS.filter((c) => c.id === 'oceanie' || c.id === 'antarctique'))(
-    'oriente le globe vers $nom',
+    'ne liste pas $nom, qui n’a pas de musée',
     (continent) => {
       afficher();
-      const bouton = barreContinents().getByRole('button', { name: new RegExp(continent.nom) });
-      fireEvent.click(bouton);
-      expect(faux.controle.allerVers).toHaveBeenCalledWith(...centreContinent(continent));
-      expect(bouton.getAttribute('aria-pressed')).toBe('true');
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(barreContinents().queryByRole('button', { name: new RegExp(continent.nom) })).toBeNull();
     },
   );
 
@@ -132,6 +129,38 @@ describe('<Exploration />', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(lune);
+  });
+
+  it('ouvre le message du Soleil et lui rend le focus', () => {
+    afficher();
+    const soleil = screen.getByRole('button', { name: 'Saluer le Soleil' });
+    fireEvent.click(soleil);
+    const carte = screen.getByRole('dialog', { name: /Le Soleil/ });
+    expect(carte.textContent).toMatch(/énergie/);
+    expect(faux.controle.revelerSurprise).toHaveBeenLastCalledWith('soleil');
+    fireEvent.click(within(carte).getByRole('button', { name: 'Fermer la surprise' }));
+    expect(document.activeElement).toBe(soleil);
+  });
+
+  it('sans geste, relance la rotation après 30 s puis fait revenir le message 30 s plus tard', () => {
+    vi.useFakeTimers();
+    afficher();
+    fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
+    expect(texteHaut().className).toContain('opacity-0');
+    act(() => vi.advanceTimersByTime(DELAI_VEILLE_MS));
+    expect(faux.controle.rotationAuto).toHaveBeenLastCalledWith(true);
+    expect(texteHaut().className).toContain('opacity-0');
+    act(() => vi.advanceTimersByTime(DELAI_VEILLE_MS));
+    expect(texteHaut().className).toContain('opacity-100');
+  });
+
+  it('reste en place tant qu’une fiche de musée est ouverte', () => {
+    vi.useFakeTimers();
+    afficher();
+    fireEvent.click(barreContinents().getByRole('button', { name: /^Europe/ }));
+    act(() => vi.advanceTimersByTime(3 * DELAI_VEILLE_MS));
+    expect(faux.controle.rotationAuto).not.toHaveBeenCalled();
+    expect(texteHaut().className).toContain('opacity-0');
   });
 
   it('révèle les créatures depuis les commandes des océans', () => {
@@ -179,22 +208,22 @@ describe('<Exploration />', () => {
     expect(within(jeu).getByRole('button', { name: 'Entrer (gratuit)' })).toBeTruthy();
   });
 
-  it('rabat la liste des continents puis la ressort', () => {
+  it('garde la liste des continents rabattue au départ, puis la ressort et la rabat', () => {
     afficher();
-    const bascule = screen.getByRole('button', { name: 'Masquer les continents' });
+    const bascule = screen.getByRole('button', { name: 'Afficher les continents' });
     const liste = document.getElementById('liste-continents')!;
-    expect(bascule.getAttribute('aria-expanded')).toBe('true');
-    expect(bascule.getAttribute('aria-controls')).toBe('liste-continents');
-    expect(liste.hasAttribute('inert')).toBe(false);
-
-    fireEvent.click(bascule);
     expect(bascule.getAttribute('aria-expanded')).toBe('false');
-    expect(bascule.getAttribute('aria-label')).toBe('Afficher les continents');
+    expect(bascule.getAttribute('aria-controls')).toBe('liste-continents');
     expect(liste.hasAttribute('inert')).toBe(true);
 
     fireEvent.click(bascule);
     expect(bascule.getAttribute('aria-expanded')).toBe('true');
+    expect(bascule.getAttribute('aria-label')).toBe('Masquer les continents');
     expect(liste.hasAttribute('inert')).toBe(false);
+
+    fireEvent.click(bascule);
+    expect(bascule.getAttribute('aria-expanded')).toBe('false');
+    expect(liste.hasAttribute('inert')).toBe(true);
   });
 
   it('efface le texte du haut quand on fait tourner la planète', () => {
@@ -203,7 +232,7 @@ describe('<Exploration />', () => {
     fireEvent.click(screen.getByRole('button', { name: 'tourner' }));
     expect(texteHaut().className).toContain('opacity-0');
     // Le titre reste dans la page pour les lecteurs d'écran.
-    expect(screen.getByRole('heading', { level: 1, name: 'Exploration' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Le tour du monde' })).toBeTruthy();
   });
 
   it('efface aussi le texte quand on choisit un continent', () => {

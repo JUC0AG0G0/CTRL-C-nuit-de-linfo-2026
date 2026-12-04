@@ -11,6 +11,8 @@ Cette page existe aussi sur le site : `/guide-ia`.
 | En ligne | `https://ctrlc-ndi-2026.julescorneille.fr/api/mcp` |
 | En local (dev) | `http://localhost:3000/api/mcp` |
 
+Pour visiter le musée dans un navigateur, ouvre `https://ctrlc-ndi-2026.julescorneille.fr/`. L'adresse qui finit par `/api/mcp` sert à configurer un **client MCP** : ce n'est pas une page du site. L'ouvrir directement dans un navigateur envoie une requête `GET` et affiche normalement une erreur **405 « utilisez POST »**.
+
 Claude et ChatGPT se connectent depuis leurs propres serveurs : ils ont besoin de l'adresse **en ligne**, pas de `localhost`.
 
 ## Ce que l'IA peut faire
@@ -34,7 +36,7 @@ L'IA désigne les musées, les salles et les œuvres par leur nom (« Le Louvre 
 2. Colle l'adresse en ligne du serveur, sans rien remplir côté OAuth, puis clique sur **Add**.
 3. Dans une conversation, active le connecteur avec le bouton **+**.
 
-La lecture fonctionne. `enregistrer_visite` est refusé : Claude ne permet pas d'envoyer notre jeton.
+Avec cette configuration sans jeton, les outils de lecture fonctionnent et `enregistrer_visite` est refusé. Pour publier, il faut un client configuré pour envoyer l'en-tête `Authorization: Bearer <jeton>`.
 
 ## ChatGPT
 
@@ -42,7 +44,7 @@ La lecture fonctionne. `enregistrer_visite` est refusé : Claude ne permet pas d
 2. Crée un connecteur avec l'adresse en ligne du serveur et l'authentification **No Authentication**.
 3. Active-le dans une conversation.
 
-La lecture fonctionne. `enregistrer_visite` est refusé : ChatGPT ne permet pas d'envoyer notre jeton.
+Avec cette configuration sans jeton, les outils de lecture fonctionnent et `enregistrer_visite` est refusé. Pour publier, il faut un client configuré pour envoyer l'en-tête `Authorization: Bearer <jeton>`.
 
 ## VS Code (lecture et écriture)
 
@@ -81,14 +83,14 @@ Dans `.cursor/mcp.json` (ne le commite pas s'il contient le jeton) :
 1. Lance `npx @modelcontextprotocol/inspector`.
 2. Ajoute un serveur **Streamable HTTP** avec l'adresse du serveur.
 3. Pour l'écriture, ajoute l'en-tête `Authorization` = `Bearer <jeton>` dans **Custom Headers**.
-4. Connecte-le, puis ouvre l'onglet **Tools**.
+4. Connecte-le, puis ouvre l'onglet **Tools** et lance `lister_musees` pour vérifier que le serveur répond réellement.
 
 ## Le jeton
 
 - **En local** : il vaut `dev` (en-tête `Authorization: Bearer dev`).
-- **En ligne** : c'est le secret GitHub `MCP_TOKEN`. Demande-le à l'équipe et ne le partage jamais publiquement.
+- **En ligne** : le secret `MCP_TOKEN` est configuré par la personne chargée du déploiement. Elle peut vérifier sa présence côté serveur. Si tu as besoin de publier une visite depuis un client MCP, demande-lui comment obtenir un accès ; ne partage jamais le jeton publiquement.
 
-Sans jeton, tous les outils de lecture marchent ; seul `enregistrer_visite` est refusé.
+Le jeton MCP n'est pas le mot de passe du VPS. Sans jeton, tous les outils de lecture marchent ; seul `enregistrer_visite` est refusé. Si aucun `MCP_TOKEN` n'est configuré côté serveur, la publication reste désactivée.
 
 ## Exemples de demandes
 
@@ -100,6 +102,6 @@ Sans jeton, tous les outils de lecture marchent ; seul `enregistrer_visite` est 
 
 ## En cas de problème
 
-- **L'adresse affiche une erreur 405 dans le navigateur** : c'est normal, le serveur n'accepte que les requêtes `POST` des clients MCP. Ça prouve qu'il est en ligne.
-- **« Écriture refusée »** : le jeton est absent ou faux.
+- **L'adresse `/api/mcp` affiche 405 « utilisez POST » dans le navigateur** : c'est attendu, car le navigateur envoie `GET`. Cela confirme que la route répond, mais ne teste ni les outils ni le jeton. Pour tester la lecture, connecte un client MCP et lance `lister_musees`.
+- **« Écriture refusée »** : le client n'envoie pas un jeton valide, ou aucun `MCP_TOKEN` n'est configuré côté serveur. La personne chargée du déploiement peut vérifier le secret côté serveur.
 - **Claude ou ChatGPT n'arrivent pas à se connecter** : vérifie que tu as donné l'adresse en ligne, pas `localhost`.

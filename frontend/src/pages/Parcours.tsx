@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import RetourPlanete from '../components/RetourPlanete';
 import { chargerParcours, type Etape, ParcoursIntrouvable, type ParcoursDetail } from '../parcours/api';
 
 type Etat =
@@ -48,9 +49,7 @@ export default function Parcours() {
           </Message>
         )}
         {etat.statut === 'pret' && <Visite parcours={etat.parcours} />}
-        <Link to="/" className="jouet-bouton self-center px-5 py-2 no-underline">
-          Retour au musée
-        </Link>
+        <RetourPlanete className="self-center" />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import RetourPlanete from './RetourPlanete';
 
 type Props = Readonly<{
   titre: string;
@@ -8,19 +8,18 @@ type Props = Readonly<{
   children: ReactNode;
 }>;
 
-/** Mise en page des pages de texte (à propos, pages légales, guide) : ciel, panneaux crème, retour au site. */
+/** Mise en page des pages de texte (à propos, pages légales, guide) : ciel, panneaux crème, bouton de retour en haut et en bas. */
 export default function PageInfo({ titre, chapo, children }: Props) {
   return (
     <div className="min-h-dvh bg-[#161a4d] px-4 pt-10 pb-20">
       <article className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="jouet-panneau jouet-apparition flex flex-col gap-3 p-6 md:p-8">
-          <Link to="/" className="self-start font-semibold underline">
-            ← Retourner sur le site
-          </Link>
+          <RetourPlanete className="self-start" />
           <h1 className="m-0 text-3xl font-bold md:text-4xl">{titre}</h1>
           {chapo}
         </header>
         {children}
+        <RetourPlanete className="self-center" />
       </article>
     </div>
   );
